@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """
-Objective, broad-sector 50-asset universes for Division 4 Quant Strategy Lab.
-Anti-Cherry-Picking Charter:
-  - Fixed broad-market blue-chip / high-liquidity lists spanning multiple sectors.
-  - NEVER cherry-pick only recent winners to inflate win rate.
+Objective, broad-sector 50-asset universes for Division 4 Quant Strategy Lab (v3.0).
+Anti-Cherry-Picking & Anti-Survivorship-Bias Charter:
+  - Fixed broad-market blue-chip / high-liquidity lists spanning multiple sectors
+    (explicitly including weaker traditional/cyclical sectors, NEVER only AI winners).
+  - Non-contiguous 3-year regime slices (2021, 2023, 2025)
+    + Dedicated 2022 Bear Market Stress Test (2022)
+    + Latest 2026 Live OOS slice.
   - 100% legal, free public market data sources (Yahoo Finance / Binance Vision).
 """
 
-# 50 Taiwan blue-chip / TW50 representative stocks across tech, finance, telecom, shipping, industrials
 TW_50_SYMBOLS = [
     "0050.TW", "2330.TW", "2317.TW", "2454.TW", "2308.TW",
     "2382.TW", "2881.TW", "2882.TW", "2891.TW", "3711.TW",
@@ -21,7 +23,6 @@ TW_50_SYMBOLS = [
     "2610.TW", "3037.TW", "3017.TW", "2360.TW", "2408.TW",
 ]
 
-# 50 US S&P 500 leaders spanning Tech, Comms, Financials, Healthcare, Consumer, Industrials, Energy
 US_50_SYMBOLS = [
     # Tech & Semis (15)
     "AAPL", "MSFT", "NVDA", "AVGO", "ORCL",
@@ -41,7 +42,6 @@ US_50_SYMBOLS = [
     "XOM", "CVX",
 ]
 
-# 50 liquid non-stablecoin Binance Vision spot USDT pairs (long-history majors + L1/L2/DeFi/Infra/Gold)
 CRYPTO_50_SYMBOLS = [
     "BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT", "XRPUSDT",
     "ADAUSDT", "DOGEUSDT", "TRXUSDT", "LINKUSDT", "AVAXUSDT",
@@ -55,12 +55,25 @@ CRYPTO_50_SYMBOLS = [
     "CHZUSDT", "EGLDUSDT", "XTZUSDT", "ZECUSDT", "PAXGUSDT",
 ]
 
-# Non-contiguous 3-year regime slices (strictly separated market regimes) + latest live OOS year
+# Core 15 long-history liquid crypto majors (tracked separately to monitor altcoin survivorship drift)
+CRYPTO_CORE_15 = {
+    "BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT", "XRPUSDT",
+    "ADAUSDT", "DOGEUSDT", "TRXUSDT", "LINKUSDT", "AVAXUSDT",
+    "DOTUSDT", "LTCUSDT", "BCHUSDT", "UNIUSDT", "PAXGUSDT",
+}
+
 NON_CONTIGUOUS_SLICES = [
     {"id": "Y2021", "label": "2021 (寬鬆多頭/輪動)", "start": "2021-01-01", "end": "2021-12-31"},
     {"id": "Y2023", "label": "2023 (高利率震盪復甦)", "start": "2023-01-01", "end": "2023-12-31"},
     {"id": "Y2025", "label": "2025 (關稅衝擊/分化市)", "start": "2025-01-01", "end": "2025-12-31"},
 ]
+
+BEAR_STRESS_SLICE = {
+    "id": "BEAR_2022",
+    "label": "2022 (純正升息大熊市壓力測試)",
+    "start": "2022-01-01",
+    "end": "2022-12-31",
+}
 
 LATEST_OOS_SLICE = {
     "id": "Y2026_OOS",
