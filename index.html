@@ -26,7 +26,7 @@
       color: var(--text);
       line-height: 1.55;
     }
-    .wrap { max-width: 1280px; margin: 0 auto; padding: 24px 18px 64px; }
+    .wrap { max-width: 1340px; margin: 0 auto; padding: 24px 18px 64px; }
     .topbar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
       gap: 12px; padding: 18px 22px; border-radius: 16px;
@@ -34,7 +34,7 @@
       border: 1px solid rgba(56, 189, 248, 0.35);
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
     }
-    .title h1 { margin: 0; font-size: 22px; letter-spacing: 0.3px; }
+    .title h1 { margin: 0; font-size: 21px; letter-spacing: 0.3px; }
     .title p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
     .nav-links { display: flex; flex-wrap: wrap; gap: 8px; }
     .nav-links a {
@@ -44,25 +44,30 @@
     }
     .nav-links a:hover { background: rgba(56, 189, 248, 0.2); }
     .firewall {
-      margin-top: 14px; padding: 11px 16px; border-radius: 12px; font-size: 13px;
+      margin-top: 12px; padding: 11px 16px; border-radius: 12px; font-size: 13px;
       background: rgba(52, 211, 153, 0.08); border: 1px solid rgba(52, 211, 153, 0.32);
       color: #a7f3d0; display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between;
     }
+    .poll-banner {
+      margin-top: 10px; padding: 11px 16px; border-radius: 12px; font-size: 13px;
+      background: rgba(56, 189, 248, 0.09); border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #e0f2fe; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+    }
     .kpi-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 14px; margin-top: 18px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 14px; margin-top: 16px;
     }
     .kpi {
       background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
-      padding: 16px 18px;
+      padding: 15px 17px;
     }
     .kpi .label { font-size: 12px; color: var(--muted); }
-    .kpi .val { font-size: 26px; font-weight: 900; margin-top: 4px; color: var(--cyan); }
+    .kpi .val { font-size: 24px; font-weight: 900; margin-top: 4px; color: var(--cyan); }
     .kpi .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
 
     .section-head {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 12px; margin: 28px 0 12px;
+      gap: 12px; margin: 26px 0 12px;
     }
     .section-head h2 { margin: 0; font-size: 17px; }
     .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -76,9 +81,9 @@
       background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
       padding: 16px; overflow-x: auto;
     }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 820px; }
-    th, td { padding: 10px 10px; text-align: left; border-bottom: 1px solid rgba(30, 51, 87, 0.65); }
-    th { color: var(--muted); font-size: 12px; font-weight: 700; white-space: nowrap; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 980px; }
+    th, td { padding: 10px 9px; text-align: left; border-bottom: 1px solid rgba(30, 51, 87, 0.65); vertical-align: top; }
+    th { color: var(--muted); font-size: 11.5px; font-weight: 700; white-space: nowrap; }
     tr:hover td { background: rgba(56, 189, 248, 0.05); }
 
     .badge {
@@ -87,7 +92,6 @@
     }
     .b-pass { background: rgba(52, 211, 153, 0.18); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.45); }
     .b-near { background: rgba(251, 191, 36, 0.18); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.45); }
-    .b-iter { background: rgba(129, 140, 248, 0.18); color: #c7d2fe; border: 1px solid rgba(129, 140, 248, 0.45); }
     .b-rej  { background: rgba(251, 113, 133, 0.16); color: #fda4af; border: 1px solid rgba(251, 113, 133, 0.4); }
 
     .roster-grid {
@@ -103,14 +107,15 @@
     .tier { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: rgba(56,189,248,0.14); color: #bae6fd; }
     .tier.pro { background: rgba(251,113,133,0.18); color: #fecdd3; }
 
-    .plateau-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .plateau-list { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
     .p-chip {
-      font-family: ui-monospace, monospace; font-size: 11px; padding: 2px 7px;
+      font-family: ui-monospace, monospace; font-size: 11px; padding: 2px 6px;
       border-radius: 6px; background: rgba(15, 23, 42, 0.9); border: 1px solid var(--border); color: #cbd5e1;
     }
     .mono { font-family: ui-monospace, Menlo, monospace; }
     .pos { color: var(--green); font-weight: 800; }
     .neg { color: var(--rose); font-weight: 800; }
+    .warn { color: var(--amber); font-weight: 700; }
     footer { margin-top: 32px; font-size: 12px; color: var(--muted); text-align: center; }
   </style>
 </head>
@@ -119,30 +124,35 @@
     <div class="topbar">
       <div class="title">
         <h1>🧪 第四事業部｜跨市場量化策略研究院（Quant Strategy Lab）</h1>
-        <p>台股日線短波段 (3~15d) · 美股日線短波段 (3~15d) · 加密現貨日線 &amp; 4H｜目標 OOS 勝率 ≥ 70% ＋ 正期望值 (PF ≥ 1.6)</p>
+        <p>50 檔跨產業標的 × 不連續 3 年（2021 / 2023 / 2025）＋ 2026 OOS｜純現貨零槓桿｜嚴禁做假資料或迎合勝率</p>
       </div>
       <div class="nav-links">
         <a href="https://howardkung.github.io/project-lifeblood-rpg-office/" target="_blank">🏛️ 3D RPG 集團總部 ↗</a>
-        <a href="https://github.com/howardKung/quant-strategy-lab" target="_blank">📦 獨立倉庫 ↗</a>
-        <a href="./results/BASELINE_REPORT.md" target="_blank">📄 首輪回測報告 ↗</a>
+        <a href="https://github.com/howardKung/quant-strategy-lab/actions" target="_blank">🔄 自動輪詢 Actions ↗</a>
+        <a href="./results/RESEARCH_LOG.md" target="_blank">📓 輪詢日誌 ↗</a>
+        <a href="./results/BASELINE_REPORT.md" target="_blank">📄 誠實回測報告 ↗</a>
       </div>
     </div>
 
     <div class="firewall">
-      <span>🛡️ <strong>嚴格隔離防火牆啟用中</strong>：本研究院與二部（股市戰情）及三部（加密戰情）完全分倉、分帳、分排程，絕不混用。</span>
+      <span>🛡️ <strong>嚴格隔離防火牆啟用中</strong>：與二部（股市戰情）及三部（加密戰情）100% 獨立分倉，嚴禁任何做假資料／偷看未來／迎合湊數。</span>
       <span id="meta-updated" class="mono">載入最新回測資料中...</span>
+    </div>
+
+    <div class="poll-banner" id="poll-banner">
+      <span>🔄 <strong>自動輪詢引擎狀態</strong>：讀取中...</span>
+      <span class="mono" id="quota-guard-pill">額度閘門檢查中...</span>
     </div>
 
     <div class="kpi-grid" id="kpi-grid"></div>
 
     <div class="section-head">
-      <h2>📊 跨市場無未來函數回測成績單（Out-of-Sample 樣本外 35% 為主）</h2>
+      <h2>📊 50 檔 × 不連續 3 年（2021 / 2023 / 2025）＋ 2026 Live OOS 誠實成績單</h2>
       <div class="tabs" id="market-tabs">
         <button class="tab active" data-market="ALL">全部市場</button>
-        <button class="tab" data-market="TW_1D">🇹🇼 台股日線</button>
-        <button class="tab" data-market="US_1D">🇺🇸 美股日線</button>
-        <button class="tab" data-market="CRYPTO_1D">🪙 加密日線</button>
-        <button class="tab" data-market="CRYPTO_4H">⚡ 加密 4H</button>
+        <button class="tab" data-market="TW_50_1D">🇹🇼 台股 50 檔</button>
+        <button class="tab" data-market="US_50_1D">🇺🇸 美股 50 檔</button>
+        <button class="tab" data-market="CRYPTO_50_1D">🪙 加密 50 檔</button>
       </div>
     </div>
 
@@ -150,17 +160,16 @@
       <table>
         <thead>
           <tr>
-            <th>策略代號 &amp; 名稱</th>
-            <th>市場</th>
-            <th>OOS 樣本數</th>
-            <th>OOS 勝率</th>
-            <th>IS 勝率</th>
-            <th>OOS PF</th>
-            <th>單筆期望(扣費)</th>
-            <th>均賺 / 均賠</th>
-            <th>OOS MDD</th>
-            <th>參數高原 (±15% OOS)</th>
-            <th>初篩判定</th>
+            <th>策略代號 &amp; 假說</th>
+            <th>市場 / 覆蓋</th>
+            <th>3年交易數</th>
+            <th>3年勝率</th>
+            <th>3年 PF</th>
+            <th>扣費期望</th>
+            <th>2021 / 2023 / 2025 逐年勝率</th>
+            <th>2026 OOS</th>
+            <th>±15% 參數高原</th>
+            <th>反作弊終審初判</th>
           </tr>
         </thead>
         <tbody id="strategy-tbody"></tbody>
@@ -178,7 +187,7 @@
     <div class="card" id="sandbox-box"></div>
 
     <footer>
-      Antigravity 四事業部集團總部 · 純現貨零槓桿 (0x) · $0 免費公開數據源 · 零未來函數次根開盤驗證
+      Antigravity 四事業部集團總部 · 純現貨 0x · 每日三輪自動輪詢 (06:30 / 14:30 / 22:30 TWT) · 5h 額度保留 ≥5% / 週額度保留 ≥10%
     </footer>
   </div>
 
@@ -187,40 +196,54 @@
     let ACTIVE_MARKET = "ALL";
 
     function verdictBadge(v) {
-      if (v === "CANDIDATE_PASS_70") return `<span class="badge b-pass">✅ 達標 70%+ · 送審 PRO</span>`;
-      if (v === "ITERATE_NEAR_70") return `<span class="badge b-near">🟡 逼近 70% · 強化濾網</span>`;
-      if (v === "ITERATE_BELOW_TARGET") return `<span class="badge b-iter">🟠 未達標 · 待迭代</span>`;
-      return `<span class="badge b-rej">❌ 退件 (${v.replace("REJECT_", "")})</span>`;
+      if (v === "USABLE_VERIFIED_70" || v === "CANDIDATE_PASS_70") return `<span class="badge b-pass">✅ 達標可用 (≥70%)</span>`;
+      if (v === "NEAR_TARGET_ITERATE" || v === "ITERATE_NEAR_70") return `<span class="badge b-near">🟡 逼近待優化</span>`;
+      return `<span class="badge b-rej">❌ 退件續找</span>`;
+    }
+
+    function fmtSlice(sl) {
+      if (!sl || !sl.trades) return "—";
+      const cls = sl.win_rate_pct >= 70 ? "pos" : (sl.win_rate_pct < 60 ? "neg" : "warn");
+      return `<span class="${cls}">${sl.win_rate_pct.toFixed(1)}%</span><small style="color:var(--muted)">(${sl.trades})</small>`;
     }
 
     function renderKPIs(data) {
       const list = data.strategies || [];
-      const passed = list.filter(s => s.verdict === "CANDIDATE_PASS_70");
-      const near = list.filter(s => s.verdict === "ITERATE_NEAR_70");
-      const best = [...list].sort((a, b) => b.out_of_sample.win_rate_pct - a.out_of_sample.win_rate_pct)[0];
-      const totalOosTrades = list.reduce((acc, s) => acc + (s.out_of_sample.trades || 0), 0);
+      const poll = data.polling || {};
+      const qg = poll.quotaGuard || {};
+      const usable = list.filter(s => s.verdict === "USABLE_VERIFIED_70");
+      const near = list.filter(s => s.verdict === "NEAR_TARGET_ITERATE");
+      const best = [...list].sort((a, b) => (b.out_of_sample?.win_rate_pct || 0) - (a.out_of_sample?.win_rate_pct || 0))[0];
+      const totalTrades = list.reduce((acc, s) => acc + (s.out_of_sample?.trades || 0), 0);
 
       document.getElementById("meta-updated").textContent = `最後更新：${data.generatedAt} (Asia/Taipei)`;
+      document.getElementById("poll-banner").innerHTML = `
+        <span>🔄 <strong>自動輪詢第 #${poll.runCount || 1} 輪</strong>：<code>${poll.status || "ACTIVE"}</code>（已完成 ${poll.queueCompleted || list.length} / ${poll.queueTotal || list.length} 組假說 · 每日 06:30 / 14:30 / 22:30 TWT 自動續搜）</span>
+        <span class="mono" style="color:${qg.aiAuditAllowed ? '#6ee7b7' : '#fde68a'};">
+          🛡️ 額度閘門：5h ${qg.gemini5hPct ?? "—"}% (留≥5%) · 週 ${qg.geminiWeeklyPct ?? "—"}% (留≥10%) · ${qg.status || "0-額度安全"}
+        </span>
+      `;
+
       document.getElementById("kpi-grid").innerHTML = `
         <div class="kpi">
-          <div class="label">已驗證策略總數</div>
-          <div class="val">${list.length} 組</div>
-          <div class="sub">覆蓋 TW / US / Crypto 1D &amp; 4H</div>
+          <div class="label">已測試 50 檔×3 年假說</div>
+          <div class="val">${list.length} / ${poll.queueTotal || list.length} 組</div>
+          <div class="sub">累計已驗證 ${totalTrades.toLocaleString()} 筆真實交易</div>
         </div>
         <div class="kpi">
-          <div class="label">達標 70%+ 候選策略</div>
-          <div class="val" style="color:var(--green)">${passed.length} 組</div>
-          <div class="sub">另有 ${near.length} 組逼近 70%（65%~69.9%）</div>
+          <div class="label">通過全部反作弊門檻可用策略</div>
+          <div class="val" style="color:var(--green)">${usable.length} 組</div>
+          <div class="sub">另有 ${near.length} 組逼近達標待濾網優化</div>
         </div>
         <div class="kpi">
-          <div class="label">目前最高 OOS 勝率</div>
+          <div class="label">目前最高不連續 3 年勝率</div>
           <div class="val" style="color:var(--amber)">${best ? best.out_of_sample.win_rate_pct.toFixed(1) + "%" : "—"}</div>
           <div class="sub">${best ? best.id + " · PF " + best.out_of_sample.profit_factor : ""}</div>
         </div>
         <div class="kpi">
-          <div class="label">樣本外 (OOS) 累計測試筆數</div>
-          <div class="val" style="color:var(--indigo)">${totalOosTrades.toLocaleString()} 筆</div>
-          <div class="sub">全額扣稅費滑價 · 次根開盤成交</div>
+          <div class="label">額度安全防線（0% AI 消耗）</div>
+          <div class="val" style="color:var(--indigo)">5% / 10%</div>
+          <div class="sub">5h 保留 5% · 週額度保留 10% · 純 Python 回測 0 額度</div>
         </div>
       `;
     }
@@ -230,8 +253,9 @@
       const rows = (SUMMARY.strategies || []).filter(s => ACTIVE_MARKET === "ALL" || s.market === ACTIVE_MARKET);
       document.getElementById("strategy-tbody").innerHTML = rows.map(s => {
         const o = s.out_of_sample;
-        const ins = s.in_sample;
-        const wrClass = o.win_rate_pct >= 70 ? "pos" : (o.win_rate_pct < 55 ? "neg" : "");
+        const ps = s.per_year_slices || {};
+        const m26 = s.latest_2026_oos || {};
+        const wrClass = o.win_rate_pct >= 70 ? "pos" : (o.win_rate_pct < 60 ? "neg" : "warn");
         const expClass = o.expectancy_pct > 0 ? "pos" : "neg";
         const plateauHtml = (s.parameter_plateau_oos || []).map(p =>
           `<span class="p-chip">${p.param}: ${p.oos_win_rate_pct}% (PF ${p.oos_pf})</span>`
@@ -240,18 +264,24 @@
           <tr>
             <td>
               <div class="mono" style="font-weight:800; color:#e0f2fe;">${s.id}</div>
-              <div style="font-size:12px; color:var(--muted);">${s.name}</div>
+              <div style="font-size:11.5px; color:var(--muted);">${s.name}</div>
             </td>
-            <td class="mono">${s.market}</td>
+            <td class="mono">${s.market}<div style="font-size:11px;color:var(--muted);">${s.symbols_tested}/50 檔</div></td>
             <td class="mono">${o.trades} 筆<div style="font-size:11px;color:var(--muted);">p=${o.p_value_vs_50}</div></td>
-            <td class="mono ${wrClass}" style="font-size:15px;">${o.win_rate_pct.toFixed(1)}%</td>
-            <td class="mono" style="color:var(--muted);">${ins.win_rate_pct.toFixed(1)}%</td>
+            <td class="mono ${wrClass}" style="font-size:14.5px;">${o.win_rate_pct.toFixed(1)}%</td>
             <td class="mono" style="font-weight:800;">${o.profit_factor.toFixed(2)}</td>
-            <td class="mono ${expClass}">${o.expectancy_pct >= 0 ? "+" : ""}${o.expectancy_pct.toFixed(2)}%</td>
-            <td class="mono"><span class="pos">+${o.avg_win_pct.toFixed(2)}%</span> / <span class="neg">${o.avg_loss_pct.toFixed(2)}%</span></td>
-            <td class="mono">${o.max_drawdown_pct.toFixed(1)}%<div style="font-size:11px;color:var(--muted);">連虧 ${o.max_consec_losses}</div></td>
+            <td class="mono ${expClass}">${o.expectancy_pct >= 0 ? "+" : ""}${o.expectancy_pct.toFixed(2)}%<div style="font-size:11px;color:var(--muted);">MDD ${o.max_drawdown_pct}%</div></td>
+            <td class="mono">
+              21: ${fmtSlice(ps.Y2021)}<br/>
+              23: ${fmtSlice(ps.Y2023)}<br/>
+              25: ${fmtSlice(ps.Y2025)}
+            </td>
+            <td class="mono">${fmtSlice(m26)}<div style="font-size:11px;color:var(--muted);">PF ${m26.profit_factor ?? "—"}</div></td>
             <td><div class="plateau-list">${plateauHtml}</div></td>
-            <td>${verdictBadge(s.verdict)}</td>
+            <td>
+              ${verdictBadge(s.verdict)}
+              <div style="font-size:11px; color:var(--muted); margin-top:4px; max-width:210px;">${s.verdict_note || ""}</div>
+            </td>
           </tr>
         `;
       }).join("");

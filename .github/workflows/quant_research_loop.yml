@@ -1,0 +1,47 @@
+name: Division 4 Quant Strategy Research Polling Loop
+
+on:
+  schedule:
+    # Daily 3x polling in Asia/Taipei (UTC+8):
+    # 06:30 TWT (22:30 UTC), 14:30 TWT (06:30 UTC), 22:30 TWT (14:30 UTC)
+    - cron: '30 22 * * *'
+    - cron: '30 6 * * *'
+    - cron: '30 14 * * *'
+  workflow_dispatch:
+    inputs:
+      batch_size:
+        description: 'Number of hypotheses to evaluate per run'
+        required: false
+        default: '4'
+
+permissions:
+  contents: write
+
+jobs:
+  quant-research-poll:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout quant-strategy-lab
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run 0-Quota 50-Asset Non-Contiguous 3-Year Research Loop
+        run: |
+          BATCH="${{ github.event.inputs.batch_size || '4' }}"
+          python3 scripts/research_loop.py --batch-size "$BATCH"
+
+      - name: Commit and Push Honest Research Telemetry
+        run: |
+          git config user.name "Quant Lab Bot (Division 4)"
+          git config user.email "quant-lab-bot@users.noreply.github.com"
+          git add results/research_state.json results/backtest_summary.json results/BASELINE_REPORT.md results/RESEARCH_LOG.md
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(poll): update 50-asset non-contiguous 3-year research telemetry"
+            git push
+          else
+            echo "No telemetry changes to commit."
+          fi

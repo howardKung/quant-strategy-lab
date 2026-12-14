@@ -1,0 +1,497 @@
+{
+  "division": "第四事業部：跨市場量化策略研究院（Quant Strategy Lab）",
+  "antiCheatingCharter": [
+    "嚴禁做假資料、嚴禁偷看未來、嚴禁事後挑選飆股迎合 70% 勝率",
+    "強制使用 50 檔跨產業免費公開標的 × 不連續 3 年（2021 / 2023 / 2025）＋ 2026 OOS 驗證",
+    "全額扣除真實稅費滑價（台股 0.635% / ETF 0.435% / 美股 0.15% / 加密 0.25%）",
+    "額度安全鐵律：5 小時額度保留 >= 5%，週額度保留 >= 10%"
+  ],
+  "pollRunCount": 1,
+  "lastPollAt": "2026-12-15 00:31:34",
+  "status": "POLLING_ACTIVE_SEARCHING (待解鎖: TW_50_1D, US_50_1D, CRYPTO_50_1D · 剩餘假說 8)",
+  "usableStrategiesByMarket": {
+    "TW_50_1D": [],
+    "US_50_1D": [],
+    "CRYPTO_50_1D": []
+  },
+  "evaluatedStrategies": {
+    "US50_H1_BB_RECLAIM_VIX": {
+      "id": "US50_H1_BB_RECLAIM_VIX",
+      "market": "US_50_1D",
+      "market_label": "美股 50 檔日線 (US 50 · 1D)",
+      "name": "美股50檔｜多頭布林下軌止跌反彈 × VIX<26濾網",
+      "params": {
+        "bb_mult": 1.8,
+        "rsi14_thresh": 44.0,
+        "min_ibs": 0.35,
+        "max_vix": 26.0,
+        "stop_loss_pct": 6.5,
+        "max_hold": 15
+      },
+      "symbols_loaded": 50,
+      "slice_coverage": {
+        "Y2021": 50,
+        "Y2023": 50,
+        "Y2025": 50,
+        "Y2026_OOS": 50
+      },
+      "non_contiguous_3yr": {
+        "trades": 492,
+        "symbols_active": 50,
+        "win_rate_pct": 63.82,
+        "profit_factor": 1.11,
+        "expectancy_pct": 0.158,
+        "avg_win_pct": 2.51,
+        "avg_loss_pct": -3.98,
+        "payoff_ratio": 0.63,
+        "avg_bars_held": 5.3,
+        "max_consec_losses": 16,
+        "max_drawdown_pct": 20.09,
+        "p_value_vs_50": 0.0
+      },
+      "per_year_slices": {
+        "Y2021": {
+          "trades": 209,
+          "symbols_active": 50,
+          "win_rate_pct": 65.55,
+          "profit_factor": 1.32,
+          "expectancy_pct": 0.422,
+          "avg_win_pct": 2.67,
+          "avg_loss_pct": -3.86,
+          "payoff_ratio": 0.69,
+          "avg_bars_held": 5.0,
+          "max_consec_losses": 11,
+          "max_drawdown_pct": 12.97,
+          "p_value_vs_50": 0.0
+        },
+        "Y2023": {
+          "trades": 141,
+          "symbols_active": 47,
+          "win_rate_pct": 66.67,
+          "profit_factor": 1.24,
+          "expectancy_pct": 0.276,
+          "avg_win_pct": 2.13,
+          "avg_loss_pct": -3.44,
+          "payoff_ratio": 0.62,
+          "avg_bars_held": 5.9,
+          "max_consec_losses": 4,
+          "max_drawdown_pct": 4.21,
+          "p_value_vs_50": 5e-05
+        },
+        "Y2025": {
+          "trades": 142,
+          "symbols_active": 42,
+          "win_rate_pct": 58.45,
+          "profit_factor": 0.82,
+          "expectancy_pct": -0.348,
+          "avg_win_pct": 2.65,
+          "avg_loss_pct": -4.57,
+          "payoff_ratio": 0.58,
+          "avg_bars_held": 5.1,
+          "max_consec_losses": 16,
+          "max_drawdown_pct": 20.09,
+          "p_value_vs_50": 0.0268
+        }
+      },
+      "latest_2026_oos": {
+        "trades": 150,
+        "symbols_active": 44,
+        "win_rate_pct": 56.67,
+        "profit_factor": 0.83,
+        "expectancy_pct": -0.388,
+        "avg_win_pct": 3.24,
+        "avg_loss_pct": -5.13,
+        "payoff_ratio": 0.63,
+        "avg_bars_held": 4.9,
+        "max_consec_losses": 7,
+        "max_drawdown_pct": 12.16,
+        "p_value_vs_50": 0.06041
+      },
+      "parameter_plateau_3yr": [
+        {
+          "param": "bb_mult=1.6",
+          "trades_3yr": 523,
+          "wr_3yr": 64.05,
+          "pf_3yr": 1.13
+        },
+        {
+          "param": "bb_mult=1.8",
+          "trades_3yr": 492,
+          "wr_3yr": 63.82,
+          "pf_3yr": 1.11
+        },
+        {
+          "param": "bb_mult=2.0",
+          "trades_3yr": 439,
+          "wr_3yr": 63.55,
+          "pf_3yr": 1.1
+        }
+      ],
+      "verdict": "REJECT_CONTINUE_SEARCH",
+      "verdict_note": "3年合計 PF=1.11 (<1.60) / Exp=0.158%；3年合計勝率 63.82% (<70%)；單一年度最低勝率跌破 60% (58.45%)，拒絕單年灌水；僅 0/3 年達 ≥68% 勝率，跨體制穩定度不足；2026 OOS 崩退 (WR 56.67%, PF 0.83)；±15%參數高原不穩 (最低 WR 63.55%, PF 1.1)",
+      "testedAt": "2026-12-15 00:30:04"
+    },
+    "TW50_H1_BB_RECLAIM_SOX": {
+      "id": "TW50_H1_BB_RECLAIM_SOX",
+      "market": "TW_50_1D",
+      "market_label": "台股 50 檔日線 (TW 50 · 1D)",
+      "name": "台股50檔｜大盤+費半長多 × 布林下軌止跌波段 (適配0.635%稅費)",
+      "params": {
+        "bb_mult": 1.8,
+        "rsi14_thresh": 42.0,
+        "min_ibs": 0.4,
+        "require_aux_bull": true,
+        "stop_loss_pct": 7.0,
+        "max_hold": 15,
+        "min_hold": 2
+      },
+      "symbols_loaded": 50,
+      "slice_coverage": {
+        "Y2021": 50,
+        "Y2023": 50,
+        "Y2025": 50,
+        "Y2026_OOS": 50
+      },
+      "non_contiguous_3yr": {
+        "trades": 241,
+        "symbols_active": 49,
+        "win_rate_pct": 60.17,
+        "profit_factor": 1.07,
+        "expectancy_pct": 0.115,
+        "avg_win_pct": 2.82,
+        "avg_loss_pct": -3.97,
+        "payoff_ratio": 0.71,
+        "avg_bars_held": 5.5,
+        "max_consec_losses": 10,
+        "max_drawdown_pct": 14.26,
+        "p_value_vs_50": 0.00099
+      },
+      "per_year_slices": {
+        "Y2021": {
+          "trades": 102,
+          "symbols_active": 44,
+          "win_rate_pct": 57.84,
+          "profit_factor": 0.93,
+          "expectancy_pct": -0.139,
+          "avg_win_pct": 3.2,
+          "avg_loss_pct": -4.72,
+          "payoff_ratio": 0.68,
+          "avg_bars_held": 5.0,
+          "max_consec_losses": 10,
+          "max_drawdown_pct": 14.26,
+          "p_value_vs_50": 0.06874
+        },
+        "Y2023": {
+          "trades": 104,
+          "symbols_active": 42,
+          "win_rate_pct": 64.42,
+          "profit_factor": 1.28,
+          "expectancy_pct": 0.339,
+          "avg_win_pct": 2.42,
+          "avg_loss_pct": -3.42,
+          "payoff_ratio": 0.71,
+          "avg_bars_held": 5.8,
+          "max_consec_losses": 5,
+          "max_drawdown_pct": 4.43,
+          "p_value_vs_50": 0.00223
+        },
+        "Y2025": {
+          "trades": 35,
+          "symbols_active": 26,
+          "win_rate_pct": 54.29,
+          "profit_factor": 1.13,
+          "expectancy_pct": 0.194,
+          "avg_win_pct": 3.08,
+          "avg_loss_pct": -3.23,
+          "payoff_ratio": 0.95,
+          "avg_bars_held": 6.2,
+          "max_consec_losses": 4,
+          "max_drawdown_pct": 5.13,
+          "p_value_vs_50": 0.36794
+        }
+      },
+      "latest_2026_oos": {
+        "trades": 85,
+        "symbols_active": 38,
+        "win_rate_pct": 62.35,
+        "profit_factor": 1.59,
+        "expectancy_pct": 1.457,
+        "avg_win_pct": 6.28,
+        "avg_loss_pct": -6.54,
+        "payoff_ratio": 0.96,
+        "avg_bars_held": 4.7,
+        "max_consec_losses": 6,
+        "max_drawdown_pct": 7.5,
+        "p_value_vs_50": 0.01503
+      },
+      "parameter_plateau_3yr": [
+        {
+          "param": "bb_mult=1.6",
+          "trades_3yr": 266,
+          "wr_3yr": 60.15,
+          "pf_3yr": 1.09
+        },
+        {
+          "param": "bb_mult=1.8",
+          "trades_3yr": 241,
+          "wr_3yr": 60.17,
+          "pf_3yr": 1.07
+        },
+        {
+          "param": "bb_mult=2.0",
+          "trades_3yr": 212,
+          "wr_3yr": 60.38,
+          "pf_3yr": 1.11
+        }
+      ],
+      "verdict": "REJECT_CONTINUE_SEARCH",
+      "verdict_note": "3年合計 PF=1.07 (<1.60) / Exp=0.115%；3年合計勝率 60.17% (<70%)；單一年度最低勝率跌破 60% (54.29%)，拒絕單年灌水；僅 0/3 年達 ≥68% 勝率，跨體制穩定度不足；±15%參數高原不穩 (最低 WR 60.15%, PF 1.07)",
+      "testedAt": "2026-12-15 00:30:49"
+    },
+    "CRYPTO50_H1_RSI2_BTC_BULL": {
+      "id": "CRYPTO50_H1_RSI2_BTC_BULL",
+      "market": "CRYPTO_50_1D",
+      "market_label": "加密現貨 50 檔日線 (Crypto 50 · 1D)",
+      "name": "加密50檔日線｜BTC長多保護 × RSI(2)極端超賣均值回歸",
+      "params": {
+        "rsi2_thresh": 10.0,
+        "require_sma50_above_200": true,
+        "stop_loss_pct": 9.0,
+        "max_hold": 12
+      },
+      "symbols_loaded": 50,
+      "slice_coverage": {
+        "Y2021": 43,
+        "Y2023": 49,
+        "Y2025": 50,
+        "Y2026_OOS": 49
+      },
+      "non_contiguous_3yr": {
+        "trades": 593,
+        "symbols_active": 49,
+        "win_rate_pct": 54.97,
+        "profit_factor": 0.85,
+        "expectancy_pct": -0.503,
+        "avg_win_pct": 5.23,
+        "avg_loss_pct": -7.51,
+        "payoff_ratio": 0.7,
+        "avg_bars_held": 2.5,
+        "max_consec_losses": 22,
+        "max_drawdown_pct": 50.15,
+        "p_value_vs_50": 0.00861
+      },
+      "per_year_slices": {
+        "Y2021": {
+          "trades": 110,
+          "symbols_active": 26,
+          "win_rate_pct": 49.09,
+          "profit_factor": 0.81,
+          "expectancy_pct": -0.812,
+          "avg_win_pct": 7.2,
+          "avg_loss_pct": -8.54,
+          "payoff_ratio": 0.84,
+          "avg_bars_held": 2.1,
+          "max_consec_losses": 18,
+          "max_drawdown_pct": 23.91,
+          "p_value_vs_50": 0.61258
+        },
+        "Y2023": {
+          "trades": 228,
+          "symbols_active": 38,
+          "win_rate_pct": 61.4,
+          "profit_factor": 1.05,
+          "expectancy_pct": 0.155,
+          "avg_win_pct": 4.88,
+          "avg_loss_pct": -7.37,
+          "payoff_ratio": 0.66,
+          "avg_bars_held": 2.6,
+          "max_consec_losses": 16,
+          "max_drawdown_pct": 27.95,
+          "p_value_vs_50": 0.00037
+        },
+        "Y2025": {
+          "trades": 255,
+          "symbols_active": 46,
+          "win_rate_pct": 51.76,
+          "profit_factor": 0.72,
+          "expectancy_pct": -0.959,
+          "avg_win_pct": 4.8,
+          "avg_loss_pct": -7.14,
+          "payoff_ratio": 0.67,
+          "avg_bars_held": 2.6,
+          "max_consec_losses": 22,
+          "max_drawdown_pct": 40.39,
+          "p_value_vs_50": 0.30819
+        }
+      },
+      "latest_2026_oos": {
+        "trades": 120,
+        "symbols_active": 36,
+        "win_rate_pct": 61.67,
+        "profit_factor": 1.14,
+        "expectancy_pct": 0.353,
+        "avg_win_pct": 4.54,
+        "avg_loss_pct": -6.39,
+        "payoff_ratio": 0.71,
+        "avg_bars_held": 3.0,
+        "max_consec_losses": 7,
+        "max_drawdown_pct": 13.42,
+        "p_value_vs_50": 0.00686
+      },
+      "parameter_plateau_3yr": [
+        {
+          "param": "rsi2_thresh=8.0",
+          "trades_3yr": 457,
+          "wr_3yr": 56.89,
+          "pf_3yr": 0.99
+        },
+        {
+          "param": "rsi2_thresh=10.0",
+          "trades_3yr": 593,
+          "wr_3yr": 54.97,
+          "pf_3yr": 0.85
+        },
+        {
+          "param": "rsi2_thresh=12.0",
+          "trades_3yr": 723,
+          "wr_3yr": 54.5,
+          "pf_3yr": 0.83
+        }
+      ],
+      "verdict": "REJECT_CONTINUE_SEARCH",
+      "verdict_note": "3年合計 PF=0.85 (<1.60) / Exp=-0.503%；3年合計勝率 54.97% (<70%)；單一年度最低勝率跌破 60% (49.09%)，拒絕單年灌水；僅 0/3 年達 ≥68% 勝率，跨體制穩定度不足；2026 OOS 崩退 (WR 61.67%, PF 1.14)；±15%參數高原不穩 (最低 WR 54.5%, PF 0.83)",
+      "testedAt": "2026-12-15 00:31:33"
+    },
+    "US50_H2_IBS_PULLBACK_VIX": {
+      "id": "US50_H2_IBS_PULLBACK_VIX",
+      "market": "US_50_1D",
+      "market_label": "美股 50 檔日線 (US 50 · 1D)",
+      "name": "美股50檔｜強多趨勢 IBS 極低收盤超賣急彈 × VIX濾網",
+      "params": {
+        "max_ibs": 0.18,
+        "rsi5_thresh": 30.0,
+        "min_dd5_pct": 3.0,
+        "max_vix": 25.0,
+        "stop_loss_pct": 6.5,
+        "max_hold": 12
+      },
+      "symbols_loaded": 50,
+      "slice_coverage": {
+        "Y2021": 50,
+        "Y2023": 50,
+        "Y2025": 50,
+        "Y2026_OOS": 50
+      },
+      "non_contiguous_3yr": {
+        "trades": 489,
+        "symbols_active": 50,
+        "win_rate_pct": 62.58,
+        "profit_factor": 1.27,
+        "expectancy_pct": 0.309,
+        "avg_win_pct": 2.32,
+        "avg_loss_pct": -3.05,
+        "payoff_ratio": 0.76,
+        "avg_bars_held": 3.9,
+        "max_consec_losses": 10,
+        "max_drawdown_pct": 11.42,
+        "p_value_vs_50": 0.0
+      },
+      "per_year_slices": {
+        "Y2021": {
+          "trades": 197,
+          "symbols_active": 49,
+          "win_rate_pct": 68.02,
+          "profit_factor": 1.33,
+          "expectancy_pct": 0.359,
+          "avg_win_pct": 2.12,
+          "avg_loss_pct": -3.39,
+          "payoff_ratio": 0.63,
+          "avg_bars_held": 3.9,
+          "max_consec_losses": 10,
+          "max_drawdown_pct": 11.42,
+          "p_value_vs_50": 0.0
+        },
+        "Y2023": {
+          "trades": 144,
+          "symbols_active": 44,
+          "win_rate_pct": 53.47,
+          "profit_factor": 1.1,
+          "expectancy_pct": 0.128,
+          "avg_win_pct": 2.58,
+          "avg_loss_pct": -2.69,
+          "payoff_ratio": 0.96,
+          "avg_bars_held": 4.4,
+          "max_consec_losses": 6,
+          "max_drawdown_pct": 6.13,
+          "p_value_vs_50": 0.22663
+        },
+        "Y2025": {
+          "trades": 148,
+          "symbols_active": 44,
+          "win_rate_pct": 64.19,
+          "profit_factor": 1.38,
+          "expectancy_pct": 0.42,
+          "avg_win_pct": 2.38,
+          "avg_loss_pct": -3.09,
+          "payoff_ratio": 0.77,
+          "avg_bars_held": 3.3,
+          "max_consec_losses": 8,
+          "max_drawdown_pct": 8.46,
+          "p_value_vs_50": 0.00038
+        }
+      },
+      "latest_2026_oos": {
+        "trades": 153,
+        "symbols_active": 41,
+        "win_rate_pct": 60.78,
+        "profit_factor": 1.27,
+        "expectancy_pct": 0.387,
+        "avg_win_pct": 3.02,
+        "avg_loss_pct": -3.69,
+        "payoff_ratio": 0.82,
+        "avg_bars_held": 3.4,
+        "max_consec_losses": 11,
+        "max_drawdown_pct": 9.21,
+        "p_value_vs_50": 0.00484
+      },
+      "parameter_plateau_3yr": [
+        {
+          "param": "max_ibs=0.15",
+          "trades_3yr": 440,
+          "wr_3yr": 62.05,
+          "pf_3yr": 1.28
+        },
+        {
+          "param": "max_ibs=0.18",
+          "trades_3yr": 489,
+          "wr_3yr": 62.58,
+          "pf_3yr": 1.27
+        },
+        {
+          "param": "max_ibs=0.22",
+          "trades_3yr": 536,
+          "wr_3yr": 62.69,
+          "pf_3yr": 1.28
+        }
+      ],
+      "verdict": "REJECT_CONTINUE_SEARCH",
+      "verdict_note": "3年合計 PF=1.27 (<1.60) / Exp=0.309%；3年合計勝率 62.58% (<70%)；單一年度最低勝率跌破 60% (53.47%)，拒絕單年灌水；僅 1/3 年達 ≥68% 勝率，跨體制穩定度不足；2026 OOS 崩退 (WR 60.78%, PF 1.27)；±15%參數高原不穩 (最低 WR 62.05%, PF 1.27)",
+      "testedAt": "2026-12-15 00:31:34"
+    }
+  },
+  "pollHistory": [
+    {
+      "run": 1,
+      "time": "2026-12-15 00:31:34",
+      "quotaStatus": "QUOTA_HEALTHY",
+      "testedIds": [
+        "US50_H1_BB_RECLAIM_VIX",
+        "TW50_H1_BB_RECLAIM_SOX",
+        "CRYPTO50_H1_RSI2_BTC_BULL",
+        "US50_H2_IBS_PULLBACK_VIX"
+      ],
+      "newUsableCount": 0,
+      "usableSummary": "TW:0 / US:0 / CRYPTO:0"
+    }
+  ]
+}
