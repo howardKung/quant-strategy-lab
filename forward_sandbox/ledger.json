@@ -1,0 +1,22 @@
+{
+  "sandboxName": "Division 4 · Quant Strategy Lab Independent Forward Paper Sandbox",
+  "establishedAt": "2026-12-14",
+  "timezone": "Asia/Taipei",
+  "isolatedFrom": [
+    "howardKung/alpha-stock-warroom/portfolio.json",
+    "howardKung/crypto-alpha-warroom/crypto_portfolio.json"
+  ],
+  "graduationCriteria": {
+    "minClosedTrades": 30,
+    "targetWinRatePct": 70.0,
+    "minAcceptableWinRatePct": 65.0,
+    "minProfitFactor": 1.6,
+    "maxAllowedDrawdownPct": 15.0
+  },
+  "activeProbationStrategies": [],
+  "graduatedStrategies": [],
+  "rejectedOrDecayedStrategies": [],
+  "openSignals": [],
+  "closedTrades": [],
+  "lastUpdated": "2026-12-14 00:00:00"
+}

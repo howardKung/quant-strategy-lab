@@ -1,0 +1,80 @@
+{
+  "division": "quant_lab",
+  "divisionName": "第四事業部：跨市場量化策略研究院（Quant Strategy Lab）",
+  "establishedAt": "2026-12-14",
+  "isolatedFrom": [
+    "howardKung/alpha-stock-warroom",
+    "howardKung/crypto-alpha-warroom"
+  ],
+  "charter": {
+    "markets": ["TW_STOCK_1D", "US_STOCK_1D", "CRYPTO_1D", "CRYPTO_4H"],
+    "holdingHorizon": "台美股日線短波段 3~15 交易日；加密貨幣日線與 4H 結構",
+    "direction": "純現貨做多為主、零槓桿 (0x Leverage)",
+    "targetWinRatePct": 70.0,
+    "minProfitFactor": 1.6,
+    "strictRules": [
+      "零未來函數 (Next-Bar Open Execution)",
+      "嚴禁凹單刷勝率 (Hard Stop-Loss + Time-Stop 必備)",
+      "全額扣除真實手續費、證交稅與滑價",
+      "Walk-Forward 樣本外 (OOS) 驗證 + ±15% 參數高原審查",
+      "與二部/三部完全隔離，僅作單向策略研發智庫"
+    ]
+  },
+  "members": [
+    {
+      "id": "quant_alpha_architect",
+      "name": "量化策略架構師",
+      "role": "量化四部 · 高勝率數學規則設計（台美股日線／加密4H）",
+      "division": "quant_lab",
+      "recommended_model": "flash",
+      "brainTier": "⚡ FLASH 輕快",
+      "color": "#38bdf8",
+      "shirt": "#0284c7",
+      "hair": "#0f172a"
+    },
+    {
+      "id": "cross_market_data_engineer",
+      "name": "數據回測工程師",
+      "role": "量化四部 · 0-額度無未來函數回測與 Walk-Forward 引擎",
+      "division": "quant_lab",
+      "recommended_model": "flash_or_zero_quota",
+      "brainTier": "🤖 0-額度 Python ＋ ⚡ FLASH",
+      "color": "#818cf8",
+      "shirt": "#4f46e5",
+      "hair": "#1e293b"
+    },
+    {
+      "id": "regime_microstructure_analyst",
+      "name": "體制濾網分析師",
+      "role": "量化四部 · 大盤／VIX／BTC 狀態機與低勝率雜訊濾網",
+      "division": "quant_lab",
+      "recommended_model": "flash",
+      "brainTier": "⚡ FLASH 輕快",
+      "color": "#34d399",
+      "shirt": "#059669",
+      "hair": "#1c1917"
+    },
+    {
+      "id": "quant_devil_auditor",
+      "name": "量化毒舌驗證官",
+      "role": "量化四部 · PRO 過擬合處刑官＆參數高原終審守門員",
+      "division": "quant_lab",
+      "recommended_model": "pro",
+      "brainTier": "🧠 PRO 頂配",
+      "color": "#fb7185",
+      "shirt": "#be123c",
+      "hair": "#18181b"
+    },
+    {
+      "id": "forward_paper_verifier",
+      "name": "前向紙上驗證官",
+      "role": "量化四部 · 獨立前向驗證沙盒（0-額度實況追蹤）",
+      "division": "quant_lab",
+      "recommended_model": "zero_quota",
+      "brainTier": "🤖 0-額度自動",
+      "color": "#fbbf24",
+      "shirt": "#d97706",
+      "hair": "#334155"
+    }
+  ]
+}

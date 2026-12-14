@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🧪 第四事業部｜跨市場量化策略研究院 (Quant Strategy Lab)</title>
+  <style>
+    :root {
+      --bg: #050b16;
+      --panel: #0b1426;
+      --panel-2: #101d36;
+      --border: #1e3357;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --indigo: #818cf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, #0e2040 0%, var(--bg) 52%);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 24px 18px 64px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 18px 22px; border-radius: 16px;
+      background: linear-gradient(135deg, rgba(14, 34, 68, 0.92), rgba(9, 20, 38, 0.95));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+    .title h1 { margin: 0; font-size: 22px; letter-spacing: 0.3px; }
+    .title p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .nav-links a {
+      text-decoration: none; font-size: 12px; font-weight: 700;
+      color: var(--cyan); padding: 7px 12px; border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.35); background: rgba(56, 189, 248, 0.08);
+    }
+    .nav-links a:hover { background: rgba(56, 189, 248, 0.2); }
+    .firewall {
+      margin-top: 14px; padding: 11px 16px; border-radius: 12px; font-size: 13px;
+      background: rgba(52, 211, 153, 0.08); border: 1px solid rgba(52, 211, 153, 0.32);
+      color: #a7f3d0; display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between;
+    }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px; margin-top: 18px;
+    }
+    .kpi {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px 18px;
+    }
+    .kpi .label { font-size: 12px; color: var(--muted); }
+    .kpi .val { font-size: 26px; font-weight: 900; margin-top: 4px; color: var(--cyan); }
+    .kpi .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    .section-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; margin: 28px 0 12px;
+    }
+    .section-head h2 { margin: 0; font-size: 17px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tab {
+      background: var(--panel); color: var(--muted); border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .tab.active { background: rgba(56, 189, 248, 0.2); color: #e0f2fe; border-color: var(--cyan); }
+
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px; overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 820px; }
+    th, td { padding: 10px 10px; text-align: left; border-bottom: 1px solid rgba(30, 51, 87, 0.65); }
+    th { color: var(--muted); font-size: 12px; font-weight: 700; white-space: nowrap; }
+    tr:hover td { background: rgba(56, 189, 248, 0.05); }
+
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: 999px;
+      font-size: 11px; font-weight: 800; white-space: nowrap;
+    }
+    .b-pass { background: rgba(52, 211, 153, 0.18); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.45); }
+    .b-near { background: rgba(251, 191, 36, 0.18); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.45); }
+    .b-iter { background: rgba(129, 140, 248, 0.18); color: #c7d2fe; border: 1px solid rgba(129, 140, 248, 0.45); }
+    .b-rej  { background: rgba(251, 113, 133, 0.16); color: #fda4af; border: 1px solid rgba(251, 113, 133, 0.4); }
+
+    .roster-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px;
+    }
+    .member {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+    }
+    .member .m-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .member .m-name { font-weight: 800; font-size: 15px; }
+    .member .m-id { font-family: ui-monospace, monospace; font-size: 11px; color: var(--cyan); margin-top: 2px; }
+    .member .m-role { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .tier { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: rgba(56,189,248,0.14); color: #bae6fd; }
+    .tier.pro { background: rgba(251,113,133,0.18); color: #fecdd3; }
+
+    .plateau-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .p-chip {
+      font-family: ui-monospace, monospace; font-size: 11px; padding: 2px 7px;
+      border-radius: 6px; background: rgba(15, 23, 42, 0.9); border: 1px solid var(--border); color: #cbd5e1;
+    }
+    .mono { font-family: ui-monospace, Menlo, monospace; }
+    .pos { color: var(--green); font-weight: 800; }
+    .neg { color: var(--rose); font-weight: 800; }
+    footer { margin-top: 32px; font-size: 12px; color: var(--muted); text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="title">
+        <h1>🧪 第四事業部｜跨市場量化策略研究院（Quant Strategy Lab）</h1>
+        <p>台股日線短波段 (3~15d) · 美股日線短波段 (3~15d) · 加密現貨日線 &amp; 4H｜目標 OOS 勝率 ≥ 70% ＋ 正期望值 (PF ≥ 1.6)</p>
+      </div>
+      <div class="nav-links">
+        <a href="https://howardkung.github.io/project-lifeblood-rpg-office/" target="_blank">🏛️ 3D RPG 集團總部 ↗</a>
+        <a href="https://github.com/howardKung/quant-strategy-lab" target="_blank">📦 獨立倉庫 ↗</a>
+        <a href="./results/BASELINE_REPORT.md" target="_blank">📄 首輪回測報告 ↗</a>
+      </div>
+    </div>
+
+    <div class="firewall">
+      <span>🛡️ <strong>嚴格隔離防火牆啟用中</strong>：本研究院與二部（股市戰情）及三部（加密戰情）完全分倉、分帳、分排程，絕不混用。</span>
+      <span id="meta-updated" class="mono">載入最新回測資料中...</span>
+    </div>
+
+    <div class="kpi-grid" id="kpi-grid"></div>
+
+    <div class="section-head">
+      <h2>📊 跨市場無未來函數回測成績單（Out-of-Sample 樣本外 35% 為主）</h2>
+      <div class="tabs" id="market-tabs">
+        <button class="tab active" data-market="ALL">全部市場</button>
+        <button class="tab" data-market="TW_1D">🇹🇼 台股日線</button>
+        <button class="tab" data-market="US_1D">🇺🇸 美股日線</button>
+        <button class="tab" data-market="CRYPTO_1D">🪙 加密日線</button>
+        <button class="tab" data-market="CRYPTO_4H">⚡ 加密 4H</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>策略代號 &amp; 名稱</th>
+            <th>市場</th>
+            <th>OOS 樣本數</th>
+            <th>OOS 勝率</th>
+            <th>IS 勝率</th>
+            <th>OOS PF</th>
+            <th>單筆期望(扣費)</th>
+            <th>均賺 / 均賠</th>
+            <th>OOS MDD</th>
+            <th>參數高原 (±15% OOS)</th>
+            <th>初篩判定</th>
+          </tr>
+        </thead>
+        <tbody id="strategy-tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="section-head">
+      <h2>👥 第四事業部專職編制（5 人獨立研究團隊 · 三級腦力額度鐵律）</h2>
+    </div>
+    <div class="roster-grid" id="roster-grid"></div>
+
+    <div class="section-head">
+      <h2>🧪 獨立前向紙上驗證沙盒（Forward Paper Sandbox）</h2>
+    </div>
+    <div class="card" id="sandbox-box"></div>
+
+    <footer>
+      Antigravity 四事業部集團總部 · 純現貨零槓桿 (0x) · $0 免費公開數據源 · 零未來函數次根開盤驗證
+    </footer>
+  </div>
+
+  <script>
+    let SUMMARY = null;
+    let ACTIVE_MARKET = "ALL";
+
+    function verdictBadge(v) {
+      if (v === "CANDIDATE_PASS_70") return `<span class="badge b-pass">✅ 達標 70%+ · 送審 PRO</span>`;
+      if (v === "ITERATE_NEAR_70") return `<span class="badge b-near">🟡 逼近 70% · 強化濾網</span>`;
+      if (v === "ITERATE_BELOW_TARGET") return `<span class="badge b-iter">🟠 未達標 · 待迭代</span>`;
+      return `<span class="badge b-rej">❌ 退件 (${v.replace("REJECT_", "")})</span>`;
+    }
+
+    function renderKPIs(data) {
+      const list = data.strategies || [];
+      const passed = list.filter(s => s.verdict === "CANDIDATE_PASS_70");
+      const near = list.filter(s => s.verdict === "ITERATE_NEAR_70");
+      const best = [...list].sort((a, b) => b.out_of_sample.win_rate_pct - a.out_of_sample.win_rate_pct)[0];
+      const totalOosTrades = list.reduce((acc, s) => acc + (s.out_of_sample.trades || 0), 0);
+
+      document.getElementById("meta-updated").textContent = `最後更新：${data.generatedAt} (Asia/Taipei)`;
+      document.getElementById("kpi-grid").innerHTML = `
+        <div class="kpi">
+          <div class="label">已驗證策略總數</div>
+          <div class="val">${list.length} 組</div>
+          <div class="sub">覆蓋 TW / US / Crypto 1D &amp; 4H</div>
+        </div>
+        <div class="kpi">
+          <div class="label">達標 70%+ 候選策略</div>
+          <div class="val" style="color:var(--green)">${passed.length} 組</div>
+          <div class="sub">另有 ${near.length} 組逼近 70%（65%~69.9%）</div>
+        </div>
+        <div class="kpi">
+          <div class="label">目前最高 OOS 勝率</div>
+          <div class="val" style="color:var(--amber)">${best ? best.out_of_sample.win_rate_pct.toFixed(1) + "%" : "—"}</div>
+          <div class="sub">${best ? best.id + " · PF " + best.out_of_sample.profit_factor : ""}</div>
+        </div>
+        <div class="kpi">
+          <div class="label">樣本外 (OOS) 累計測試筆數</div>
+          <div class="val" style="color:var(--indigo)">${totalOosTrades.toLocaleString()} 筆</div>
+          <div class="sub">全額扣稅費滑價 · 次根開盤成交</div>
+        </div>
+      `;
+    }
+
+    function renderTable() {
+      if (!SUMMARY) return;
+      const rows = (SUMMARY.strategies || []).filter(s => ACTIVE_MARKET === "ALL" || s.market === ACTIVE_MARKET);
+      document.getElementById("strategy-tbody").innerHTML = rows.map(s => {
+        const o = s.out_of_sample;
+        const ins = s.in_sample;
+        const wrClass = o.win_rate_pct >= 70 ? "pos" : (o.win_rate_pct < 55 ? "neg" : "");
+        const expClass = o.expectancy_pct > 0 ? "pos" : "neg";
+        const plateauHtml = (s.parameter_plateau_oos || []).map(p =>
+          `<span class="p-chip">${p.param}: ${p.oos_win_rate_pct}% (PF ${p.oos_pf})</span>`
+        ).join("");
+        return `
+          <tr>
+            <td>
+              <div class="mono" style="font-weight:800; color:#e0f2fe;">${s.id}</div>
+              <div style="font-size:12px; color:var(--muted);">${s.name}</div>
+            </td>
+            <td class="mono">${s.market}</td>
+            <td class="mono">${o.trades} 筆<div style="font-size:11px;color:var(--muted);">p=${o.p_value_vs_50}</div></td>
+            <td class="mono ${wrClass}" style="font-size:15px;">${o.win_rate_pct.toFixed(1)}%</td>
+            <td class="mono" style="color:var(--muted);">${ins.win_rate_pct.toFixed(1)}%</td>
+            <td class="mono" style="font-weight:800;">${o.profit_factor.toFixed(2)}</td>
+            <td class="mono ${expClass}">${o.expectancy_pct >= 0 ? "+" : ""}${o.expectancy_pct.toFixed(2)}%</td>
+            <td class="mono"><span class="pos">+${o.avg_win_pct.toFixed(2)}%</span> / <span class="neg">${o.avg_loss_pct.toFixed(2)}%</span></td>
+            <td class="mono">${o.max_drawdown_pct.toFixed(1)}%<div style="font-size:11px;color:var(--muted);">連虧 ${o.max_consec_losses}</div></td>
+            <td><div class="plateau-list">${plateauHtml}</div></td>
+            <td>${verdictBadge(s.verdict)}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function init() {
+      const ts = Date.now();
+      const [sumRes, rosRes, ledRes] = await Promise.all([
+        fetch(`./results/backtest_summary.json?t=${ts}`).then(r => r.json()),
+        fetch(`./roster.json?t=${ts}`).then(r => r.json()),
+        fetch(`./forward_sandbox/ledger.json?t=${ts}`).then(r => r.json())
+      ]);
+      SUMMARY = sumRes;
+      renderKPIs(sumRes);
+      renderTable();
+
+      document.getElementById("roster-grid").innerHTML = (rosRes.members || []).map(m => `
+        <div class="member">
+          <div class="m-top">
+            <div class="m-name">${m.name}</div>
+            <span class="tier ${m.recommended_model === 'pro' ? 'pro' : ''}">${m.brainTier}</span>
+          </div>
+          <div class="m-id">${m.id}</div>
+          <div class="m-role">${m.role}</div>
+        </div>
+      `).join("");
+
+      const g = ledRes.graduationCriteria || {};
+      document.getElementById("sandbox-box").innerHTML = `
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; align-items:center;">
+          <div>
+            <strong>沙盒狀態</strong>：目前觀察中策略 <span class="mono" style="color:var(--cyan);font-weight:800;">${(ledRes.activeProbationStrategies || []).length}</span> 組 ｜
+            已畢業策略 <span class="mono" style="color:var(--green);font-weight:800;">${(ledRes.graduatedStrategies || []).length}</span> 組
+            <div style="font-size:12px; color:var(--muted); margin-top:4px;">
+              畢業門檻：前向實測 ≥ ${g.minClosedTrades} 筆、勝率 ≥ ${g.minAcceptableWinRatePct}%（目標 ${g.targetWinRatePct}%）、PF ≥ ${g.minProfitFactor}、MDD ≤ ${g.maxAllowedDrawdownPct}%。
+            </div>
+          </div>
+          <div class="mono" style="font-size:12px; color:#a7f3d0;">
+            隔離清單：${(ledRes.isolatedFrom || []).join(" · ")}
+          </div>
+        </div>
+      `;
+    }
+
+    document.getElementById("market-tabs").addEventListener("click", (e) => {
+      const btn = e.target.closest(".tab");
+      if (!btn) return;
+      document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      ACTIVE_MARKET = btn.dataset.market;
+      renderTable();
+    });
+
+    init().catch(err => {
+      document.getElementById("meta-updated").textContent = "載入失敗: " + err.message;
+    });
+  </script>
+</body>
+</html>
