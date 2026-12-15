@@ -93,7 +93,7 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-15 14:30:55",
+        "lastCheckedAt": "2026-12-15 15:45:45",
         "calendarDaysElapsed": 0,
         "latestRegime": {
           "asOfClosedBar": "2026-12-14",
@@ -136,10 +136,172 @@
           }
         ]
       }
+    },
+    {
+      "id": "US50_G7R_B2050_BR2_15_RS5_VSP12_OPEN_H5",
+      "market": "US_50_1D",
+      "engineVersion": "v3.3",
+      "name": "美股50檔｜純次日開盤零限價 × 大盤多頭排列(20>50>200MA)急跌(SPX RSI2<15) × VIX≤24防突波 × RS≥5%排除財報跳空 × 領漲優先排序 × 過5日高出場",
+      "status": "ACTIVE_PROBATION_ZERO_CAPITAL",
+      "enrolledAt": "2026-12-15 15:45:00",
+      "approvedBy": "quant_devil_auditor (PRO)",
+      "auditVerdict": "APPROVE_FOR_PROBATION",
+      "auditReportRef": "results/PRO_AUDIT_REPORT.md",
+      "parametersFrozen": {
+        "bench_50_gt_200": true,
+        "bench_20_gt_50": true,
+        "max_vix": 24.0,
+        "max_vix_spike": 1.2,
+        "bench_rsi2_max": 15.0,
+        "min_rs60": 5.0,
+        "rsi2_max": 25.0,
+        "max_gap3_pct": 3.0,
+        "min_dret3_pct": -5.0,
+        "limit_dip_atr": 0.0,
+        "stop_loss_pct": 10.0,
+        "max_hold": 15,
+        "exit": "exit_high5",
+        "max_slots": 5,
+        "max_entries_per_day": 2,
+        "rank_mode": "rs_leader"
+      },
+      "shadowLeanParameters": {
+        "bench_20_gt_50": true,
+        "max_vix_spike": 1.2,
+        "bench_rsi2_max": 18.0,
+        "min_rs60": 5.0,
+        "rsi2_max": 25.0,
+        "max_gap3_pct": 3.0,
+        "min_dret3_pct": -5.0,
+        "limit_dip_atr": 0.0,
+        "stop_loss_pct": 10.0,
+        "max_hold": 15,
+        "exit": "exit_high5",
+        "max_slots": 5,
+        "max_entries_per_day": 2,
+        "rank_mode": "rs_leader"
+      },
+      "decayTriggersOverride": {
+        "killIfIntradayMtmMddGtPct": 10.0,
+        "killIfConsecLossesGte": 4,
+        "killIfMonthlyHardStopsGte": 3,
+        "killAfter10TradesIfWrLtPct": 60.0,
+        "killAfter10TradesIfPfLt": 1.25,
+        "warnIfOneWayOpenSlipGtPct": 0.25
+      },
+      "parallelTrackers": [
+        "PRIMARY_US50_OPEN (Frozen Gen-7R B2050, Pure Next-Bar Open, 100% fill)",
+        "SHADOW_LEAN_BR2_18 (bench_rsi2_max=18.0, ex-bench_50_gt_200 & ex-max_vix plateau-center check)"
+      ],
+      "proVerifiedBaseline": {
+        "full10yrExAnte5Slot": {
+          "trades": 192,
+          "uniqueDays": 104,
+          "uniqueMonths": 51,
+          "winRatePct": 75.52,
+          "profitFactor": 2.1,
+          "payoffRatio": 0.68,
+          "expectancyPct": 1.633,
+          "intradayLowMtmMddPct": 12.59,
+          "pre2023SixYrPf": 0.96,
+          "post2023FourYrPf": 3.46
+        },
+        "exTop5WinnersFull": {
+          "trades": 185,
+          "winRatePct": 72.4,
+          "profitFactor": 1.67,
+          "intradayLowMtmMddPct": 19.4
+        },
+        "exAllTechAiFull": {
+          "trades": 150,
+          "winRatePct": 69.3,
+          "profitFactor": 1.41,
+          "intradayLowMtmMddPct": 11.6
+        },
+        "stress8xDoomsdayFull": {
+          "costPct": 1.2,
+          "winRatePct": 64.1,
+          "profitFactor": 1.33,
+          "threeYrPf": 2.0
+        },
+        "randomRank15SeedsFull": {
+          "winRatePct": 69.6,
+          "profitFactor": 1.6
+        },
+        "oos2026ExAnte": {
+          "trades": 29,
+          "wins": 21,
+          "winRatePct": 72.41,
+          "profitFactor": 1.98,
+          "wilson95Ci": [
+            54.28,
+            85.3
+          ],
+          "pValueGt50": 0.01206,
+          "note": "Adaptive OOS exposure flagged by PRO auditor; true blind test starts 2026-12-15 forward."
+        }
+      },
+      "liveProgress": {
+        "lastCheckedAt": "2026-12-15 15:45:54",
+        "calendarDaysElapsed": 0,
+        "latestRegime": {
+          "asOfClosedBar": "2026-12-14",
+          "spxClose": 7085.99,
+          "spxRsi2": 36.1,
+          "spxBullAlign2050200": false,
+          "vixClose": 22.27,
+          "vixSpikeRatio": 0.921,
+          "regimeActiveForEntries": false,
+          "regimeNote": "🛡️ SPX 未達多頭排列(20>50>200MA)，體制空手保護（0 曝險）"
+        },
+        "openPositions": [],
+        "pendingOrders": [],
+        "closedTrades": [],
+        "shadowLeanDailySignals": [],
+        "stats": {
+          "closedCount": 0,
+          "uniqueEntryDays": 0,
+          "uniqueEntryMonths": 0,
+          "winRatePct": 0.0,
+          "profitFactor": 0.0,
+          "consecLosses": 0,
+          "maxMonthlyHardStops": 0,
+          "intradayMtmMddPct": 0.0,
+          "ordersPlaced": 0,
+          "ordersFilled": 0,
+          "fillRatePct": 100.0,
+          "killSwitchTriggered": false,
+          "killSwitchReason": null
+        },
+        "dailyCheckLog": [
+          {
+            "barDate": "2026-12-14",
+            "checkedAt": "2026-12-15 15:45:54",
+            "spxClose": 7085.99,
+            "spxRsi2": 36.1,
+            "vixClose": 22.27,
+            "regimeActive": false,
+            "newOrdersCount": 0,
+            "shadowLeanSignalsCount": 0,
+            "openPositionsCount": 0,
+            "closedCount": 0
+          }
+        ]
+      }
     }
   ],
   "graduatedStrategies": [],
   "rejectedOrDecayedStrategies": [
+    {
+      "id": "TW50_G7R_B2050_BRET12_L04_H7C",
+      "market": "TW_50_1D",
+      "engineVersion": "v3.3",
+      "auditedAt": "2026-12-15 15:42:46",
+      "auditor": "quant_devil_auditor (PRO)",
+      "verdict": "REJECT",
+      "summary": "2026 OOS p(>50%)=0.095 統計無效且前 2 筆(2308/2454)灌水 95.3% 獲利(拔除後 PF 1.04)；拔除前 5 權值股 10 年 PF 崩至 1.17、29 檔非科技股 PF 1.09；0.4 ATR 限價存在嚴重逆向選擇且 0.8%貫穿+2x成本即負期望(3yr PF 0.95)；low_vol 排序孤島過擬合(隨機排序掉至 67.4%/1.46)；3D 3 年高原僅 12/27 (44%) 且 18 自由度塞 126 筆。退回實驗室改採純開盤＋中期波段動能＋台股跌停鎖死模擬。",
+      "reportPath": "results/PRO_AUDIT_REPORT.md"
+    },
     {
       "id": "CRYPTO50_G6_B50_R22_A10_LIM05_S5",
       "market": "CRYPTO_50_1D",

@@ -548,7 +548,7 @@ def _execute_causal_trade(
         exit_reason = "TIME_STOP"
 
     gross_ret = (exit_price - entry_price) / entry_price * 100.0
-    rank_score = (ind["rsi2"][i] if ind["rsi2"][i] is not None else 50.0) + ind["ibs"][i] * 25.0
+    rank_score = compute_causal_rank_score(i, bars, ind, params)
     trade = Trade(
         market=market,
         symbol=symbol,
@@ -566,6 +566,29 @@ def _execute_causal_trade(
         rank_score=round(rank_score, 4),
     )
     return trade, exit_idx
+
+
+def compute_causal_rank_score(
+    i: int,
+    bars: List[Bar],
+    ind: Dict[str, List[Optional[float]]],
+    params: dict,
+) -> float:
+    """
+    Strictly causal bar[i]-close ranking score (lower score = higher slot priority):
+    - 'oversold' (default): RSI2 + 25*IBS (prioritizes deepest dip)
+    - 'rs_leader': -ret60d (prioritizes strongest 60d institutional relative-strength leaders)
+    - 'low_vol': atr14/close (prioritizes calmest low-volatility institutional leaders)
+    """
+    mode = params.get("rank_mode", "oversold")
+    if mode == "rs_leader":
+        r60 = ind["ret60d"][i]
+        return -(r60 if r60 is not None else 0.0)
+    if mode == "low_vol":
+        atr = ind["atr14"][i]
+        close = bars[i].close
+        return (atr / close) if (atr is not None and close > 0) else 1.0
+    return (ind["rsi2"][i] if ind["rsi2"][i] is not None else 50.0) + ind["ibs"][i] * 25.0
 
 
 def simulate_symbol(
@@ -630,7 +653,7 @@ def collect_ex_ante_signals(
             if sl_id == "OTHER":
                 continue
             if entry_fn(i, bars, ind, bench, aux, params):
-                rank_score = (ind["rsi2"][i] if ind["rsi2"][i] is not None else 50.0) + ind["ibs"][i] * 25.0
+                rank_score = compute_causal_rank_score(i, bars, ind, params)
                 dkey = bars[i + 1].dt
                 by_dt.setdefault(dkey, []).append((round(rank_score, 4), sym, i, sl_id))
     for dkey in by_dt:
@@ -1529,6 +1552,165 @@ HYPOTHESIS_QUEUE = [
         "perturb_key_2": "rsi2_max",
         "perturb_vals_2": [22.0, 25.0, 28.0],
     },
+    # --- Gen-7: Paradigm 2 Systematic Index-Dip Liquidity Flush + Anti-Earnings-Gap (PEAD Avoidance) + RS Leaders ---
+    {
+        "id": "US50_G7_SYS_BR2_15_RS5_VSP12_OPEN_H5",
+        "market": "US_50_1D",
+        "name": "美股50檔｜純次日開盤零限價 × 大盤系統急跌(SPX RSI2<15) × VIX≤24防突波 × RS≥5%強勢股排除財報跳空 × 過5日高出場",
+        "entry": "entry_g5_institutional_flush",
+        "exit": "exit_high5",
+        "params": {"bench_50_gt_200": True, "max_vix": 24.0, "max_vix_spike": 1.20, "bench_rsi2_max": 15.0, "min_rs60": 5.0, "rsi2_max": 25.0, "max_gap3_pct": 3.0, "min_dret3_pct": -5.0, "limit_dip_atr": 0.0, "stop_loss_pct": 10.0, "max_hold": 15, "max_entries_per_day": 2},
+        "perturb_key": "bench_rsi2_max",
+        "perturb_vals": [12.0, 15.0, 18.0],
+        "perturb_key_2": "rsi2_max",
+        "perturb_vals_2": [20.0, 25.0, 30.0],
+    },
+    {
+        "id": "US50_G7_SYS_BR2_15_RS5_VSP13_OPEN_S7",
+        "market": "US_50_1D",
+        "name": "美股50檔｜純次日開盤零限價 × 大盤系統急跌(SPX RSI2<15) × VIX≤25防突波 × RS≥5%排除財報跳空 × 7MA出場",
+        "entry": "entry_g5_institutional_flush",
+        "exit": "exit_sma7",
+        "params": {"bench_50_gt_200": True, "max_vix": 25.0, "max_vix_spike": 1.30, "bench_rsi2_max": 15.0, "min_rs60": 5.0, "rsi2_max": 25.0, "max_gap3_pct": 3.0, "min_dret3_pct": -5.0, "limit_dip_atr": 0.0, "stop_loss_pct": 10.0, "max_hold": 14, "max_entries_per_day": 2},
+        "perturb_key": "bench_rsi2_max",
+        "perturb_vals": [12.0, 15.0, 18.0],
+        "perturb_key_2": "rsi2_max",
+        "perturb_vals_2": [20.0, 25.0, 30.0],
+    },
+    {
+        "id": "US50_G7_SYS_BRET15_RS5_VSP13_OPEN_S7",
+        "market": "US_50_1D",
+        "name": "美股50檔｜純次日開盤零限價 × 大盤3日回測≤-1.5% × VIX≤25防突波 × RS≥5%排除財報跳空 × 7MA出場",
+        "entry": "entry_g5_institutional_flush",
+        "exit": "exit_sma7",
+        "params": {"bench_50_gt_200": True, "max_vix": 25.0, "max_vix_spike": 1.30, "bench_ret3_max": -1.5, "min_rs60": 5.0, "rsi2_max": 25.0, "max_gap3_pct": 3.0, "min_dret3_pct": -5.0, "limit_dip_atr": 0.0, "stop_loss_pct": 10.0, "max_hold": 14, "max_entries_per_day": 2},
+        "perturb_key": "bench_ret3_max",
+        "perturb_vals": [-1.2, -1.5, -1.8],
+        "perturb_key_2": "rsi2_max",
+        "perturb_vals_2": [20.0, 25.0, 30.0],
+    },
+    {
+        "id": "TW50_G7_SYS_BRET15_RS3_L05_H5",
+        "market": "TW_50_1D",
+        "name": "台股50檔｜大盤3日系統回測≤-1.5% × 費半多頭 × RS≥3%強勢股排除財報跳空 × 0.5ATR台股Tick限價 × 過5日高出場",
+        "entry": "entry_g5_institutional_flush",
+        "exit": "exit_high5",
+        "params": {"bench_50_gt_200": True, "require_aux_bull": True, "bench_ret3_max": -1.5, "min_rs60": 3.0, "rsi2_max": 30.0, "min_atr_pct": 0.015, "max_atr_pct": 0.048, "max_gap3_pct": 3.0, "min_dret3_pct": -5.5, "limit_dip_atr": 0.5, "stop_loss_pct": 10.0, "max_hold": 15, "max_entries_per_day": 2},
+        "perturb_key": "bench_ret3_max",
+        "perturb_vals": [-1.2, -1.5, -1.8],
+        "perturb_key_2": "limit_dip_atr",
+        "perturb_vals_2": [0.4, 0.5, 0.6],
+    },
+    {
+        "id": "TW50_G7_SYS_BRET15_RS5_L05_H5",
+        "market": "TW_50_1D",
+        "name": "台股50檔｜大盤3日系統回測≤-1.5% × 費半多頭 × RS≥5%強勢股排除財報跳空 × 0.5ATR台股Tick限價 × 過5日高出場",
+        "entry": "entry_g5_institutional_flush",
+        "exit": "exit_high5",
+        "params": {"bench_50_gt_200": True, "require_aux_bull": True, "bench_ret3_max": -1.5, "min_rs60": 5.0, "rsi2_max": 30.0, "min_atr_pct": 0.015, "max_atr_pct": 0.048, "max_gap3_pct": 3.0, "min_dret3_pct": -5.5, "limit_dip_atr": 0.5, "stop_loss_pct": 10.0, "max_hold": 15, "max_entries_per_day": 2},
+        "perturb_key": "bench_ret3_max",
+        "perturb_vals": [-1.2, -1.5, -1.8],
+        "perturb_key_2": "limit_dip_atr",
+        "perturb_vals_2": [0.4, 0.5, 0.6],
+    },
+    {
+        "id": "TW50_G7_SYS_BRET15_RS3_L05_H7C",
+        "market": "TW_50_1D",
+        "name": "台股50檔｜大盤3日系統回測≤-1.5% × 費半多頭 × RS≥3%強勢股排除財報跳空 × 0.5ATR台股Tick限價 × 過7日收高出場",
+        "entry": "entry_g5_institutional_flush",
+        "exit": "exit_high7c",
+        "params": {"bench_50_gt_200": True, "require_aux_bull": True, "bench_ret3_max": -1.5, "min_rs60": 3.0, "rsi2_max": 30.0, "min_atr_pct": 0.015, "max_atr_pct": 0.048, "max_gap3_pct": 3.0, "min_dret3_pct": -5.5, "limit_dip_atr": 0.5, "stop_loss_pct": 10.0, "max_hold": 15, "max_entries_per_day": 2},
+        "perturb_key": "bench_ret3_max",
+        "perturb_vals": [-1.2, -1.5, -1.8],
+        "perturb_key_2": "limit_dip_atr",
+        "perturb_vals_2": [0.4, 0.5, 0.6],
+    },
+    # --- Gen-7R: Paradigm 2 + Causal Ex-Ante Slot Ranking (rs_leader for US, low_vol for TW, selected blind Pre-2026) ---
+    {
+        "id": "US50_G7R_SYS_BR2_15_RS5_VSP12_OPEN_H5",
+        "market": "US_50_1D",
+        "name": "美股50檔｜純次日開盤零限價 × 大盤急跌(SPX RSI2<15) × VIX≤24防突波 × RS≥5%排除財報跳空 × 強勢領漲優先排序 × 過5日高出場",
+        "entry": "entry_g5_institutional_flush",
+        "exit": "exit_high5",
+        "params": {"bench_50_gt_200": True, "max_vix": 24.0, "max_vix_spike": 1.20, "bench_rsi2_max": 15.0, "min_rs60": 5.0, "rsi2_max": 25.0, "max_gap3_pct": 3.0, "min_dret3_pct": -5.0, "limit_dip_atr": 0.0, "stop_loss_pct": 10.0, "max_hold": 15, "max_entries_per_day": 2, "rank_mode": "rs_leader"},
+        "perturb_key": "bench_rsi2_max",
+        "perturb_vals": [12.0, 15.0, 18.0],
+        "perturb_key_2": "rsi2_max",
+        "perturb_vals_2": [20.0, 25.0, 30.0],
+    },
+    {
+        "id": "US50_G7R_SYS_BR2_15_RS5_VSP13_OPEN_S7",
+        "market": "US_50_1D",
+        "name": "美股50檔｜純次日開盤零限價 × 大盤急跌(SPX RSI2<15) × VIX≤25防突波 × RS≥5%排除財報跳空 × 強勢領漲優先排序 × 7MA出場",
+        "entry": "entry_g5_institutional_flush",
+        "exit": "exit_sma7",
+        "params": {"bench_50_gt_200": True, "max_vix": 25.0, "max_vix_spike": 1.30, "bench_rsi2_max": 15.0, "min_rs60": 5.0, "rsi2_max": 25.0, "max_gap3_pct": 3.0, "min_dret3_pct": -5.0, "limit_dip_atr": 0.0, "stop_loss_pct": 10.0, "max_hold": 14, "max_entries_per_day": 2, "rank_mode": "rs_leader"},
+        "perturb_key": "bench_rsi2_max",
+        "perturb_vals": [12.0, 15.0, 18.0],
+        "perturb_key_2": "rsi2_max",
+        "perturb_vals_2": [20.0, 25.0, 30.0],
+    },
+    {
+        "id": "TW50_G7R_SYS_BRET15_RS3_L05_H5",
+        "market": "TW_50_1D",
+        "name": "台股50檔｜大盤3日系統回測≤-1.5% × 費半多頭 × RS≥3%排除財報跳空 × 低波優先排序 × 0.5ATR台股Tick限價 × 過5日高出場",
+        "entry": "entry_g5_institutional_flush",
+        "exit": "exit_high5",
+        "params": {"bench_50_gt_200": True, "require_aux_bull": True, "bench_ret3_max": -1.5, "min_rs60": 3.0, "rsi2_max": 30.0, "min_atr_pct": 0.015, "max_atr_pct": 0.048, "max_gap3_pct": 3.0, "min_dret3_pct": -5.5, "limit_dip_atr": 0.5, "stop_loss_pct": 10.0, "max_hold": 15, "max_entries_per_day": 2, "rank_mode": "low_vol"},
+        "perturb_key": "bench_ret3_max",
+        "perturb_vals": [-1.2, -1.5, -1.8],
+        "perturb_key_2": "limit_dip_atr",
+        "perturb_vals_2": [0.4, 0.5, 0.6],
+    },
+    {
+        "id": "TW50_G7R_SYS_BRET15_RS3_L05_H7C",
+        "market": "TW_50_1D",
+        "name": "台股50檔｜大盤3日系統回測≤-1.5% × 費半多頭 × RS≥3%排除財報跳空 × 低波優先排序 × 0.5ATR台股Tick限價 × 過7日收高出場",
+        "entry": "entry_g5_institutional_flush",
+        "exit": "exit_high7c",
+        "params": {"bench_50_gt_200": True, "require_aux_bull": True, "bench_ret3_max": -1.5, "min_rs60": 3.0, "rsi2_max": 30.0, "min_atr_pct": 0.015, "max_atr_pct": 0.048, "max_gap3_pct": 3.0, "min_dret3_pct": -5.5, "limit_dip_atr": 0.5, "stop_loss_pct": 10.0, "max_hold": 15, "max_entries_per_day": 2, "rank_mode": "low_vol"},
+        "perturb_key": "bench_ret3_max",
+        "perturb_vals": [-1.2, -1.5, -1.8],
+        "perturb_key_2": "limit_dip_atr",
+        "perturb_vals_2": [0.4, 0.5, 0.6],
+    },
+    # --- Gen-7R B2050: Universal Benchmark Full Bull Alignment (20MA > 50MA > 200MA) selected blind Pre-2026 ---
+    {
+        "id": "US50_G7R_B2050_BR2_15_RS5_VSP12_OPEN_H5",
+        "market": "US_50_1D",
+        "name": "美股50檔｜純次日開盤零限價 × 大盤多頭排列(20>50>200MA)急跌(SPX RSI2<15) × VIX≤24防突波 × RS≥5%排除財報跳空 × 領漲優先排序 × 過5日高出場",
+        "entry": "entry_g5_institutional_flush",
+        "exit": "exit_high5",
+        "params": {"bench_50_gt_200": True, "bench_20_gt_50": True, "max_vix": 24.0, "max_vix_spike": 1.20, "bench_rsi2_max": 15.0, "min_rs60": 5.0, "rsi2_max": 25.0, "max_gap3_pct": 3.0, "min_dret3_pct": -5.0, "limit_dip_atr": 0.0, "stop_loss_pct": 10.0, "max_hold": 15, "max_entries_per_day": 2, "rank_mode": "rs_leader"},
+        "perturb_key": "bench_rsi2_max",
+        "perturb_vals": [12.0, 15.0, 18.0],
+        "perturb_key_2": "rsi2_max",
+        "perturb_vals_2": [20.0, 25.0, 30.0],
+    },
+    {
+        "id": "TW50_G7R_B2050_BRET12_L04_H5",
+        "market": "TW_50_1D",
+        "name": "台股50檔｜大盤多頭排列(20>50>200MA)3日回測≤-1.2% × 費半多頭 × RS≥3%排除財報跳空 × 低波優先排序 × 0.4ATR台股Tick限價 × 過5日高出場",
+        "entry": "entry_g5_institutional_flush",
+        "exit": "exit_high5",
+        "params": {"bench_50_gt_200": True, "bench_20_gt_50": True, "require_aux_bull": True, "bench_ret3_max": -1.2, "min_rs60": 3.0, "rsi2_max": 30.0, "min_atr_pct": 0.015, "max_atr_pct": 0.048, "max_gap3_pct": 3.0, "min_dret3_pct": -5.5, "limit_dip_atr": 0.4, "stop_loss_pct": 10.0, "max_hold": 15, "max_entries_per_day": 2, "rank_mode": "low_vol"},
+        "perturb_key": "bench_ret3_max",
+        "perturb_vals": [-1.0, -1.2, -1.5],
+        "perturb_key_2": "limit_dip_atr",
+        "perturb_vals_2": [0.3, 0.4, 0.5],
+    },
+    {
+        "id": "TW50_G7R_B2050_BRET12_L04_H7C",
+        "market": "TW_50_1D",
+        "name": "台股50檔｜大盤多頭排列(20>50>200MA)3日回測≤-1.2% × 費半多頭 × RS≥3%排除財報跳空 × 低波優先排序 × 0.4ATR台股Tick限價 × 過7日收高出場",
+        "entry": "entry_g5_institutional_flush",
+        "exit": "exit_high7c",
+        "params": {"bench_50_gt_200": True, "bench_20_gt_50": True, "require_aux_bull": True, "bench_ret3_max": -1.2, "min_rs60": 3.0, "rsi2_max": 30.0, "min_atr_pct": 0.015, "max_atr_pct": 0.048, "max_gap3_pct": 3.0, "min_dret3_pct": -5.5, "limit_dip_atr": 0.4, "stop_loss_pct": 10.0, "max_hold": 15, "max_entries_per_day": 2, "rank_mode": "low_vol"},
+        "perturb_key": "bench_ret3_max",
+        "perturb_vals": [-1.0, -1.2, -1.5],
+        "perturb_key_2": "limit_dip_atr",
+        "perturb_vals_2": [0.3, 0.4, 0.5],
+    },
 ]
 
 
@@ -1743,6 +1925,18 @@ def entry_g5_institutional_flush(i, bars, ind, bench, aux, p) -> bool:
     if p.get("rsi2_max") is not None and r2 >= p["rsi2_max"]:
         return False
     if p.get("ibs_max") is not None and ind["ibs"][i] >= p["ibs_max"]:
+        return False
+    if p.get("bench_rsi2_max") is not None:
+        br2 = ind["bench_rsi2"][i]
+        if br2 is None or br2 >= p["bench_rsi2_max"]:
+            return False
+    if p.get("bench_ret3_max") is not None:
+        br3 = ind["bench_ret3"][i]
+        if br3 is None or br3 > p["bench_ret3_max"]:
+            return False
+    if p.get("max_gap3_pct") is not None and ind["max_gap3"][i] > p["max_gap3_pct"]:
+        return False
+    if p.get("min_dret3_pct") is not None and ind["min_dret3"][i] < p["min_dret3_pct"]:
         return False
     return True
 
@@ -2144,6 +2338,26 @@ def load_market_universe(market_key: str) -> dict:
         ind["z20"] = z20
         ind["high7c"] = high7c
         ind["aux_sma20"] = aux_sma20
+        bench = sdata["bench"]
+        b_closes = [x["close"] for x in bench]
+        ind["bench_rsi2"] = calc_rsi_wilder([c if c is not None else 0.0 for c in b_closes], 2)
+        b_ret3, max_gap3, min_dret3 = [None] * n, [0.0] * n, [0.0] * n
+        for k in range(3, n):
+            if b_closes[k] and b_closes[k - 3] and b_closes[k - 3] > 0:
+                b_ret3[k] = (b_closes[k] / b_closes[k - 3] - 1.0) * 100.0
+            gaps, drets = [], []
+            for j in range(k - 2, k + 1):
+                pc = bars[j - 1].close
+                if pc > 0:
+                    gaps.append(abs(bars[j].open / pc - 1.0) * 100.0)
+                    drets.append((bars[j].close / pc - 1.0) * 100.0)
+            if gaps:
+                max_gap3[k] = max(gaps)
+            if drets:
+                min_dret3[k] = min(drets)
+        ind["bench_ret3"] = b_ret3
+        ind["max_gap3"] = max_gap3
+        ind["min_dret3"] = min_dret3
 
     slice_coverage = {}
     all_slices = NON_CONTIGUOUS_SLICES + [BEAR_STRESS_SLICE, BRIDGE_2024_SLICE, LATEST_OOS_SLICE, HIST_PRE2021_SLICE]
