@@ -513,6 +513,271 @@ def run_us_g7r_daily_check(strat: dict, universe: dict) -> dict:
     return prog
 
 
+TW_TECH_SET = {
+    "2330.TW", "2317.TW", "2454.TW", "2308.TW", "2382.TW", "3711.TW", "2303.TW",
+    "2357.TW", "3034.TW", "3231.TW", "2345.TW", "2301.TW", "2379.TW", "3008.TW",
+    "2395.TW", "2327.TW", "2408.TW", "3037.TW", "3017.TW", "6669.TW", "0050.TW",
+}
+
+
+def run_tw_g9_daily_check(strat: dict, universe: dict) -> dict:
+    p = strat["parametersFrozen"]
+    trig = strat.get("decayTriggersOverride", {})
+    prog = strat["liveProgress"]
+    now_twt = datetime.now(TWT)
+    enrolled_dt = datetime.strptime(strat["enrolledAt"], "%Y-%m-%d %H:%M:%S").replace(tzinfo=TWT)
+    prog["calendarDaysElapsed"] = max(0, (now_twt - enrolled_dt).days)
+    prog["lastCheckedAt"] = now_twt.strftime("%Y-%m-%d %H:%M:%S")
+
+    anchor_sym = "2330.TW" if "2330.TW" in universe["data"] else next(iter(universe["data"]), None)
+    if not anchor_sym or len(universe["data"][anchor_sym]["bars"]) < 210:
+        return prog
+
+    adata = universe["data"][anchor_sym]
+    last_i = len(adata["bars"]) - 1
+    last_date = adata["bars"][last_i].dt[:10]
+    bi = adata["bench"][last_i]
+    ai = adata["aux"][last_i]
+
+    twii_close = bi.get("close")
+    twii_s50 = bi.get("sma50")
+    twii_s200 = bi.get("sma200")
+    twii_z3 = adata["ind"]["bench_z3"][last_i]
+    sox_close = ai.get("close")
+    sox_s200 = ai.get("sma200")
+    sox_z3 = adata["ind"]["aux_z3"][last_i]
+    z_spread = round(sox_z3 - twii_z3, 3) if (sox_z3 is not None and twii_z3 is not None) else None
+
+    tw_bull = bool(twii_close and twii_s50 and twii_s200 and twii_close > twii_s200 and twii_s50 > twii_s200)
+    sox_bull = bool(sox_close and sox_s200 and sox_close > sox_s200)
+    dip_ok = bool(twii_z3 is not None and twii_z3 <= p["bench_z3_max"])
+    spread_ok = bool(z_spread is not None and z_spread >= p["zspread_min"])
+    regime_active = bool(tw_bull and sox_bull and dip_ok and spread_ok)
+
+    if regime_active:
+        regime_note = "🟢 台股+費半雙多頭且觸發無因次跨市場背離(TWII≤-0.8σ & SOX-TWII≥+1.0σ)，允許產出次日開盤單"
+    elif not (tw_bull and sox_bull):
+        regime_note = "🛡️ 台股或美費半未站穩 200MA 多頭體制，空手保護（0 曝險）"
+    else:
+        regime_note = "⏳ 台股與費半雙多頭待命，等待 TWII 急跌(≤-0.8σ)且費半相對抗跌(背離≥+1.0σ)之低頻狙擊訊號"
+
+    prog["latestRegime"] = {
+        "asOfClosedBar": last_date,
+        "twiiClose": round(twii_close, 2) if twii_close else None,
+        "twiiZ3": round(twii_z3, 3) if twii_z3 is not None else None,
+        "soxClose": round(sox_close, 2) if sox_close else None,
+        "soxZ3": round(sox_z3, 3) if sox_z3 is not None else None,
+        "zSpread": z_spread,
+        "twBull50Gt200": tw_bull,
+        "soxBullGt200": sox_bull,
+        "regimeActiveForEntries": regime_active,
+        "regimeNote": regime_note,
+    }
+
+    already_logged = any(row.get("barDate") == last_date for row in prog.get("dailyCheckLog", []))
+    if already_logged:
+        return prog
+
+    stats = prog["stats"]
+    open_pos = prog.get("openPositions", [])
+    still_pending = []
+    # 1. Resolve yesterday's Next-Bar Open orders (blocking +10% limit-up lockup)
+    for ord_item in prog.get("pendingOrders", []):
+        if last_date <= ord_item["signalDate"]:
+            still_pending.append(ord_item)
+            continue
+        sym = ord_item["symbol"]
+        sdata = universe["data"].get(sym)
+        if not sdata or last_date not in sdata["date_to_idx"]:
+            continue
+        idx = sdata["date_to_idx"][last_date]
+        b = sdata["bars"][idx]
+        prev_c = sdata["bars"][idx - 1].close if idx >= 1 else 0.0
+        if prev_c > 0 and b.open >= prev_c * 1.095 and b.low >= prev_c * 1.090:
+            # Locked +10% limit-up all day: cannot buy at open
+            continue
+        fill_px = b.open
+        stats["ordersFilled"] += 1
+        open_pos.append({
+            "symbol": sym,
+            "isTech": sym in TW_TECH_SET,
+            "entryDate": last_date,
+            "entryPrice": round(fill_px, 4),
+            "stopPrice": round(fill_px * (1.0 - p["stop_loss_pct"] / 100.0), 4),
+            "barsHeld": 1,
+            "pendingExitNextOpen": False,
+            "deferredLimitDownExit": False,
+        })
+    prog["pendingOrders"] = still_pending
+
+    # 2. Check open positions for exits (strictly causal + TW -10% limit-down lockup deferral)
+    remaining_open = []
+    closed = prog.get("closedTrades", [])
+    for pos in open_pos:
+        sym = pos["symbol"]
+        sdata = universe["data"].get(sym)
+        if not sdata or last_date not in sdata["date_to_idx"]:
+            remaining_open.append(pos)
+            continue
+        idx = sdata["date_to_idx"][last_date]
+        b = sdata["bars"][idx]
+        prev_c = sdata["bars"][idx - 1].close if idx >= 1 else 0.0
+        locked_open = bool(prev_c > 0 and b.open <= prev_c * 0.905 and b.high <= prev_c * 0.910)
+        locked_close = bool(prev_c > 0 and b.close <= prev_c * 0.905 and b.close <= b.low * 1.005)
+
+        exit_px = exit_reason = None
+        if pos.get("deferredLimitDownExit"):
+            if not locked_open:
+                exit_px, exit_reason = b.open, "STOP_LIMIT_LOCKED"
+        elif pos.get("pendingExitNextOpen") and last_date > pos["entryDate"]:
+            if not locked_open:
+                exit_px, exit_reason = b.open, "SIGNAL_EXIT"
+            else:
+                pos["deferredLimitDownExit"] = True
+        elif last_date > pos["entryDate"] and b.open <= pos["stopPrice"]:
+            if locked_open:
+                pos["deferredLimitDownExit"] = True
+            else:
+                exit_px, exit_reason = b.open, "STOP_GAP"
+        elif b.low <= pos["stopPrice"]:
+            if locked_close:
+                pos["deferredLimitDownExit"] = True
+            else:
+                exit_px, exit_reason = pos["stopPrice"], "STOP_LOSS"
+        elif pos["barsHeld"] >= p["max_hold"]:
+            if locked_open:
+                pos["deferredLimitDownExit"] = True
+            else:
+                exit_px, exit_reason = b.open, "TIME_STOP"
+        elif rl.exit_high10(idx, sdata["bars"], sdata["ind"], p):
+            pos["pendingExitNextOpen"] = True
+
+        if exit_px is not None:
+            norm_cost, _ = rl.round_trip_costs_pct("TW_50_1D", sym)
+            gross_ret = (exit_px - pos["entryPrice"]) / pos["entryPrice"] * 100.0
+            net_ret = round(gross_ret - norm_cost, 3)
+            closed.append({
+                "symbol": sym,
+                "isTech": pos.get("isTech", sym in TW_TECH_SET),
+                "entryDate": pos["entryDate"],
+                "exitDate": last_date,
+                "entryPrice": pos["entryPrice"],
+                "exitPrice": round(exit_px, 4),
+                "barsHeld": pos["barsHeld"],
+                "netRetPct": net_ret,
+                "exitReason": exit_reason,
+            })
+        else:
+            pos["barsHeld"] = pos.get("barsHeld", 1) + (1 if last_date > pos["entryDate"] else 0)
+            remaining_open.append(pos)
+
+    prog["openPositions"] = remaining_open
+    prog["closedTrades"] = closed
+
+    # 3. Generate tomorrow's Next-Bar Open orders (oversold causal ranking, Native-z3)
+    new_orders = []
+    if regime_active and not stats.get("killSwitchTriggered"):
+        free_slots = p["max_slots"] - len(remaining_open)
+        order_cap = min(free_slots, p["max_entries_per_day"])
+        if order_cap > 0:
+            active_syms = {x["symbol"] for x in remaining_open}
+            cands = []
+            for sym, sdata in universe["data"].items():
+                if sym in active_syms or last_date not in sdata["date_to_idx"]:
+                    continue
+                i = sdata["date_to_idx"][last_date]
+                if i < 205:
+                    continue
+                if rl.entry_g9_volnorm_sox_lag(i, sdata["bars"], sdata["ind"], sdata["bench"], sdata["aux"], p):
+                    rank = rl.compute_causal_rank_score(i, sdata["bars"], sdata["ind"], p)
+                    cands.append((round(rank, 4), sym, round(sdata["bars"][i].close, 4)))
+            cands.sort(key=lambda x: (x[0], x[1]))
+            for rank, sym, close_px in cands[:order_cap]:
+                stats["ordersPlaced"] += 1
+                new_orders.append({
+                    "signalDate": last_date,
+                    "symbol": sym,
+                    "isTech": sym in TW_TECH_SET,
+                    "rankScore": rank,
+                    "signalClose": close_px,
+                    "orderType": "NEXT_BAR_OPEN",
+                })
+    prog["pendingOrders"].extend(new_orders)
+
+    # 4. Recompute live stats & enforce PRO Audit #5 TW Kill-Switches
+    rets = [t["netRetPct"] for t in closed]
+    wins = [r for r in rets if r > 0]
+    losses = [r for r in rets if r <= 0]
+    gw, gl = sum(wins), abs(sum(losses))
+    pf = round(gw / gl, 2) if gl > 0 else (99.0 if gw > 0 else 0.0)
+    wr = round(len(wins) / len(rets) * 100.0, 2) if rets else 0.0
+    worst_tr = round(min(rets), 2) if rets else 0.0
+    consec = 0
+    for r in reversed(rets):
+        if r <= 0:
+            consec += 1
+        else:
+            break
+
+    eq = peak = 1.0
+    mdd = 0.0
+    for r in rets:
+        eq *= (1.0 + 0.20 * (r / 100.0))
+        peak = max(peak, eq)
+        mdd = max(mdd, (peak - eq) / peak * 100.0)
+    unr_low = 0.0
+    for pos in remaining_open:
+        sdata = universe["data"].get(pos["symbol"])
+        if sdata and last_date in sdata["date_to_idx"]:
+            low_px = sdata["bars"][sdata["date_to_idx"][last_date]].low
+            unr_low += 0.20 * ((low_px - pos["entryPrice"]) / pos["entryPrice"])
+    intra_eq = eq * max(0.05, 1.0 + unr_low)
+    mdd = max(mdd, (peak - intra_eq) / peak * 100.0)
+
+    stats["closedCount"] = len(closed)
+    stats["uniqueEntryDays"] = len({t["entryDate"] for t in closed})
+    stats["uniqueEntryMonths"] = len({t["entryDate"][:7] for t in closed})
+    stats["winRatePct"] = wr
+    stats["profitFactor"] = pf
+    stats["consecLosses"] = consec
+    stats["worstSingleTradePct"] = worst_tr
+    stats["intradayMtmMddPct"] = round(mdd, 2)
+    stats["fillRatePct"] = round(stats["ordersFilled"] / stats["ordersPlaced"] * 100.0, 1) if stats["ordersPlaced"] else 100.0
+
+    max_mdd_lim = float(trig.get("killIfIntradayMtmMddGtPct", 15.0))
+    min_single_lim = float(trig.get("killIfSingleTradeLossLtPct", -20.0))
+    min_wr_10 = float(trig.get("killAfter10TradesIfWrLtPct", 60.0))
+    min_pf_10 = float(trig.get("killAfter10TradesIfPfLt", 1.15))
+    kill_reason = None
+    if stats["intradayMtmMddPct"] > max_mdd_lim:
+        kill_reason = f"Intraday MTM MDD {stats['intradayMtmMddPct']}% > {max_mdd_lim}%"
+    elif rets and worst_tr < min_single_lim:
+        kill_reason = f"單筆跌停鎖死黑天鵝虧損 {worst_tr}% < {min_single_lim}%"
+    elif len(closed) >= 10 and (wr < min_wr_10 or pf < min_pf_10):
+        kill_reason = f"滿10筆績效衰減 (WR {wr}% / PF {pf})"
+    if kill_reason:
+        stats["killSwitchTriggered"] = True
+        stats["killSwitchReason"] = kill_reason
+        strat["status"] = "KILLED_BY_DECAY_TRIGGER"
+
+    tech_open_cnt = sum(1 for pos in remaining_open if pos.get("isTech"))
+    prog["dailyCheckLog"].append({
+        "barDate": last_date,
+        "checkedAt": prog["lastCheckedAt"],
+        "twiiClose": round(twii_close, 2) if twii_close else None,
+        "twiiZ3": round(twii_z3, 3) if twii_z3 is not None else None,
+        "soxZ3": round(sox_z3, 3) if sox_z3 is not None else None,
+        "zSpread": z_spread,
+        "regimeActive": regime_active,
+        "newOrdersCount": len(new_orders),
+        "openPositionsCount": len(remaining_open),
+        "openTechCount": tech_open_cnt,
+        "closedCount": len(closed),
+    })
+    prog["dailyCheckLog"] = prog["dailyCheckLog"][-90:]
+    return prog
+
+
 def main() -> None:
     if not LEDGER_PATH.exists():
         print("[PROBATION] No ledger.json found; skipping.")
@@ -547,6 +812,16 @@ def main() -> None:
             print(
                 f"[PROBATION] {strat['id']} | Bar={reg['asOfClosedBar']} SPX={reg['spxClose']} "
                 f"SPX_RSI2={reg['spxRsi2']} VIX={reg['vixClose']} Active={reg['regimeActiveForEntries']} | "
+                f"Pending={len(strat['liveProgress']['pendingOrders'])} Open={len(strat['liveProgress']['openPositions'])} "
+                f"Closed={st['closedCount']} Kill={st['killSwitchTriggered']}"
+            )
+        elif mkey == "TW_50_1D":
+            run_tw_g9_daily_check(strat, universes[mkey])
+            reg = strat["liveProgress"]["latestRegime"]
+            st = strat["liveProgress"]["stats"]
+            print(
+                f"[PROBATION] {strat['id']} | Bar={reg['asOfClosedBar']} TWII={reg['twiiClose']} "
+                f"TW_z3={reg['twiiZ3']} SOX_z3={reg['soxZ3']} Spread={reg['zSpread']} Active={reg['regimeActiveForEntries']} | "
                 f"Pending={len(strat['liveProgress']['pendingOrders'])} Open={len(strat['liveProgress']['openPositions'])} "
                 f"Closed={st['closedCount']} Kill={st['killSwitchTriggered']}"
             )

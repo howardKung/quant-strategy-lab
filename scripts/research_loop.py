@@ -377,26 +377,48 @@ def precompute_indicators(bars: List[Bar]) -> Dict[str, List[Optional[float]]]:
     }
 
 
-def align_series(bars: List[Bar], ref_bars: List[Bar]) -> List[Dict[str, Optional[float]]]:
+def align_series(
+    bars: List[Bar],
+    ref_bars: List[Bar],
+    vol_floor: float = 0.3,
+) -> List[Dict[str, Optional[float]]]:
     empty_row = {
         "close": None, "sma20": None, "sma50": None, "sma200": None,
-        "sma300": None, "sma1200": None, "ret1d": None, "ret60d": None,
+        "sma300": None, "sma1200": None, "ret1d": None, "ret3": None,
+        "z3": None, "ret60d": None,
     }
     if not ref_bars:
         return [dict(empty_row) for _ in bars]
     r_ind = precompute_indicators(ref_bars)
+    nr = len(ref_bars)
+    # PRO Audit #5 Gate 0: compute 3-day return & 20-day RMS vol-normalized z3 strictly on
+    # ref_bars' NATIVE trading days BEFORE cross-market timestamp alignment (eliminates
+    # holiday span distortion, zero-return dilution, and cross-symbol inconsistencies).
+    r_dret = [
+        ((ref_bars[k].close / ref_bars[k - 1].close - 1.0) * 100.0)
+        if k >= 1 and ref_bars[k - 1].close > 0
+        else None
+        for k in range(nr)
+    ]
+    r_ret3: List[Optional[float]] = [None] * nr
+    r_z3: List[Optional[float]] = [None] * nr
+    sq3 = math.sqrt(3.0)
+    for k in range(3, nr):
+        if ref_bars[k - 3].close > 0:
+            r_ret3[k] = (ref_bars[k].close / ref_bars[k - 3].close - 1.0) * 100.0
+        if k >= 25 and r_ret3[k] is not None:
+            w = [x for x in r_dret[k - 19 : k + 1] if x is not None]
+            if len(w) >= 15:
+                vol = max(vol_floor, (sum(x * x for x in w) / len(w)) ** 0.5)
+                r_z3[k] = r_ret3[k] / (vol * sq3)
+
     out: List[Dict[str, Optional[float]]] = []
     j = 0
-    nr = len(ref_bars)
     for b in bars:
         while j + 1 < nr and ref_bars[j + 1].ts <= b.ts:
             j += 1
         if j < nr and ref_bars[j].ts <= b.ts:
-            ret1d = (
-                (ref_bars[j].close / ref_bars[j - 1].close - 1.0) * 100.0
-                if j >= 1 and ref_bars[j - 1].close > 0
-                else 0.0
-            )
+            ret1d = r_dret[j] if r_dret[j] is not None else 0.0
             out.append(
                 {
                     "close": ref_bars[j].close,
@@ -406,6 +428,8 @@ def align_series(bars: List[Bar], ref_bars: List[Bar]) -> List[Dict[str, Optiona
                     "sma300": r_ind["sma300"][j],
                     "sma1200": r_ind["sma1200"][j],
                     "ret1d": ret1d,
+                    "ret3": r_ret3[j],
+                    "z3": r_z3[j],
                     "ret60d": r_ind["ret60d"][j],
                 }
             )
@@ -492,6 +516,31 @@ def _execute_causal_trade(
     max_hold = params["max_hold"]
     min_hold = params.get("min_hold", 0)
 
+    def _tw_locked_down_open(idx: int) -> bool:
+        if market != "TW_50_1D" or idx < 1:
+            return False
+        pc = bars[idx - 1].close
+        bk = bars[idx]
+        return pc > 0 and bk.open <= pc * 0.905 and bk.high <= pc * 0.910
+
+    def _tw_locked_down_close(idx: int) -> bool:
+        if market != "TW_50_1D" or idx < 1:
+            return False
+        pc = bars[idx - 1].close
+        bk = bars[idx]
+        return pc > 0 and bk.close <= pc * 0.905 and bk.close <= bk.low * 1.005
+
+    def _tw_defer_exit(start_idx_defer: int) -> int:
+        m = min(n - 1, start_idx_defer)
+        while m < n - 1 and _tw_locked_down_open(m):
+            m += 1
+        return m
+
+    # TWSE +10% limit-up lockup: cannot buy at open if locked limit-up all day
+    if market == "TW_50_1D" and bars[i].close > 0:
+        if entry_bar.open >= bars[i].close * 1.095 and entry_bar.low >= bars[i].close * 1.090:
+            return None
+
     atr_i = ind["atr14"][i]
     if limit_dip_atr > 0:
         if atr_i is None or atr_i <= 0:
@@ -527,10 +576,18 @@ def _execute_causal_trade(
     for k in range(entry_idx, min(n - 1, entry_idx + max_hold)):
         b = bars[k]
         if k > entry_idx and b.open <= stop_price:
-            exit_idx, exit_price, exit_reason = k, b.open, "STOP_GAP"
+            if _tw_locked_down_open(k):
+                m = _tw_defer_exit(k + 1)
+                exit_idx, exit_price, exit_reason = m, bars[m].open, "STOP_LIMIT_LOCKED"
+            else:
+                exit_idx, exit_price, exit_reason = k, b.open, "STOP_GAP"
             break
         if b.low <= stop_price:
-            exit_idx, exit_price, exit_reason = k, stop_price, "STOP_LOSS"
+            if _tw_locked_down_close(k):
+                m = _tw_defer_exit(k + 1)
+                exit_idx, exit_price, exit_reason = m, bars[m].open, "STOP_LIMIT_LOCKED"
+            else:
+                exit_idx, exit_price, exit_reason = k, stop_price, "STOP_LOSS"
             break
         if k > entry_idx or same_bar_exit_allowed:
             if tp_price is not None and b.high >= tp_price:
@@ -539,13 +596,16 @@ def _execute_causal_trade(
                 exit_reason = "TAKE_PROFIT"
                 break
             if (k - entry_idx) >= min_hold and exit_fn(k, bars, ind, params) and (k + 1) < n:
-                exit_idx, exit_price, exit_reason = k + 1, bars[k + 1].open, "SIGNAL_EXIT"
+                m = _tw_defer_exit(k + 1)
+                exit_idx, exit_price = m, bars[m].open
+                exit_reason = "SIGNAL_LIMIT_LOCKED" if m != (k + 1) else "SIGNAL_EXIT"
                 break
 
     if exit_idx is None:
-        exit_idx = min(n - 1, entry_idx + max_hold)
-        exit_price = bars[exit_idx].open
-        exit_reason = "TIME_STOP"
+        m = _tw_defer_exit(min(n - 1, entry_idx + max_hold))
+        exit_idx = m
+        exit_price = bars[m].open
+        exit_reason = "TIME_LIMIT_LOCKED" if m != min(n - 1, entry_idx + max_hold) else "TIME_STOP"
 
     gross_ret = (exit_price - entry_price) / entry_price * 100.0
     rank_score = compute_causal_rank_score(i, bars, ind, params)
@@ -1711,6 +1771,68 @@ HYPOTHESIS_QUEUE = [
         "perturb_key_2": "limit_dip_atr",
         "perturb_vals_2": [0.3, 0.4, 0.5],
     },
+    # --- Gen-8: Taiwan Native 5-DOF Cross-Market SOX-Lead / TWII-Lag Pure-Open Mid-Term Swing (Virgin-Blind Pre-2026) ---
+    {
+        "id": "TW50_G8_SOX_LAG_B10_SP125_OPEN_H10",
+        "market": "TW_50_1D",
+        "name": "台股50檔｜5條件純次日開盤零限價 × 跨市場美費半領漲台股滯後背離(SOX-TWII≥1.25%, TWII 3日≤-1.0%) × 過10日高出場(含台股跌停鎖死模擬)",
+        "entry": "entry_g8_sox_lead_tw_lag",
+        "exit": "exit_high10",
+        "params": {"bench_ret3_max": -1.0, "spread3_min": 1.25, "limit_dip_atr": 0.0, "stop_loss_pct": 11.0, "max_hold": 25, "max_entries_per_day": 2, "rank_mode": "oversold"},
+        "perturb_key": "bench_ret3_max",
+        "perturb_vals": [-0.8, -1.0, -1.2],
+        "perturb_key_2": "spread3_min",
+        "perturb_vals_2": [1.0, 1.25, 1.5],
+    },
+    {
+        "id": "TW50_G8_SOX_LAG_B10_SP125_OPEN_H7",
+        "market": "TW_50_1D",
+        "name": "台股50檔｜5條件純次日開盤零限價 × 跨市場美費半領漲台股滯後背離(SOX-TWII≥1.25%, TWII 3日≤-1.0%) × 過7日高出場(含台股跌停鎖死模擬)",
+        "entry": "entry_g8_sox_lead_tw_lag",
+        "exit": "exit_high7",
+        "params": {"bench_ret3_max": -1.0, "spread3_min": 1.25, "limit_dip_atr": 0.0, "stop_loss_pct": 11.0, "max_hold": 20, "max_entries_per_day": 2, "rank_mode": "oversold"},
+        "perturb_key": "bench_ret3_max",
+        "perturb_vals": [-0.8, -1.0, -1.2],
+        "perturb_key_2": "spread3_min",
+        "perturb_vals_2": [1.0, 1.25, 1.5],
+    },
+    # --- Gen-9: Scale-Invariant 5-DOF Volatility-Normalized (Dimensionless Sigma) Cross-Market SOX-Lead / TWII-Lag (Virgin-Blind Pre-2026) ---
+    {
+        "id": "TW50_G9_VN_A50_BZ08_Z10_OPEN_H10",
+        "market": "TW_50_1D",
+        "name": "台股50檔｜5條件無因次波動標準化(TWII≤-0.8σ × SOX-TWII≥+1.0σ) × 個股站穩50>200MA × 純次日開盤零限價 × 過10日高出場(含跌停鎖死模擬)",
+        "entry": "entry_g9_volnorm_sox_lag",
+        "exit": "exit_high10",
+        "params": {"bench_z3_max": -0.8, "zspread_min": 1.0, "limit_dip_atr": 0.0, "stop_loss_pct": 14.0, "max_hold": 25, "max_entries_per_day": 2, "rank_mode": "oversold"},
+        "perturb_key": "bench_z3_max",
+        "perturb_vals": [-0.6, -0.8, -1.0],
+        "perturb_key_2": "zspread_min",
+        "perturb_vals_2": [0.8, 1.0, 1.2],
+    },
+    {
+        "id": "TW50_G9_VN_A50_BZ08_Z09_OPEN_H10",
+        "market": "TW_50_1D",
+        "name": "台股50檔｜5條件無因次波動標準化(TWII≤-0.8σ × SOX-TWII≥+0.9σ) × 個股站穩50>200MA × 純次日開盤零限價 × 過10日高出場(含跌停鎖死模擬)",
+        "entry": "entry_g9_volnorm_sox_lag",
+        "exit": "exit_high10",
+        "params": {"bench_z3_max": -0.8, "zspread_min": 0.9, "limit_dip_atr": 0.0, "stop_loss_pct": 14.0, "max_hold": 25, "max_entries_per_day": 2, "rank_mode": "oversold"},
+        "perturb_key": "bench_z3_max",
+        "perturb_vals": [-0.6, -0.8, -1.0],
+        "perturb_key_2": "zspread_min",
+        "perturb_vals_2": [0.7, 0.9, 1.0],
+    },
+    {
+        "id": "TW50_G9C_SOX_A50_B10_SP125_OPEN_H10",
+        "market": "TW_50_1D",
+        "name": "台股50檔｜5條件純次日開盤零限價 × 跨市場費半領漲台股滯後(SOX-TWII≥1.25%) × 個股站穩50>200MA防接刀 × 過10日高出場(含跌停鎖死模擬)",
+        "entry": "entry_g8_sox_lead_tw_lag",
+        "exit": "exit_high10",
+        "params": {"bench_ret3_max": -1.0, "spread3_min": 1.25, "require_above_50": True, "limit_dip_atr": 0.0, "stop_loss_pct": 11.0, "max_hold": 25, "max_entries_per_day": 2, "rank_mode": "oversold"},
+        "perturb_key": "bench_ret3_max",
+        "perturb_vals": [-0.8, -1.0, -1.2],
+        "perturb_key_2": "spread3_min",
+        "perturb_vals_2": [1.0, 1.25, 1.5],
+    },
 ]
 
 
@@ -1996,6 +2118,77 @@ def entry_g6_4h_regime(i, bars, ind, bench, aux, p) -> bool:
     return True
 
 
+def exit_high7(k, bars, ind, p) -> bool:
+    h7 = ind["high7"][k]
+    return h7 is not None and bars[k].close > h7
+
+
+def exit_high10(k, bars, ind, p) -> bool:
+    h10 = ind["high10"][k]
+    return h10 is not None and bars[k].close > h10
+
+
+def entry_g8_sox_lead_tw_lag(i, bars, ind, bench, aux, p) -> bool:
+    """
+    Gen-8 Lean 5-DOF Cross-Market SOX-Lead / TWII-Lag Pure-Open Swing Entry (100% causal):
+    1. Benchmark primary bull: close > 200MA & 50MA > 200MA
+    2. Aux (^SOX, strictly D-1 closed before TW open) primary bull: close > 200MA
+    3. Local benchmark pullback: bench_ret3 <= bench_ret3_max
+    4. Cross-market divergence: (aux_ret3 - bench_ret3) >= spread3_min
+    5. Stock trend pullback: close > 200MA & 50MA > 200MA (opt close > 50MA) & close < 10MA
+    """
+    bi, ai = bench[i], aux[i]
+    if bi["close"] is None or bi["sma200"] is None or bi["sma50"] is None:
+        return False
+    if bi["close"] <= bi["sma200"] or bi["sma50"] <= bi["sma200"]:
+        return False
+    if ai["close"] is None or ai["sma200"] is None or ai["close"] <= ai["sma200"]:
+        return False
+    br3 = ind["bench_ret3"][i]
+    ar3 = ind["aux_ret3"][i]
+    if br3 is None or ar3 is None:
+        return False
+    if br3 > p["bench_ret3_max"] or (ar3 - br3) < p["spread3_min"]:
+        return False
+    s200, s50, s10 = ind["sma200"][i], ind["sma50"][i], ind["sma10"][i]
+    if None in (s200, s50, s10):
+        return False
+    b = bars[i]
+    if p.get("require_above_50") and b.close <= s50:
+        return False
+    return b.close > s200 and s50 > s200 and b.close < s10
+
+
+def entry_g9_volnorm_sox_lag(i, bars, ind, bench, aux, p) -> bool:
+    """
+    Gen-9 Scale-Invariant 5-DOF Volatility-Normalized Cross-Market SOX-Lead / TWII-Lag Entry:
+    Dimensionless sigma thresholds remain invariant across 0.5%-2.2% daily volatility regimes.
+    1. Benchmark primary bull: close > 200MA & 50MA > 200MA
+    2. Aux (^SOX, strictly D-1 closed before TW open) primary bull: close > 200MA
+    3. Volatility-normalized local pullback: bench_z3 <= bench_z3_max
+    4. Volatility-normalized cross-market divergence: (aux_z3 - bench_z3) >= zspread_min
+    5. Stock institutional support pullback: close > 50MA > 200MA & close < 10MA
+    """
+    bi, ai = bench[i], aux[i]
+    if bi["close"] is None or bi["sma200"] is None or bi["sma50"] is None:
+        return False
+    if bi["close"] <= bi["sma200"] or bi["sma50"] <= bi["sma200"]:
+        return False
+    if ai["close"] is None or ai["sma200"] is None or ai["close"] <= ai["sma200"]:
+        return False
+    bz = ind["bench_z3"][i]
+    az = ind["aux_z3"][i]
+    if bz is None or az is None:
+        return False
+    if bz > p["bench_z3_max"] or (az - bz) < p["zspread_min"]:
+        return False
+    s200, s50, s10 = ind["sma200"][i], ind["sma50"][i], ind["sma10"][i]
+    if None in (s200, s50, s10):
+        return False
+    b = bars[i]
+    return b.close > s50 > s200 and b.close < s10
+
+
 FN_REGISTRY = {
     "entry_bb_reclaim": entry_bb_reclaim,
     "entry_rsi2_trend": entry_rsi2_trend,
@@ -2009,6 +2202,8 @@ FN_REGISTRY = {
     "entry_g4_antiparabolic": entry_g4_antiparabolic,
     "entry_g5_institutional_flush": entry_g5_institutional_flush,
     "entry_g6_4h_regime": entry_g6_4h_regime,
+    "entry_g8_sox_lead_tw_lag": entry_g8_sox_lead_tw_lag,
+    "entry_g9_volnorm_sox_lag": entry_g9_volnorm_sox_lag,
     "exit_sma5": exit_sma5,
     "exit_sma7": exit_sma7,
     "exit_sma10": exit_sma10,
@@ -2016,7 +2211,9 @@ FN_REGISTRY = {
     "exit_prev_high": exit_prev_high,
     "exit_high3": exit_high3,
     "exit_high5": exit_high5,
+    "exit_high7": exit_high7,
     "exit_high7c": exit_high7c,
+    "exit_high10": exit_high10,
     "exit_rsi2_high": exit_rsi2_high,
 }
 
@@ -2289,8 +2486,8 @@ def load_market_universe(market_key: str) -> dict:
                     "bars": bars,
                     "date_to_idx": d2i,
                     "ind": precompute_indicators(bars),
-                    "bench": align_series(bars, bench_bars),
-                    "aux": align_series(bars, aux_bars),
+                    "bench": align_series(bars, bench_bars, vol_floor=0.3),
+                    "aux": align_series(bars, aux_bars, vol_floor=0.5),
                 }
 
     # Strictly causal bar[i] 50-asset universe breadth & Gen-5/6 rolling features
@@ -2341,10 +2538,19 @@ def load_market_universe(market_key: str) -> dict:
         bench = sdata["bench"]
         b_closes = [x["close"] for x in bench]
         ind["bench_rsi2"] = calc_rsi_wilder([c if c is not None else 0.0 for c in b_closes], 2)
-        b_ret3, max_gap3, min_dret3 = [None] * n, [0.0] * n, [0.0] * n
+        # PRO Audit #5 Gate 0: strictly native trading-day ret3 & z3 from align_series
+        ind["bench_ret3"] = [x["ret3"] for x in bench]
+        ind["aux_ret3"] = [x["ret3"] for x in aux]
+        ind["bench_z3"] = [x["z3"] for x in bench]
+        ind["aux_z3"] = [x["z3"] for x in aux]
+        max_gap3, min_dret3 = [0.0] * n, [0.0] * n
+        high7, high10 = [None] * n, [None] * n
+        highs = [b.high for b in bars]
         for k in range(3, n):
-            if b_closes[k] and b_closes[k - 3] and b_closes[k - 3] > 0:
-                b_ret3[k] = (b_closes[k] / b_closes[k - 3] - 1.0) * 100.0
+            if k >= 7:
+                high7[k] = max(highs[k - 7 : k])
+            if k >= 10:
+                high10[k] = max(highs[k - 10 : k])
             gaps, drets = [], []
             for j in range(k - 2, k + 1):
                 pc = bars[j - 1].close
@@ -2355,7 +2561,8 @@ def load_market_universe(market_key: str) -> dict:
                 max_gap3[k] = max(gaps)
             if drets:
                 min_dret3[k] = min(drets)
-        ind["bench_ret3"] = b_ret3
+        ind["high7"] = high7
+        ind["high10"] = high10
         ind["max_gap3"] = max_gap3
         ind["min_dret3"] = min_dret3
 

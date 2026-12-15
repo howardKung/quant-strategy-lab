@@ -323,6 +323,7 @@
             const reg = st.liveProgress?.latestRegime || {};
             const lstat = st.liveProgress?.stats || {};
             const isUS = st.market === "US_50_1D";
+            const isTW = st.market === "TW_50_1D";
             let baseLine = "";
             let regLine = "";
             if (isUS) {
@@ -331,12 +332,20 @@
               const exT = st.proVerifiedBaseline?.exAllTechAiFull || {};
               baseLine = `10年 Ex-Ante 基線：WR ${b10.winRatePct ?? "—"}% / PF ${b10.profitFactor ?? "—"} / Intraday MTM ${b10.intradayLowMtmMddPct ?? "—"}% (n=${b10.trades ?? "—"}) ｜ 8x末日滑價 PF ${s8.profitFactor ?? "—"} ｜ 拔全部科技股 PF ${exT.profitFactor ?? "—"}`;
               regLine = `最新體制 (${reg.asOfClosedBar || "待同步"})：SPX ${reg.spxClose ?? "—"} (RSI2 ${reg.spxRsi2 ?? "—"}) · VIX ${reg.vixClose ?? "—"} (突波 ${reg.vixSpikeRatio ?? "—"}x) — ${reg.regimeNote || "等待每日排程檢查"}`;
+            } else if (isTW) {
+              const b10 = st.proVerifiedBaseline?.full10yrNativeZ3ExAnte5Slot || {};
+              const p24 = st.proVerifiedBaseline?.pure24NonTechNonShippingFull || {};
+              const s4 = st.proVerifiedBaseline?.stress2xAnd4xCostFull || {};
+              baseLine = `10年 Native-z3 基線：WR ${b10.winRatePct ?? "—"}% / PF ${b10.profitFactor ?? "—"} / Intraday MTM ${b10.intradayLowMtmMddPct ?? "—"}% (n=${b10.trades ?? "—"}) ｜ 24檔純金融傳產 WR ${p24.winRatePct ?? "—"}% / PF ${p24.profitFactor ?? "—"} ｜ 4x稅費 PF ${s4.stress4xPf ?? "—"}`;
+              regLine = `最新體制 (${reg.asOfClosedBar || "待同步"})：TWII ${reg.twiiClose ?? "—"} (z3=${reg.twiiZ3 ?? "—"}σ) · SOX z3=${reg.soxZ3 ?? "—"}σ · 背離=${reg.zSpread ?? "—"}σ — ${reg.regimeNote || "等待每日排程檢查"}`;
             } else {
               const base = st.proVerifiedBaseline?.full7yrExAnte5Slot || {};
               const c14 = st.proVerifiedBaseline?.core14ExAnteFull || {};
               baseLine = `7年 Ex-Ante 基線：WR ${base.winRatePct ?? "—"}% / PF ${base.profitFactor ?? "—"} / Intraday MTM ${base.intradayLowMtmMddPct ?? "—"}% (n=${base.trades ?? "—"}) ｜ Core-14 主流幣：WR ${c14.winRatePct ?? "—"}% / 2xPF ${c14.stress2xPf ?? "—"}`;
               regLine = `最新體制 (${reg.asOfClosedBar || "待同步"})：BTC $${reg.btcClose ?? "—"} · 50幣廣度 ${reg.breadth50Pct ?? "—"}% — ${reg.regimeNote || "等待每日 00:00 UTC 排程檢查"}`;
             }
+            const minTrades = st.graduationOverride?.minClosedForwardTrades ?? g.minClosedForwardTrades ?? 15;
+            const minDays = st.graduationOverride?.minUniqueEntryDays ?? g.minUniqueEntryDays ?? 10;
             return `
               <div style="margin-top:12px; padding:12px 14px; border-radius:10px; background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.35);">
                 <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; align-items:center;">
@@ -351,7 +360,7 @@
                   ${regLine}
                 </div>
                 <div class="mono" style="font-size:11.5px; color:var(--muted); margin-top:6px;">
-                  前向進度：已運行 ${st.liveProgress?.calendarDaysElapsed ?? 0}/${g.minCalendarDays ?? 30} 天 · 已平倉 ${lstat.closedCount ?? 0}/${g.minClosedForwardTrades ?? 15} 筆 (${lstat.uniqueEntryDays ?? 0}/${g.minUniqueEntryDays ?? 10} 獨立日) · 掛單中 ${(st.liveProgress?.pendingOrders || []).length} · 持倉中 ${(st.liveProgress?.openPositions || []).length} · 熔斷：${lstat.killSwitchTriggered ? "🚨觸發" : "✅正常"}
+                  前向進度：已運行 ${st.liveProgress?.calendarDaysElapsed ?? 0}/${g.minCalendarDays ?? 30} 天 · 已平倉 ${lstat.closedCount ?? 0}/${minTrades} 筆 (${lstat.uniqueEntryDays ?? 0}/${minDays} 獨立日) · 掛單中 ${(st.liveProgress?.pendingOrders || []).length} · 持倉中 ${(st.liveProgress?.openPositions || []).length} · 熔斷：${lstat.killSwitchTriggered ? "🚨觸發" : "✅正常"}
                 </div>
               </div>
             `;

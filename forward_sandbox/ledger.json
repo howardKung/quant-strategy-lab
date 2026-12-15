@@ -93,7 +93,7 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-15 22:30:50",
+        "lastCheckedAt": "2026-12-15 23:16:48",
         "calendarDaysElapsed": 0,
         "latestRegime": {
           "asOfClosedBar": "2026-12-14",
@@ -242,15 +242,15 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-15 22:30:57",
+        "lastCheckedAt": "2026-12-15 23:17:04",
         "calendarDaysElapsed": 0,
         "latestRegime": {
           "asOfClosedBar": "2026-12-15",
-          "spxClose": 7016.47,
-          "spxRsi2": 35.5,
+          "spxClose": 6962.41,
+          "spxRsi2": 6.3,
           "spxBullAlign2050200": false,
-          "vixClose": 23.59,
-          "vixSpikeRatio": 0.975,
+          "vixClose": 24.46,
+          "vixSpikeRatio": 1.009,
           "regimeActiveForEntries": false,
           "regimeNote": "🛡️ SPX 未達多頭排列(20>50>200MA)，體制空手保護（0 曝險）"
         },
@@ -296,6 +296,153 @@
             "newOrdersCount": 0,
             "shadowLeanSignalsCount": 0,
             "openPositionsCount": 0,
+            "closedCount": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "TW50_G9_VN_A50_BZ08_Z10_OPEN_H10",
+      "market": "TW_50_1D",
+      "engineVersion": "v3.3+TW-LimitLock+NativeZ3",
+      "name": "台股50檔｜5條件無因次波動標準化(Native-z3: TWII≤-0.8σ × SOX-TWII≥+1.0σ) × 個股站穩50>200MA × 純次日開盤零限價 × 過10日高出場(含台股跌停鎖死模擬)",
+      "status": "ACTIVE_PROBATION_ZERO_CAPITAL",
+      "enrolledAt": "2026-12-15 23:15:00",
+      "approvedBy": "quant_devil_auditor (PRO)",
+      "auditVerdict": "APPROVE_FOR_PROBATION",
+      "auditReportRef": "results/PRO_AUDIT_REPORT.md",
+      "parametersFrozen": {
+        "entry": "entry_g9_volnorm_sox_lag",
+        "bench_z3_max": -0.8,
+        "zspread_min": 1.0,
+        "native_index_z3_gate0_fixed": true,
+        "limit_dip_atr": 0.0,
+        "stop_loss_pct": 14.0,
+        "max_hold": 25,
+        "exit": "exit_high10",
+        "max_slots": 5,
+        "max_entries_per_day": 2,
+        "rank_mode": "oversold",
+        "tw_limit_down_lockup_enabled": true,
+        "tech_slot_cap_monitor": 3
+      },
+      "graduationOverride": {
+        "minClosedForwardTrades": 20,
+        "minUniqueEntryDays": 10,
+        "minUniqueEntryMonths": 4,
+        "minForwardWinRatePct": 65.0,
+        "minForwardProfitFactor": 1.4,
+        "minForwardExpectancyPct": 1.0,
+        "maxIntradayMtmDrawdownPct": 15.0,
+        "lowFreqStarvationWarnDaysPer12Mo": 3
+      },
+      "decayTriggersOverride": {
+        "killIfIntradayMtmMddGtPct": 15.0,
+        "killAfter10TradesIfWrLtPct": 60.0,
+        "killAfter10TradesIfPfLt": 1.15,
+        "killIfSingleTradeLossLtPct": -20.0,
+        "warnIfOneWayOpenSlipGtPct": 0.45
+      },
+      "parallelTrackers": [
+        "PRIMARY_TW50_NATIVE_Z3 (Frozen Gen-9 Native-z3, Pure Next-Bar Open, TW +-10% Limit-Down Lockup)",
+        "SHADOW_TECH_CAP_3OF5 (Monitor tech/AI concurrent slot cap <= 3/5 drawdown protection)"
+      ],
+      "proVerifiedBaseline": {
+        "full10yrNativeZ3ExAnte5Slot": {
+          "trades": 133,
+          "uniqueDays": 71,
+          "uniqueMonths": 44,
+          "winRatePct": 75.19,
+          "profitFactor": 2.53,
+          "expectancyPct": 3.0,
+          "intradayLowMtmMddPct": 12.69
+        },
+        "threeYrNativeZ3ExAnte5Slot": {
+          "trades": 53,
+          "uniqueDays": 29,
+          "uniqueMonths": 16,
+          "winRatePct": 77.36,
+          "profitFactor": 3.99,
+          "expectancyPct": 5.27,
+          "intradayLowMtmMddPct": 12.69
+        },
+        "exTop5WinnersFull": {
+          "trades": 118,
+          "winRatePct": 77.12,
+          "profitFactor": 2.35,
+          "intradayLowMtmMddPct": 9.87
+        },
+        "pure24NonTechNonShippingFull": {
+          "trades": 115,
+          "winRatePct": 81.74,
+          "profitFactor": 3.58,
+          "intradayLowMtmMddPct": 7.24
+        },
+        "stress2xAnd4xCostFull": {
+          "stress2xPf": 2.43,
+          "stress2xPlusGapPf": 2.06,
+          "stress4xPf": 1.66,
+          "stress6xPf": 1.12
+        },
+        "randomRank20SeedsFull": {
+          "winRatePct": 72.18,
+          "profitFactor": 2.08
+        },
+        "oos2026NativeZ3ExAnte": {
+          "trades": 6,
+          "uniqueDays": 3,
+          "uniqueMonths": 3,
+          "winRatePct": 50.0,
+          "profitFactor": 1.18,
+          "expectancyPct": 0.82,
+          "note": "Honest Native-z3 2026 OOS (low-frequency sniper; requires >=20 trades across >=10 days & >=4 months forward)."
+        }
+      },
+      "liveProgress": {
+        "lastCheckedAt": "2026-12-15 23:17:15",
+        "calendarDaysElapsed": 0,
+        "latestRegime": {
+          "asOfClosedBar": "2026-12-15",
+          "twiiClose": 36102.06,
+          "twiiZ3": -1.127,
+          "soxClose": 8886.08,
+          "soxZ3": -0.391,
+          "zSpread": 0.736,
+          "twBull50Gt200": false,
+          "soxBullGt200": false,
+          "regimeActiveForEntries": false,
+          "regimeNote": "🛡️ 台股或美費半未站穩 200MA 多頭體制，空手保護（0 曝險）"
+        },
+        "openPositions": [],
+        "pendingOrders": [],
+        "closedTrades": [],
+        "stats": {
+          "closedCount": 0,
+          "uniqueEntryDays": 0,
+          "uniqueEntryMonths": 0,
+          "winRatePct": 0.0,
+          "profitFactor": 0.0,
+          "consecLosses": 0,
+          "worstSingleTradePct": 0.0,
+          "intradayMtmMddPct": 0.0,
+          "ordersPlaced": 0,
+          "ordersFilled": 0,
+          "fillRatePct": 100.0,
+          "killSwitchTriggered": false,
+          "killSwitchReason": null
+        },
+        "dailyCheckLog": [
+          {
+            "barDate": "2026-12-15",
+            "checkedAt": "2026-12-15 23:17:15",
+            "twiiClose": 36102.06,
+            "twiiZ3": -1.127,
+            "soxZ3": -0.391,
+            "zSpread": 0.736,
+            "regimeActive": false,
+            "newOrdersCount": 0,
+            "openPositionsCount": 0,
+            "openTechCount": 0,
             "closedCount": 0
           }
         ]
