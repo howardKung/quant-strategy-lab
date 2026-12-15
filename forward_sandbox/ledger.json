@@ -93,7 +93,7 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-15 15:45:45",
+        "lastCheckedAt": "2026-12-15 22:30:50",
         "calendarDaysElapsed": 0,
         "latestRegime": {
           "asOfClosedBar": "2026-12-14",
@@ -242,15 +242,15 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-15 15:45:54",
+        "lastCheckedAt": "2026-12-15 22:30:57",
         "calendarDaysElapsed": 0,
         "latestRegime": {
-          "asOfClosedBar": "2026-12-14",
-          "spxClose": 7085.99,
-          "spxRsi2": 36.1,
+          "asOfClosedBar": "2026-12-15",
+          "spxClose": 7016.47,
+          "spxRsi2": 35.5,
           "spxBullAlign2050200": false,
-          "vixClose": 22.27,
-          "vixSpikeRatio": 0.921,
+          "vixClose": 23.59,
+          "vixSpikeRatio": 0.975,
           "regimeActiveForEntries": false,
           "regimeNote": "🛡️ SPX 未達多頭排列(20>50>200MA)，體制空手保護（0 曝險）"
         },
@@ -280,6 +280,18 @@
             "spxClose": 7085.99,
             "spxRsi2": 36.1,
             "vixClose": 22.27,
+            "regimeActive": false,
+            "newOrdersCount": 0,
+            "shadowLeanSignalsCount": 0,
+            "openPositionsCount": 0,
+            "closedCount": 0
+          },
+          {
+            "barDate": "2026-12-15",
+            "checkedAt": "2026-12-15 22:30:57",
+            "spxClose": 7016.47,
+            "spxRsi2": 35.5,
+            "vixClose": 23.59,
             "regimeActive": false,
             "newOrdersCount": 0,
             "shadowLeanSignalsCount": 0,
