@@ -93,7 +93,7 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-16 00:12:13",
+        "lastCheckedAt": "2026-12-16 06:30:55",
         "calendarDaysElapsed": 0,
         "latestRegime": {
           "asOfClosedBar": "2026-12-14",
@@ -242,15 +242,15 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-16 00:12:20",
+        "lastCheckedAt": "2026-12-16 06:31:02",
         "calendarDaysElapsed": 0,
         "latestRegime": {
           "asOfClosedBar": "2026-12-15",
-          "spxClose": 6968.62,
-          "spxRsi2": 6.8,
+          "spxClose": 6893.46,
+          "spxRsi2": 3.7,
           "spxBullAlign2050200": false,
-          "vixClose": 25.29,
-          "vixSpikeRatio": 1.041,
+          "vixClose": 25.4,
+          "vixSpikeRatio": 1.046,
           "regimeActiveForEntries": false,
           "regimeNote": "🛡️ SPX 未達多頭排列(20>50>200MA)，體制空手保護（0 曝險）"
         },
@@ -399,15 +399,15 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-16 00:12:27",
+        "lastCheckedAt": "2026-12-16 06:31:09",
         "calendarDaysElapsed": 0,
         "latestRegime": {
-          "asOfClosedBar": "2026-12-14",
+          "asOfClosedBar": "2026-12-15",
           "twiiClose": 37028.17,
           "twiiZ3": -0.656,
-          "soxClose": 9167.84,
-          "soxZ3": 0.276,
-          "zSpread": 0.932,
+          "soxClose": 8886.08,
+          "soxZ3": -0.391,
+          "zSpread": 0.265,
           "twBull50Gt200": false,
           "soxBullGt200": false,
           "regimeActiveForEntries": false,
