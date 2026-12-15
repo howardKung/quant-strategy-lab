@@ -93,7 +93,7 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-15 23:16:48",
+        "lastCheckedAt": "2026-12-16 00:12:13",
         "calendarDaysElapsed": 0,
         "latestRegime": {
           "asOfClosedBar": "2026-12-14",
@@ -242,15 +242,15 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-15 23:17:04",
+        "lastCheckedAt": "2026-12-16 00:12:20",
         "calendarDaysElapsed": 0,
         "latestRegime": {
           "asOfClosedBar": "2026-12-15",
-          "spxClose": 6962.41,
-          "spxRsi2": 6.3,
+          "spxClose": 6968.62,
+          "spxRsi2": 6.8,
           "spxBullAlign2050200": false,
-          "vixClose": 24.46,
-          "vixSpikeRatio": 1.009,
+          "vixClose": 25.29,
+          "vixSpikeRatio": 1.041,
           "regimeActiveForEntries": false,
           "regimeNote": "🛡️ SPX 未達多頭排列(20>50>200MA)，體制空手保護（0 曝險）"
         },
@@ -399,15 +399,15 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-15 23:17:15",
+        "lastCheckedAt": "2026-12-16 00:12:27",
         "calendarDaysElapsed": 0,
         "latestRegime": {
-          "asOfClosedBar": "2026-12-15",
-          "twiiClose": 36102.06,
-          "twiiZ3": -1.127,
-          "soxClose": 8886.08,
-          "soxZ3": -0.391,
-          "zSpread": 0.736,
+          "asOfClosedBar": "2026-12-14",
+          "twiiClose": 37028.17,
+          "twiiZ3": -0.656,
+          "soxClose": 9167.84,
+          "soxZ3": 0.276,
+          "zSpread": 0.932,
           "twBull50Gt200": false,
           "soxBullGt200": false,
           "regimeActiveForEntries": false,
@@ -439,6 +439,19 @@
             "twiiZ3": -1.127,
             "soxZ3": -0.391,
             "zSpread": 0.736,
+            "regimeActive": false,
+            "newOrdersCount": 0,
+            "openPositionsCount": 0,
+            "openTechCount": 0,
+            "closedCount": 0
+          },
+          {
+            "barDate": "2026-12-14",
+            "checkedAt": "2026-12-16 00:12:27",
+            "twiiClose": 37028.17,
+            "twiiZ3": -0.656,
+            "soxZ3": 0.276,
+            "zSpread": 0.932,
             "regimeActive": false,
             "newOrdersCount": 0,
             "openPositionsCount": 0,
