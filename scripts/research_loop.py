@@ -56,7 +56,7 @@ RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
 RESERVE_5H_PCT = 5.0
 RESERVE_WEEKLY_PCT = 10.0
-ENGINE_VERSION = "v3.0"
+ENGINE_VERSION = "v3.1"
 
 
 @dataclass
@@ -352,6 +352,7 @@ def precompute_indicators(bars: List[Bar]) -> Dict[str, List[Optional[float]]]:
             ret60d[i] = (closes[i] / closes[i - 60] - 1.0) * 100.0
     return {
         "sma5": calc_sma(closes, 5),
+        "sma7": calc_sma(closes, 7),
         "sma10": calc_sma(closes, 10),
         "sma20": sma20,
         "std20": calc_std(closes, 20, sma20),
@@ -369,7 +370,7 @@ def precompute_indicators(bars: List[Bar]) -> Dict[str, List[Optional[float]]]:
 
 def align_series(bars: List[Bar], ref_bars: List[Bar]) -> List[Dict[str, Optional[float]]]:
     if not ref_bars:
-        return [{"close": None, "sma50": None, "sma200": None, "ret1d": None, "ret60d": None}] * len(bars)
+        return [{"close": None, "sma20": None, "sma50": None, "sma200": None, "ret1d": None, "ret60d": None}] * len(bars)
     r_ind = precompute_indicators(ref_bars)
     out: List[Dict[str, Optional[float]]] = []
     j = 0
@@ -386,6 +387,7 @@ def align_series(bars: List[Bar], ref_bars: List[Bar]) -> List[Dict[str, Optiona
             out.append(
                 {
                     "close": ref_bars[j].close,
+                    "sma20": r_ind["sma20"][j],
                     "sma50": r_ind["sma50"][j],
                     "sma200": r_ind["sma200"][j],
                     "ret1d": ret1d,
@@ -393,7 +395,7 @@ def align_series(bars: List[Bar], ref_bars: List[Bar]) -> List[Dict[str, Optiona
                 }
             )
         else:
-            out.append({"close": None, "sma50": None, "sma200": None, "ret1d": None, "ret60d": None})
+            out.append({"close": None, "sma20": None, "sma50": None, "sma200": None, "ret1d": None, "ret60d": None})
     return out
 
 
@@ -441,6 +443,7 @@ def simulate_symbol(
     norm_cost, stress_cost = round_trip_costs_pct(market, symbol)
     stop_loss_pct = params.get("stop_loss_pct", 7.0)
     stop_atr_mult = params.get("stop_atr_mult")  # optional dynamic ATR stop
+    limit_dip_atr = params.get("limit_dip_atr", 0.0)
     take_profit_pct = params.get("take_profit_pct")
     max_hold = params["max_hold"]
     min_hold = params.get("min_hold", 0)
@@ -454,11 +457,25 @@ def simulate_symbol(
             continue
 
         if entry_fn(i, bars, ind, bench, aux, params):
+            atr_i = ind["atr14"][i]
+            if limit_dip_atr > 0:
+                if atr_i is None or atr_i <= 0:
+                    i += 1
+                    continue
+                lim = bars[i].close - limit_dip_atr * atr_i
+                if entry_bar.low > lim * 0.999:
+                    i += 1
+                    continue
+                entry_price = min(entry_bar.open, lim)
+                same_bar_exit_allowed = False
+            else:
+                entry_price = entry_bar.open
+                same_bar_exit_allowed = True
+
             entry_idx = i + 1
-            entry_price = entry_bar.open
-            if stop_atr_mult is not None and ind["atr14"][i] is not None:
+            if stop_atr_mult is not None and atr_i is not None:
                 # Strictly causal ATR from bar[i]
-                atr_stop_price = entry_price - stop_atr_mult * ind["atr14"][i]
+                atr_stop_price = entry_price - stop_atr_mult * atr_i
                 pct_cap_price = entry_price * (1.0 - stop_loss_pct / 100.0)
                 stop_price = max(atr_stop_price, pct_cap_price)
             else:
@@ -473,22 +490,23 @@ def simulate_symbol(
             exit_idx = exit_price = exit_reason = None
             for k in range(entry_idx, min(n - 1, entry_idx + max_hold)):
                 b = bars[k]
-                if b.open <= stop_price:
+                if k > entry_idx and b.open <= stop_price:
                     exit_idx, exit_price, exit_reason = k, b.open, "STOP_GAP"
                     break
                 if b.low <= stop_price:
                     exit_idx, exit_price, exit_reason = k, stop_price, "STOP_LOSS"
                     break
-                if tp_price is not None and b.high >= tp_price:
-                    exit_idx = k
-                    exit_price = max(b.open, tp_price) if b.open >= tp_price else tp_price
-                    exit_reason = "TAKE_PROFIT"
-                    break
-                if (k - entry_idx) >= min_hold and exit_fn(k, bars, ind, params) and (k + 1) < n:
-                    min_gain = params.get("min_signal_exit_gain_pct")
-                    if min_gain is None or ((b.close / entry_price - 1.0) * 100.0 >= min_gain):
-                        exit_idx, exit_price, exit_reason = k + 1, bars[k + 1].open, "SIGNAL_EXIT"
+                if k > entry_idx or same_bar_exit_allowed:
+                    if tp_price is not None and b.high >= tp_price:
+                        exit_idx = k
+                        exit_price = max(b.open, tp_price) if b.open >= tp_price else tp_price
+                        exit_reason = "TAKE_PROFIT"
                         break
+                    if (k - entry_idx) >= min_hold and exit_fn(k, bars, ind, params) and (k + 1) < n:
+                        min_gain = params.get("min_signal_exit_gain_pct")
+                        if min_gain is None or ((b.close / entry_price - 1.0) * 100.0 >= min_gain):
+                            exit_idx, exit_price, exit_reason = k + 1, bars[k + 1].open, "SIGNAL_EXIT"
+                            break
 
             if exit_idx is None:
                 exit_idx = min(n - 1, entry_idx + max_hold)
@@ -994,6 +1012,128 @@ HYPOTHESIS_QUEUE = [
         "perturb_key": "rsi2_thresh",
         "perturb_vals": [8.0, 10.0, 12.0],
     },
+    # --- Gen-4: Honest Anti-Parabolic + Causal Strict-Penetration Limit-Dip Entry (NO min_signal_exit_gain_pct!) ---
+    {
+        "id": "TW50_G4_LIM06_RSI18_H5",
+        "market": "TW_50_1D",
+        "name": "台股50檔｜強多防泡沫上蓋 × 費半保護 × 隔日限價回測0.6ATR × 過5日高誠實出場",
+        "entry": "entry_g4_antiparabolic",
+        "exit": "exit_high5",
+        "params": {"strong_bench": True, "require_aux_bull": True, "require_50_rising": True, "max_ext200": 1.30, "max_atr_pct": 0.038, "min_rs60": 0.0, "rsi2_max": 18.0, "limit_dip_atr": 0.6, "stop_atr_mult": 3.0, "stop_loss_pct": 7.5, "max_hold": 15},
+        "perturb_key": "limit_dip_atr",
+        "perturb_vals": [0.5, 0.6, 0.7],
+    },
+    {
+        "id": "US50_G4_B20_DIP08_LIM04_S7",
+        "market": "US_50_1D",
+        "name": "美股50檔｜大盤20>50MA強勢期 × RS強勢股回測0.8ATR × 限價0.4ATR × 7MA出場",
+        "entry": "entry_g4_antiparabolic",
+        "exit": "exit_sma7",
+        "params": {"bench_20_gt_50": True, "require_50_rising": True, "max_vix": 24.0, "max_ext200": 1.35, "max_atr_pct": 0.04, "min_rs60": 2.0, "atr_dip_min": 0.8, "rsi2_max": 20.0, "limit_dip_atr": 0.4, "stop_atr_mult": 3.0, "stop_loss_pct": 7.5, "max_hold": 14},
+        "perturb_key": "limit_dip_atr",
+        "perturb_vals": [0.3, 0.4, 0.5],
+    },
+    {
+        "id": "CRYPTO50_G4_LIM06_RSI15_S5",
+        "market": "CRYPTO_50_1D",
+        "name": "加密50檔日線｜BTC強多防追高 × RSI2<15 × 隔日限價0.6ATR承接 × 5MA出場",
+        "entry": "entry_g4_antiparabolic",
+        "exit": "exit_sma5",
+        "params": {"strong_bench": True, "max_ext200": 1.80, "max_atr_pct": 0.08, "min_rs60": -5.0, "rsi2_max": 15.0, "limit_dip_atr": 0.6, "stop_atr_mult": 3.0, "stop_loss_pct": 10.5, "max_hold": 12},
+        "perturb_key": "limit_dip_atr",
+        "perturb_vals": [0.5, 0.6, 0.7],
+    },
+    {
+        "id": "TW50_G4_ABV50_LIM05_RSI20_H5",
+        "market": "TW_50_1D",
+        "name": "台股50檔｜大盤個股雙站50MA × 費半保護 × 限價0.5ATR × 過5日高出場",
+        "entry": "entry_g4_antiparabolic",
+        "exit": "exit_high5",
+        "params": {"bench_above_50": True, "require_aux_bull": True, "require_above_50": True, "require_50_rising": True, "max_ext200": 1.30, "max_atr_pct": 0.038, "min_rs60": 0.0, "rsi2_max": 20.0, "limit_dip_atr": 0.5, "stop_atr_mult": 3.0, "stop_loss_pct": 7.5, "max_hold": 15},
+        "perturb_key": "limit_dip_atr",
+        "perturb_vals": [0.4, 0.5, 0.6],
+    },
+    {
+        "id": "US50_G4_B20_DIP08_LIM04_H5",
+        "market": "US_50_1D",
+        "name": "美股50檔｜大盤20>50MA × RS強勢股回測0.8ATR × 限價0.4ATR × 過5日高波段出場",
+        "entry": "entry_g4_antiparabolic",
+        "exit": "exit_high5",
+        "params": {"bench_20_gt_50": True, "require_50_rising": True, "max_vix": 24.0, "max_ext200": 1.35, "max_atr_pct": 0.04, "min_rs60": 2.0, "atr_dip_min": 0.8, "rsi2_max": 20.0, "limit_dip_atr": 0.4, "stop_atr_mult": 3.0, "stop_loss_pct": 7.5, "max_hold": 15},
+        "perturb_key": "limit_dip_atr",
+        "perturb_vals": [0.3, 0.4, 0.5],
+    },
+    {
+        "id": "CRYPTO50_G4_LIM07_CUM22_S7",
+        "market": "CRYPTO_50_1D",
+        "name": "加密50檔日線｜BTC強多 × 兩日累積超賣CumRSI<22 × 限價0.7ATR × 7MA出場",
+        "entry": "entry_g4_antiparabolic",
+        "exit": "exit_sma7",
+        "params": {"strong_bench": True, "max_ext200": 1.80, "max_atr_pct": 0.08, "min_rs60": 0.0, "cum_rsi2_max": 22.0, "limit_dip_atr": 0.7, "stop_atr_mult": 3.2, "stop_loss_pct": 11.0, "max_hold": 14},
+        "perturb_key": "limit_dip_atr",
+        "perturb_vals": [0.6, 0.7, 0.8],
+    },
+    # --- Queued 6 Gen-4 Hypotheses for Scheduled 14:30 & 22:30 TWT VPS Runs ---
+    {
+        "id": "US50_G4_B20_CUM18_LIM05_H5",
+        "market": "US_50_1D",
+        "name": "美股50檔｜大盤20>50MA × 累積RSI2<18 × 限價0.5ATR × 過5日高出場",
+        "entry": "entry_g4_antiparabolic",
+        "exit": "exit_high5",
+        "params": {"bench_20_gt_50": True, "require_50_rising": True, "max_vix": 25.0, "max_ext200": 1.35, "max_atr_pct": 0.04, "min_rs60": 0.0, "cum_rsi2_max": 18.0, "limit_dip_atr": 0.5, "stop_atr_mult": 3.0, "stop_loss_pct": 7.5, "max_hold": 15},
+        "perturb_key": "limit_dip_atr",
+        "perturb_vals": [0.4, 0.5, 0.6],
+    },
+    {
+        "id": "TW50_G4_LIM06_CUM20_H5",
+        "market": "TW_50_1D",
+        "name": "台股50檔｜強多防泡沫 × 費半保護 × 累積RSI2<20 × 限價0.6ATR × 過5日高出場",
+        "entry": "entry_g4_antiparabolic",
+        "exit": "exit_high5",
+        "params": {"strong_bench": True, "require_aux_bull": True, "require_50_rising": True, "max_ext200": 1.30, "max_atr_pct": 0.038, "min_rs60": 0.0, "cum_rsi2_max": 20.0, "limit_dip_atr": 0.6, "stop_atr_mult": 3.0, "stop_loss_pct": 7.5, "max_hold": 15},
+        "perturb_key": "limit_dip_atr",
+        "perturb_vals": [0.5, 0.6, 0.7],
+    },
+    {
+        "id": "CRYPTO50_G4_LIM06_RSI18_H5",
+        "market": "CRYPTO_50_1D",
+        "name": "加密50檔日線｜BTC強多 × RSI2<18 × 限價0.6ATR × 過5日高波段出場",
+        "entry": "entry_g4_antiparabolic",
+        "exit": "exit_high5",
+        "params": {"strong_bench": True, "max_ext200": 1.80, "max_atr_pct": 0.08, "min_rs60": -5.0, "rsi2_max": 18.0, "limit_dip_atr": 0.6, "stop_atr_mult": 3.2, "stop_loss_pct": 11.0, "max_hold": 15},
+        "perturb_key": "limit_dip_atr",
+        "perturb_vals": [0.5, 0.6, 0.7],
+    },
+    {
+        "id": "US50_G4_RS_DEEP_HONEST_OPEN_S5",
+        "market": "US_50_1D",
+        "name": "美股50檔｜大盤20>50MA × RS強勢深回1.35ATR × 次日開盤市價 × 純5MA誠實出場",
+        "entry": "entry_g4_antiparabolic",
+        "exit": "exit_sma5",
+        "params": {"bench_20_gt_50": True, "require_50_rising": True, "max_vix": 24.0, "max_ext200": 1.35, "max_atr_pct": 0.04, "min_rs60": 3.0, "atr_dip_min": 1.35, "rsi2_max": 12.0, "limit_dip_atr": 0.0, "stop_atr_mult": 3.0, "stop_loss_pct": 7.5, "max_hold": 12},
+        "perturb_key": "atr_dip_min",
+        "perturb_vals": [1.15, 1.35, 1.55],
+    },
+    {
+        "id": "TW50_G4_NOPARABOLIC_DIP12_H5",
+        "market": "TW_50_1D",
+        "name": "台股50檔｜強多防泡沫 × 費半保護 × 深回1.2ATR × 次日開盤 × 過5日高出場",
+        "entry": "entry_g4_antiparabolic",
+        "exit": "exit_high5",
+        "params": {"strong_bench": True, "require_aux_bull": True, "require_50_rising": True, "max_ext200": 1.30, "max_atr_pct": 0.038, "min_rs60": 0.0, "atr_dip_min": 1.2, "rsi2_max": 15.0, "limit_dip_atr": 0.0, "stop_atr_mult": 3.0, "stop_loss_pct": 7.5, "max_hold": 15},
+        "perturb_key": "atr_dip_min",
+        "perturb_vals": [1.0, 1.2, 1.4],
+    },
+    {
+        "id": "CRYPTO50_G4_LIM08_RSI20_S5",
+        "market": "CRYPTO_50_1D",
+        "name": "加密50檔日線｜BTC強多 × RSI2<20 × 較深限價0.8ATR承接 × 5MA出場",
+        "entry": "entry_g4_antiparabolic",
+        "exit": "exit_sma5",
+        "params": {"strong_bench": True, "max_ext200": 1.80, "max_atr_pct": 0.08, "min_rs60": -5.0, "rsi2_max": 20.0, "limit_dip_atr": 0.8, "stop_atr_mult": 3.2, "stop_loss_pct": 11.0, "max_hold": 12},
+        "perturb_key": "limit_dip_atr",
+        "perturb_vals": [0.7, 0.8, 0.9],
+    },
 ]
 
 
@@ -1074,6 +1214,74 @@ def entry_right_foot_reversal(i, bars, ind, bench, aux, p) -> bool:
     )
 
 
+def entry_g4_antiparabolic(i, bars, ind, bench, aux, p) -> bool:
+    """Gen-4: Strict uptrend quality + anti-parabolic cap + causal oversold pullback."""
+    bi = bench[i]
+    if bi["close"] is None or bi["sma200"] is None or bi["close"] <= bi["sma200"]:
+        return False
+    if p.get("bench_above_50"):
+        if bi["sma50"] is None or bi["close"] <= bi["sma50"]:
+            return False
+    elif p.get("strong_bench"):
+        if bi["sma50"] is None or bi["close"] <= bi["sma50"] * 0.985:
+            return False
+    if p.get("bench_20_gt_50"):
+        if bi["sma20"] is None or bi["sma50"] is None or bi["sma20"] <= bi["sma50"]:
+            return False
+    if p.get("max_vix") is not None and aux[i]["close"] is not None and aux[i]["close"] > p["max_vix"]:
+        return False
+    if p.get("require_aux_bull") and not bench_bull(aux[i]):
+        return False
+
+    s200, s50, s50p, s10, atr, r2, r2p, r60 = (
+        ind["sma200"][i], ind["sma50"][i], ind["sma50"][i - 10],
+        ind["sma10"][i], ind["atr14"][i], ind["rsi2"][i], ind["rsi2"][i - 1], ind["ret60d"][i]
+    )
+    br60 = bi.get("ret60d")
+    if None in (s200, s50, s50p, s10, atr, r2, r2p, r60, br60) or atr <= 0:
+        return False
+    b = bars[i]
+    if b.close <= s200 or s50 <= s200:
+        return False
+    if p.get("require_above_50") and b.close <= s50:
+        return False
+    if p.get("require_50_rising") and s50 <= s50p:
+        return False
+    if p.get("max_ext200") and (b.close / s200) > p["max_ext200"]:
+        return False
+    if p.get("max_atr_pct") and (atr / b.close) > p["max_atr_pct"]:
+        return False
+    if (r60 - br60) < p.get("min_rs60", -999):
+        return False
+    if p.get("rsi2_max") is not None and r2 >= p["rsi2_max"]:
+        return False
+    if p.get("cum_rsi2_max") is not None and ((r2 + r2p) / 2.0) >= p["cum_rsi2_max"]:
+        return False
+    if p.get("atr_dip_min") is not None and ((s10 - b.close) / atr) < p["atr_dip_min"]:
+        return False
+    if p.get("ibs_max") is not None and ind["ibs"][i] >= p["ibs_max"]:
+        return False
+    return True
+
+
+def exit_sma7(k, bars, ind, p) -> bool:
+    s7 = ind["sma7"][k]
+    return s7 is not None and bars[k].close > s7
+
+
+def exit_sma20(k, bars, ind, p) -> bool:
+    s20 = ind["sma20"][k]
+    return s20 is not None and bars[k].close > s20
+
+
+def exit_high3(k, bars, ind, p) -> bool:
+    return k >= 3 and bars[k].close > max(bars[k - 1].high, bars[k - 2].high, bars[k - 3].high)
+
+
+def exit_high5(k, bars, ind, p) -> bool:
+    return k >= 5 and bars[k].close > max(bars[j].high for j in range(k - 5, k))
+
+
 FN_REGISTRY = {
     "entry_bb_reclaim": entry_bb_reclaim,
     "entry_rsi2_trend": entry_rsi2_trend,
@@ -1084,9 +1292,14 @@ FN_REGISTRY = {
     "entry_rs_deep_dip": entry_rs_deep_dip,
     "entry_rs_ibs_pullback": entry_rs_ibs_pullback,
     "entry_right_foot_reversal": entry_right_foot_reversal,
+    "entry_g4_antiparabolic": entry_g4_antiparabolic,
     "exit_sma5": exit_sma5,
+    "exit_sma7": exit_sma7,
     "exit_sma10": exit_sma10,
+    "exit_sma20": exit_sma20,
     "exit_prev_high": exit_prev_high,
+    "exit_high3": exit_high3,
+    "exit_high5": exit_high5,
     "exit_rsi2_high": exit_rsi2_high,
 }
 
@@ -1174,6 +1387,8 @@ def evaluate_strict_verdict_v3(
         reasons.append(f"3年全訊號勝率 {m_3yr['win_rate_pct']}% (<70%)")
     if m_3yr["expectancy_pct"] <= 0 or m_3yr["profit_factor"] < 1.60:
         reasons.append(f"3年 PF={m_3yr['profit_factor']} (<1.60) / Exp={m_3yr['expectancy_pct']}%")
+    if m_3yr.get("payoff_ratio", 0.0) < 0.55:
+        reasons.append(f"盈虧比過低 ({m_3yr.get('payoff_ratio', 0.0):.2f} < 0.55)，防範小賺大賠凹單")
 
     # Portfolio 5-slot cap check (anti same-day double counting)
     if p5_3yr["trades"] < 40:
@@ -1220,7 +1435,7 @@ def evaluate_strict_verdict_v3(
     if not reasons:
         return (
             "USABLE_VERIFIED_70",
-            f"🏆 通過 v3.0 全部 9 關反作弊驗證！3年 WR {m_3yr['win_rate_pct']}% / 5檔組合 {p5_3yr['win_rate_pct']}% / 2x滑價 PF {stress_2x['profit_factor']} / 2022熊市 MDD {bear_2022_p5['max_drawdown_pct']}% / 勝過隨機 {signal_alpha_wr:+.1f}%",
+            f"🏆 通過 v3.1 全部 10 關反作弊驗證！3年 WR {m_3yr['win_rate_pct']}% / Payoff {m_3yr['payoff_ratio']} / 5檔組合 {p5_3yr['win_rate_pct']}% / 2x滑價 PF {stress_2x['profit_factor']} / 2022熊市 MDD {bear_2022_p5['max_drawdown_pct']}% / 勝過隨機 {signal_alpha_wr:+.1f}%",
         )
     if m_3yr["win_rate_pct"] >= 66.0 and m_3yr["profit_factor"] >= 1.50 and stress_2x["expectancy_pct"] > 0:
         return ("NEAR_TARGET_ITERATE", "；".join(reasons))
@@ -1242,7 +1457,7 @@ def load_market_universe(market_key: str) -> dict:
         label = "美股 50 檔日線 (US 50 · 1D)"
     elif market_key == "CRYPTO_50_1D":
         symbols, bench_sym, aux_sym = CRYPTO_50_SYMBOLS, "BTCUSDT", "ETHUSDT"
-        fetcher = lambda s: fetch_binance_klines(s, "1d", 2200)
+        fetcher = lambda s: fetch_binance_klines(s, "1d", 2600)
         label = "加密現貨 50 檔日線 (Crypto 50 · 1D)"
     else:
         raise ValueError(f"Unknown market {market_key}")
@@ -1401,11 +1616,15 @@ def load_research_state() -> dict:
     sf = RESULTS_DIR / "research_state.json"
     if sf.exists():
         st = json.loads(sf.read_text(encoding="utf-8"))
-        # Preserve history across engine upgrade; clear pre-v3 evaluatedStrategies so all get 9-gate audit
-        if st.get("engineVersion") != ENGINE_VERSION:
+        prev_ver = st.get("engineVersion")
+        if prev_ver != ENGINE_VERSION:
             st["engineVersion"] = ENGINE_VERSION
-            st["legacyEvaluatedArchiveCount"] = len(st.get("evaluatedStrategies", {}))
-            st["evaluatedStrategies"] = {}
+            has_v3_fields = bool(st.get("evaluatedStrategies")) and all(
+                "portfolio_5slot_3yr" in ev for ev in st.get("evaluatedStrategies", {}).values()
+            )
+            if prev_ver not in ("v3.0", "v3.1") and not has_v3_fields:
+                st["legacyEvaluatedArchiveCount"] = len(st.get("evaluatedStrategies", {}))
+                st["evaluatedStrategies"] = {}
         return st
     return {
         "engineVersion": ENGINE_VERSION,
@@ -1415,6 +1634,7 @@ def load_research_state() -> dict:
             "50 檔跨產業免費公開標的 × 不連續 3 年 (2021 / 2023 / 2025) ＋ 2022 大熊市壓力測試 ＋ 2026 Live OOS",
             "實盤 5 檔資金上限組合模擬 (防同日大盤訊號重複灌水)",
             "2 倍嚴苛滑價壓力測試 (台 1.0% / 美 0.4% / 幣 0.6%) + 隨機進場基準超額勝率 (≥+5%)",
+            "第10關防凹單鐵律：Payoff Ratio >= 0.55，嚴禁 min_signal_exit_gain_pct 人為壓低損益比",
             "額度安全鐵律：5 小時額度保留 >= 5%，週額度保留 >= 10%",
         ],
         "pollRunCount": 0,
@@ -1482,9 +1702,9 @@ def write_outputs(state: dict, quota: dict) -> None:
             "quotaGuard": quota,
         },
         "methodology": {
-            "execution": "Zero Look-Ahead (Next-Bar Open) · 9-Gate Anti-Cheating v3.0",
+            "execution": "Zero Look-Ahead (Next-Bar Open / 0.1%-Penetration Limit) · 10-Gate Anti-Cheating v3.1",
             "direction": "Pure Spot Long-Only (0x Leverage)",
-            "validationDesign": "50 檔 × 不連續 3 年 (21/23/25) + 2022大熊市 + 5檔組合上限 + 2x滑價 + 隨機基準",
+            "validationDesign": "50 檔 × 不連續 3 年 (21/23/25) + 2022大熊市 + 5檔組合上限 + 2x滑價 + 隨機基準 + Payoff≥0.55",
             "friction": {"TW_norm": "0.635%", "TW_2x": "1.00%", "US_norm": "0.15%", "US_2x": "0.40%", "Crypto_norm": "0.25%", "Crypto_2x": "0.60%"},
         },
         "strategies": strategies_list,
@@ -1494,14 +1714,14 @@ def write_outputs(state: dict, quota: dict) -> None:
     )
 
     lines = [
-        f"# 🧪 第四事業部（量化策略研究院）v3.0 終極反作弊回測總表",
+        f"# 🧪 第四事業部（量化策略研究院）v3.1 終極 10 關反作弊回測總表",
         "",
         f"- **最新輪詢時間**：`{now_twt} (Asia/Taipei)`（累計第 **{state['pollRunCount']}** 輪自動研究）",
-        f"- **輪詢狀態**：`{state['status']}`（已完成 `{len(state['evaluatedStrategies'])} / {len(HYPOTHESIS_QUEUE)}` 組 v3.0 科學假說）",
+        f"- **輪詢狀態**：`{state['status']}`（已完成 `{len(state['evaluatedStrategies'])} / {len(HYPOTHESIS_QUEUE)}` 組科學假說）",
         f"- **額度安全閘門**：`{quota['status']}` — {quota['note']}",
-        "- **9 關反作弊標準**：50 檔跨產業 × 不連續 3 年 (`2021/2023/2025`) ＋ **2022 熊市壓力測試 (MDD≤12%)** ＋ **實盤 5 檔上限組合** ＋ **2x 嚴苛滑價** ＋ **勝過隨機買進 ≥+5%** ＋ **2026 OOS** ＋ **±15% 參數高原**。",
+        "- **10 關反作弊標準**：50 檔跨產業 × 不連續 3 年 (`2021/2023/2025`, 加密補齊 2600 根 K 線全 2021) ＋ **Payoff ≥ 0.55 (防凹單)** ＋ **2022 熊市 (MDD≤12%)** ＋ **實盤 5 檔組合** ＋ **2x 滑價** ＋ **勝過隨機 ≥+5%** ＋ **2026 OOS** ＋ **±15% 參數高原**。",
         "",
-        "| 策略代號 | 市場 | 3年全訊號 WR / PF | **5檔組合 WR / PF / MDD** | **2x滑價 PF** | **2022熊市 (筆/MDD)** | **勝過隨機 Alpha** | 2026 OOS | 判定 |",
+        "| 策略代號 | 市場 | 3年全訊號 WR / PF / Pay | **5檔組合 WR / PF / MDD** | **2x滑價 PF** | **2022熊市 (筆/MDD)** | **勝過隨機 Alpha** | 2026 OOS | 判定 |",
         "| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |",
     ]
     for s in sorted(strategies_list, key=lambda x: x["out_of_sample"]["win_rate_pct"], reverse=True):
@@ -1518,14 +1738,15 @@ def write_outputs(state: dict, quota: dict) -> None:
         }.get(s["verdict"], s["verdict"])
         y26 = f"{m26['win_rate_pct']:.1f}% ({m26['trades']})" if m26["trades"] else "—"
         lines.append(
-            f"| `{s['id']}` | {s['market']} | **{m3['win_rate_pct']:.1f}%** / {m3['profit_factor']:.2f} ({m3['trades']}) | "
+            f"| `{s['id']}` | {s['market']} | **{m3['win_rate_pct']:.1f}%** / {m3['profit_factor']:.2f} / {m3.get('payoff_ratio', 0):.2f} ({m3['trades']}) | "
             f"**{p5['win_rate_pct']:.1f}%** / {p5['profit_factor']:.2f} / {p5['max_drawdown_pct']:.1f}% ({p5['trades']}) | "
             f"{st2['profit_factor']:.2f} | {b22['trades']}筆 / {b22['max_drawdown_pct']:.1f}% | "
             f"**{alpha:+.1f}%** | {y26} | {badge} |"
         )
 
-    lines.extend(["", "## 逐項 9 關反作弊審計明細", ""])
+    lines.extend(["", "## 逐項 10 關反作弊審計明細", ""])
     for s in strategies_list:
+        m3 = s["out_of_sample"]
         ps = s["per_year_slices"]
         yr_str = " ｜ ".join(f"{k}: {v['win_rate_pct']}% (n={v['trades']})" for k, v in ps.items())
         plat = " ｜ ".join(f"`{p['param']}`: {p['oos_win_rate_pct']}% (PF {p['oos_pf']})" for p in s["parameter_plateau_oos"])
@@ -1537,6 +1758,7 @@ def write_outputs(state: dict, quota: dict) -> None:
             [
                 f"### `{s['id']}` — {s['name']}",
                 f"- **切片覆蓋**：`{s['slice_coverage']}` ｜ **逐年**：{yr_str}",
+                f"- **損益結構**：均賺 `{m3['avg_win_pct']:+.2f}%` / 均賠 `{m3['avg_loss_pct']:+.2f}%` ｜ **Payoff `{m3.get('payoff_ratio', 0):.2f}`** ｜ 均持倉 `{m3['avg_bars_held']}`K",
                 f"- **隨機基準**：閉眼亂買 WR `{s['monkey_baseline']['baseline_wr_pct']}%`（持倉 {s['monkey_baseline'].get('hold_bars')}K）➔ 真實訊號超額勝率 **`{s['signal_alpha_wr_pct']:+.2f}%`**{extra}",
                 f"- **參數高原（3年）**：{plat}",
                 f"- **誠實審查結論**：`{s['verdict']}` — {s['verdict_note']}",
@@ -1560,7 +1782,7 @@ def write_outputs(state: dict, quota: dict) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Division 4 Quant Lab v3.0 Continuous Polling Engine")
+    parser = argparse.ArgumentParser(description="Division 4 Quant Lab v3.1 Continuous Polling Engine")
     parser.add_argument("--batch-size", type=int, default=4, help="Hypotheses to test per poll cycle")
     parser.add_argument("--retest-all", action="store_true", help="Re-evaluate entire queue")
     args = parser.parse_args()
@@ -1595,7 +1817,7 @@ def main() -> None:
         mkey = hyp["market"]
         if mkey not in loaded_universes:
             loaded_universes[mkey] = load_market_universe(mkey)
-        print(f"[BACKTEST v3] Running {hyp['id']} ({hyp['name']})...")
+        print(f"[BACKTEST v3.1] Running {hyp['id']} ({hyp['name']})...")
         res = run_single_hypothesis(hyp, loaded_universes[mkey], monkey_cache)
         state["evaluatedStrategies"][hyp["id"]] = res
         tested_ids.append(hyp["id"])
@@ -1604,7 +1826,7 @@ def main() -> None:
         st2 = res["stress_2x_cost_3yr"]
         b22 = res["bear_2022_stress"]
         print(
-            f"  -> {hyp['id']:27s} | 3yr WR={m3['win_rate_pct']:5.1f}% PF={m3['profit_factor']:4.2f} | "
+            f"  -> {hyp['id']:30s} | 3yr WR={m3['win_rate_pct']:5.1f}% PF={m3['profit_factor']:4.2f} Pay={m3['payoff_ratio']:4.2f} | "
             f"5-Slot WR={p5['win_rate_pct']:5.1f}% MDD={p5['max_drawdown_pct']:4.1f}% | "
             f"2xSlip PF={st2['profit_factor']:4.2f} | Bear22 MDD={b22['max_drawdown_pct']:4.1f}% | "
             f"Alpha={res['signal_alpha_wr_pct']:+5.1f}% | {res['verdict']}"
@@ -1627,9 +1849,9 @@ def main() -> None:
     if not still_missing:
         state["status"] = "ALL_MARKETS_USABLE_READY_FOR_PRO_AUDIT"
     elif remaining_q > 0:
-        state["status"] = f"POLLING_ACTIVE_SEARCHING (v3.0 · 待解鎖: {', '.join(still_missing)} · 剩餘假說 {remaining_q})"
+        state["status"] = f"POLLING_ACTIVE_SEARCHING (v3.1 · 待解鎖: {', '.join(still_missing)} · 剩餘假說 {remaining_q})"
     else:
-        state["status"] = f"NEEDS_GEN3_HYPOTHESIS_EXPANSION (v3.0 · 待解鎖: {', '.join(still_missing)})"
+        state["status"] = f"NEEDS_GEN5_HYPOTHESIS_EXPANSION (v3.1 · 待解鎖: {', '.join(still_missing)})"
 
     usable_str = " / ".join(f"{k.split('_')[0]}:{len(v)}" for k, v in usable_by_mkt.items())
     state["pollHistory"].append(
@@ -1644,7 +1866,7 @@ def main() -> None:
     )
 
     write_outputs(state, quota)
-    print(f"\n[DONE] v3.0 Poll Run #{state['pollRunCount']} complete -> Status: {state['status']}")
+    print(f"\n[DONE] v3.1 Poll Run #{state['pollRunCount']} complete -> Status: {state['status']}")
 
 
 if __name__ == "__main__":

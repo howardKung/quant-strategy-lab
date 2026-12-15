@@ -169,7 +169,7 @@
             <th>勝過隨機 Alpha</th>
             <th>21/23/25 逐年 &amp; 26 OOS</th>
             <th>±15% 參數高原</th>
-            <th>9 關反作弊判定</th>
+            <th>10 關反作弊判定</th>
           </tr>
         </thead>
         <tbody id="strategy-tbody"></tbody>
@@ -187,7 +187,7 @@
     <div class="card" id="sandbox-box"></div>
 
     <footer>
-      Antigravity 四事業部集團總部 · 純現貨 0x · v3.0 九關反作弊引擎 · 每日三輪自動輪詢 (06:30 / 14:30 / 22:30 TWT) · 5h 留 ≥5% / 週留 ≥10%
+      Antigravity 四事業部集團總部 · 純現貨 0x · v3.1 十關反作弊引擎 · 每日三輪自動輪詢 (06:30 / 14:30 / 22:30 TWT) · 5h 留 ≥5% / 週留 ≥10%
     </footer>
   </div>
 
@@ -216,7 +216,7 @@
       const best = [...list].sort((a, b) => (b.out_of_sample?.win_rate_pct || 0) - (a.out_of_sample?.win_rate_pct || 0))[0];
       const totalTrades = list.reduce((acc, s) => acc + (s.out_of_sample?.trades || 0), 0);
 
-      document.getElementById("meta-updated").textContent = `引擎 ${data.engineVersion || "v3.0"} · 最後更新：${data.generatedAt} (Asia/Taipei)`;
+      document.getElementById("meta-updated").textContent = `引擎 ${data.engineVersion || "v3.1"} · 最後更新：${data.generatedAt} (Asia/Taipei)`;
       document.getElementById("poll-banner").innerHTML = `
         <span>🔄 <strong>自動輪詢第 #${poll.runCount || 1} 輪</strong>：<code>${poll.status || "ACTIVE"}</code>（已完成 ${poll.queueCompleted || list.length} / ${poll.queueTotal || list.length} 組假說 · 每日 06:30 / 14:30 / 22:30 TWT 自動續搜）</span>
         <span class="mono" style="color:${qg.aiAuditAllowed ? '#6ee7b7' : '#fde68a'};">
@@ -226,12 +226,12 @@
 
       document.getElementById("kpi-grid").innerHTML = `
         <div class="kpi">
-          <div class="label">已測試 50 檔×9 關反作弊假說</div>
+          <div class="label">已測試 50 檔×10 關反作弊假說</div>
           <div class="val">${list.length} / ${poll.queueTotal || list.length} 組</div>
           <div class="sub">累計已驗證 ${totalTrades.toLocaleString()} 筆真實扣費交易</div>
         </div>
         <div class="kpi">
-          <div class="label">通過 9 關反作弊可用策略</div>
+          <div class="label">通過 10 關反作弊可用策略</div>
           <div class="val" style="color:var(--green)">${usable.length} 組</div>
           <div class="sub">另有 ${near.length} 組逼近達標待濾網優化</div>
         </div>
@@ -274,7 +274,7 @@
               <div style="font-size:11.5px; color:var(--muted);">${s.name}</div>
             </td>
             <td class="mono">${s.market}<div style="font-size:11px;color:var(--muted);">${s.symbols_tested}/50 檔</div></td>
-            <td class="mono"><span class="${wrClass}" style="font-size:14px;">${(o.win_rate_pct || 0).toFixed(1)}%</span> / ${(o.profit_factor || 0).toFixed(2)}<div style="font-size:11px;color:var(--muted);">n=${o.trades || 0} · Exp ${(o.expectancy_pct || 0) >= 0 ? "+" : ""}${(o.expectancy_pct || 0).toFixed(2)}%</div></td>
+            <td class="mono"><span class="${wrClass}" style="font-size:14px;">${(o.win_rate_pct || 0).toFixed(1)}%</span> / ${(o.profit_factor || 0).toFixed(2)}<div style="font-size:11px;color:var(--muted);">n=${o.trades || 0} · Pay ${(o.payoff_ratio || 0).toFixed(2)} · Exp ${(o.expectancy_pct || 0) >= 0 ? "+" : ""}${(o.expectancy_pct || 0).toFixed(2)}%</div></td>
             <td class="mono"><span class="${p5Class}">${(p5.win_rate_pct || 0).toFixed(1)}%</span> / ${(p5.profit_factor || 0).toFixed(2)}<div style="font-size:11px;color:var(--muted);">n=${p5.trades || 0} · MDD ${(p5.max_drawdown_pct || 0).toFixed(1)}%</div></td>
             <td class="mono ${stClass}">${(st2.profit_factor || 0).toFixed(2)}<div style="font-size:11px;color:var(--muted);">Exp ${(st2.expectancy_pct || 0) >= 0 ? "+" : ""}${(st2.expectancy_pct || 0).toFixed(2)}%</div></td>
             <td class="mono ${b22Class}">${b22.trades ?? 0} 筆<div style="font-size:11px;">MDD ${(b22.max_drawdown_pct || 0).toFixed(1)}%</div></td>

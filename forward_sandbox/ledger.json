@@ -13,10 +13,46 @@
     "minProfitFactor": 1.6,
     "maxAllowedDrawdownPct": 15.0
   },
+  "decayTriggersTemplate": [
+    "Edge Decay: rolling 20-trade WR < 62.0% OR cumulative PF < 1.35 OR Payoff < 0.55 (after >=15 closed trades)",
+    "Execution Drift: >=0.3% penetration fill rate >35% below backtest OR 10-trade avg one-way slippage > 0.35%",
+    "Tail Circuit Breaker: Daily MTM MDD >= 12.0% OR consecutive losses >= 5 OR >=2 STOP_GAP <= -10.0%"
+  ],
   "activeProbationStrategies": [],
   "graduatedStrategies": [],
-  "rejectedOrDecayedStrategies": [],
+  "rejectedOrDecayedStrategies": [
+    {
+      "id": "TW50_G4_LIM06_RSI18_H5",
+      "market": "TW_50_1D",
+      "auditedAt": "2026-12-15 09:25:56",
+      "auditor": "quant_devil_auditor (PRO)",
+      "enginePreliminaryVerdict": "USABLE_VERIFIED_70 (v3.1)",
+      "proVerdict": "REJECT",
+      "headlineStats3Yr": {
+        "trades": 154,
+        "winRatePct": 72.73,
+        "profitFactor": 1.97,
+        "payoffRatio": 0.74
+      },
+      "full10YrStats": {
+        "span": "2017-2026",
+        "trades": 457,
+        "winRatePct": 63.68,
+        "profitFactor": 1.29,
+        "mddClosedPct": 20.68,
+        "wilson95CI": [59.2, 68.0]
+      },
+      "rejectionReasons": [
+        "Y2021 single-year net loss (PF 0.97, Payoff 0.51, Exp -0.046%)",
+        "Skipped CAL_2024 collapsed to WR 53.3% / PF 1.06; 2017-2026 10yr WR only 63.68% (PF 1.29, excludes 70%)",
+        "2026_OOS only 16 trades (<25 minimum) with 0 stop-outs (small-sample illusion)",
+        "Fragile 0.1% limit-fill assumption: 0.5% penetration + 0.2% odd-lot slippage drops to WR 57.84% / PF 1.23",
+        "Ex-post limit-fill slot selection & closed-trade MDD bias (Ex-Ante 5-slot WR 71.19%, Daily MTM MDD 11.82%)"
+      ],
+      "reportPath": "results/PRO_AUDIT_REPORT.md"
+    }
+  ],
   "openSignals": [],
   "closedTrades": [],
-  "lastUpdated": "2026-12-14 00:00:00"
+  "lastUpdated": "2026-12-15 09:25:56"
 }
