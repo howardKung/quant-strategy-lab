@@ -1,58 +1,174 @@
 {
-  "sandboxName": "Division 4 · Quant Strategy Lab Independent Forward Paper Sandbox",
-  "establishedAt": "2026-12-14",
-  "timezone": "Asia/Taipei",
+  "division": "第四事業部：跨市場量化策略研究院（Quant Strategy Lab）",
+  "sandboxName": "30 天無實金前向試營運沙盒（Forward Paper Probation Sandbox）",
+  "capitalAtRisk": 0,
   "isolatedFrom": [
-    "howardKung/alpha-stock-warroom/portfolio.json",
-    "howardKung/crypto-alpha-warroom/crypto_portfolio.json"
+    "alpha-stock-warroom (Division 2)",
+    "crypto-alpha-warroom (Division 3)"
   ],
   "graduationCriteria": {
-    "minClosedTrades": 30,
-    "targetWinRatePct": 70.0,
-    "minAcceptableWinRatePct": 65.0,
-    "minProfitFactor": 1.6,
-    "maxAllowedDrawdownPct": 15.0
+    "minCalendarDays": 30,
+    "minClosedForwardTrades": 15,
+    "minUniqueEntryDays": 10,
+    "minForwardWinRatePct": 65.0,
+    "minForwardProfitFactor": 1.35,
+    "maxIntradayMtmDrawdownPct": 12.0,
+    "maxAvgRoundTripFrictionPct": 0.5,
+    "requiresSecondProAudit": true
   },
-  "decayTriggersTemplate": [
-    "Edge Decay: rolling 20-trade WR < 62.0% OR cumulative PF < 1.35 OR Payoff < 0.55 (after >=15 closed trades)",
-    "Execution Drift: >=0.3% penetration fill rate >35% below backtest OR 10-trade avg one-way slippage > 0.35%",
-    "Tail Circuit Breaker: Daily MTM MDD >= 12.0% OR consecutive losses >= 5 OR >=2 STOP_GAP <= -10.0%"
+  "decayTriggersTemplate": {
+    "killIfIntradayMtmMddGtPct": 12.0,
+    "killIfConsecLossesGte": 5,
+    "killAfter10TradesIfWrLtPct": 60.0,
+    "killAfter10TradesIfPfLt": 1.25,
+    "warnIfFrictionGtPct": 0.5
+  },
+  "activeProbationStrategies": [
+    {
+      "id": "CRYPTO50_G6_B50_R22_A10_LIM06_S5",
+      "market": "CRYPTO_50_1D",
+      "engineVersion": "v3.3",
+      "name": "加密50檔日線｜BTC強多 × 因果廣度≥50% × 波動上限10% × RSI2<22 × 0.6ATR(0.3%貫穿) × 單日限2筆 × 5MA出場",
+      "status": "ACTIVE_PROBATION_ZERO_CAPITAL",
+      "enrolledAt": "2026-12-15 10:15:00",
+      "approvedBy": "quant_devil_auditor (PRO)",
+      "auditVerdict": "APPROVE_FOR_PROBATION",
+      "auditReportRef": "results/PRO_AUDIT_REPORT.md",
+      "parametersFrozen": {
+        "strong_bench": true,
+        "min_breadth50": 0.5,
+        "max_ext200": 2.0,
+        "max_atr_pct": 0.1,
+        "min_rs60": -5.0,
+        "rsi2_max": 22.0,
+        "limit_dip_atr": 0.6,
+        "limit_penetration_mult": 0.997,
+        "stop_loss_pct": 11.0,
+        "max_hold": 14,
+        "exit": "exit_sma5",
+        "max_slots": 5,
+        "max_entries_per_day": 2
+      },
+      "parallelTrackers": [
+        "PRIMARY_ALL50_LIM06 (0.6 ATR resting limit, 50-coin universe)",
+        "SHADOW_DUAL_TRANCHE (50% @ 0.5 ATR + 50% @ 0.6 ATR fill-rate comparison)",
+        "SUBLEDGER_CORE14_MAJORS (14 liquid majors ex-PAXG)"
+      ],
+      "proVerifiedBaseline": {
+        "full7yrExAnte5Slot": {
+          "trades": 96,
+          "uniqueDays": 75,
+          "uniqueMonths": 32,
+          "winRatePct": 73.96,
+          "profitFactor": 2.66,
+          "payoffRatio": 0.93,
+          "expectancyPct": 2.79,
+          "intradayLowMtmMddPct": 8.65,
+          "wilson95Ci": [
+            64.38,
+            81.69
+          ],
+          "pValueGt50": 0.0,
+          "pValueGt60": 0.00298
+        },
+        "core14ExAnteFull": {
+          "trades": 63,
+          "winRatePct": 79.4,
+          "profitFactor": 2.77,
+          "stress2xPf": 2.44,
+          "intradayLowMtmMddPct": 7.7
+        },
+        "stress08Pen100FeeFull": {
+          "trades": 72,
+          "winRatePct": 62.5,
+          "profitFactor": 1.57,
+          "intradayLowMtmMddPct": 13.6
+        },
+        "blind2026OosExAnte": {
+          "trades": 10,
+          "wins": 10,
+          "winRatePct": 100.0,
+          "pValueGt50": 0.00098,
+          "btcBullBreadth50DaysIn2026": 61
+        }
+      },
+      "liveProgress": {
+        "lastCheckedAt": "2026-12-15 10:16:59",
+        "calendarDaysElapsed": 0,
+        "latestRegime": {
+          "asOfClosedBar": "2026-12-14",
+          "btcClose": 45740.22,
+          "btcSma200": 69622.12,
+          "btcSma50": 63729.9,
+          "breadth50Pct": 2.0,
+          "btcStrongBull": false,
+          "regimeActiveForEntries": false,
+          "regimeNote": "🛡️ 體制保護空手待命（BTC未站穩強多或50幣廣度<50%，0 曝險）"
+        },
+        "openPositions": [],
+        "pendingOrders": [],
+        "closedTrades": [],
+        "shadowDualTrancheTrades": [],
+        "core14ClosedTrades": [],
+        "stats": {
+          "closedCount": 0,
+          "uniqueEntryDays": 0,
+          "winRatePct": 0.0,
+          "profitFactor": 0.0,
+          "consecLosses": 0,
+          "intradayMtmMddPct": 0.0,
+          "ordersPlaced": 0,
+          "ordersFilled": 0,
+          "fillRatePct": 0.0,
+          "killSwitchTriggered": false,
+          "killSwitchReason": null
+        },
+        "dailyCheckLog": [
+          {
+            "barDate": "2026-12-14",
+            "checkedAt": "2026-12-15 10:16:59",
+            "btcClose": 45740.22,
+            "breadth50Pct": 2.0,
+            "regimeActive": false,
+            "newOrdersCount": 0,
+            "openPositionsCount": 0,
+            "closedCount": 0
+          }
+        ]
+      }
+    }
   ],
-  "activeProbationStrategies": [],
   "graduatedStrategies": [],
   "rejectedOrDecayedStrategies": [
     {
+      "id": "CRYPTO50_G6_B50_R22_A10_LIM05_S5",
+      "market": "CRYPTO_50_1D",
+      "engineVersion": "v3.3",
+      "auditedAt": "2026-12-15 10:13:54",
+      "auditor": "quant_devil_auditor (PRO)",
+      "verdict": "REJECT_STANDALONE",
+      "summary": "Ex-Ante 5 檔下 2020 (PF 0.89) 與 2021 (PF 0.96) 皆為虧損年，Intraday MTM 拉大至 12.31%，不核准獨立上線；僅保留 0.5 ATR 作為 LIM06 平行雙段分批對照組。",
+      "reportPath": "results/PRO_AUDIT_REPORT.md"
+    },
+    {
+      "id": "CRYPTO50_G5_B40_R20_LIM06_S5",
+      "market": "CRYPTO_50_1D",
+      "engineVersion": "v3.2",
+      "auditedAt": "2026-12-15 09:52:38",
+      "auditor": "quant_devil_auditor (PRO)",
+      "verdict": "REJECT",
+      "summary": "底層因果清白且具真實正期望(7年0虧損年)，但遭抓獲：(1) 2026 OOS Ex-Ante僅12筆/8日(集中10月、p=0.073不顯著)；(2) limit_dip_atr=0.6 單點針尖效應(0.5掉至Ex5 65.4%/PF 1.40)；(3) max_hold為0%觸發死參數導致假聯合高原；(4) Y2021僅4筆PF 1.06且Core-14 3yr 2xPF僅1.08。觸發升級 v3.3 14關引擎與 Gen-6 攻堅。",
+      "reportPath": "results/PRO_AUDIT_REPORT.md"
+    },
+    {
       "id": "TW50_G4_LIM06_RSI18_H5",
       "market": "TW_50_1D",
+      "engineVersion": "v3.1",
       "auditedAt": "2026-12-15 09:25:56",
       "auditor": "quant_devil_auditor (PRO)",
-      "enginePreliminaryVerdict": "USABLE_VERIFIED_70 (v3.1)",
-      "proVerdict": "REJECT",
-      "headlineStats3Yr": {
-        "trades": 154,
-        "winRatePct": 72.73,
-        "profitFactor": 1.97,
-        "payoffRatio": 0.74
-      },
-      "full10YrStats": {
-        "span": "2017-2026",
-        "trades": 457,
-        "winRatePct": 63.68,
-        "profitFactor": 1.29,
-        "mddClosedPct": 20.68,
-        "wilson95CI": [59.2, 68.0]
-      },
-      "rejectionReasons": [
-        "Y2021 single-year net loss (PF 0.97, Payoff 0.51, Exp -0.046%)",
-        "Skipped CAL_2024 collapsed to WR 53.3% / PF 1.06; 2017-2026 10yr WR only 63.68% (PF 1.29, excludes 70%)",
-        "2026_OOS only 16 trades (<25 minimum) with 0 stop-outs (small-sample illusion)",
-        "Fragile 0.1% limit-fill assumption: 0.5% penetration + 0.2% odd-lot slippage drops to WR 57.84% / PF 1.23",
-        "Ex-post limit-fill slot selection & closed-trade MDD bias (Ex-Ante 5-slot WR 71.19%, Daily MTM MDD 11.82%)"
-      ],
+      "verdict": "REJECT",
+      "summary": "跳年假象（2024 WR 53.3%/PF 1.06，10年 WR 63.68%/PF 1.29）、Y2021 單年負 PF (0.97)、2026 OOS 僅 16 筆、Ex-Post 挑成交與平倉假 MDD、0.1% 限價貫穿脆弱。",
       "reportPath": "results/PRO_AUDIT_REPORT.md"
     }
-  ],
-  "openSignals": [],
-  "closedTrades": [],
-  "lastUpdated": "2026-12-15 09:25:56"
+  ]
 }

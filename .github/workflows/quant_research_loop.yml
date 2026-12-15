@@ -29,18 +29,19 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Run 0-Quota 50-Asset Non-Contiguous 3-Year Research Loop
+      - name: Run 0-Quota 50-Asset 14-Gate Research Loop & Forward Probation Runner
         run: |
           BATCH="${{ github.event.inputs.batch_size || '4' }}"
           python3 scripts/research_loop.py --batch-size "$BATCH"
+          python3 scripts/forward_probation_runner.py
 
-      - name: Commit and Push Honest Research Telemetry
+      - name: Commit and Push Honest Research Telemetry & Probation Ledger
         run: |
           git config user.name "Quant Lab Bot (Division 4)"
           git config user.email "quant-lab-bot@users.noreply.github.com"
-          git add results/research_state.json results/backtest_summary.json results/BASELINE_REPORT.md results/RESEARCH_LOG.md
+          git add results/research_state.json results/backtest_summary.json results/BASELINE_REPORT.md results/RESEARCH_LOG.md forward_sandbox/ledger.json
           if ! git diff --cached --quiet; then
-            git commit -m "chore(poll): update 50-asset non-contiguous 3-year research telemetry"
+            git commit -m "chore(poll): update v3.3 14-gate research telemetry & $0 forward probation ledger"
             git push
           else
             echo "No telemetry changes to commit."

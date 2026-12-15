@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures
+import hashlib
 import json
 import math
 import random
@@ -45,6 +46,8 @@ from universes_50 import (
     NON_CONTIGUOUS_SLICES,
     BEAR_STRESS_SLICE,
     LATEST_OOS_SLICE,
+    BRIDGE_2024_SLICE,
+    HIST_PRE2021_SLICE,
 )
 
 CACHE_DIR = ROOT / "results" / "cache_v2"
@@ -56,7 +59,11 @@ RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
 RESERVE_5H_PCT = 5.0
 RESERVE_WEEKLY_PCT = 10.0
-ENGINE_VERSION = "v3.1"
+ENGINE_VERSION = "v3.3"
+LIMIT_PENETRATION_MULT = 0.997  # Strict 0.3% penetration below resting limit price
+CRYPTO_CORE_14 = CRYPTO_CORE_15 - {"PAXGUSDT"}
+
+
 
 
 @dataclass
@@ -358,6 +365,8 @@ def precompute_indicators(bars: List[Bar]) -> Dict[str, List[Optional[float]]]:
         "std20": calc_std(closes, 20, sma20),
         "sma50": calc_sma(closes, 50),
         "sma200": calc_sma(closes, 200),
+        "sma300": calc_sma(closes, 300),
+        "sma1200": calc_sma(closes, 1200),
         "vol_sma20": calc_sma(vols, 20),
         "rsi2": calc_rsi_wilder(closes, 2),
         "rsi5": calc_rsi_wilder(closes, 5),
@@ -369,8 +378,12 @@ def precompute_indicators(bars: List[Bar]) -> Dict[str, List[Optional[float]]]:
 
 
 def align_series(bars: List[Bar], ref_bars: List[Bar]) -> List[Dict[str, Optional[float]]]:
+    empty_row = {
+        "close": None, "sma20": None, "sma50": None, "sma200": None,
+        "sma300": None, "sma1200": None, "ret1d": None, "ret60d": None,
+    }
     if not ref_bars:
-        return [{"close": None, "sma20": None, "sma50": None, "sma200": None, "ret1d": None, "ret60d": None}] * len(bars)
+        return [dict(empty_row) for _ in bars]
     r_ind = precompute_indicators(ref_bars)
     out: List[Dict[str, Optional[float]]] = []
     j = 0
@@ -390,12 +403,14 @@ def align_series(bars: List[Bar], ref_bars: List[Bar]) -> List[Dict[str, Optiona
                     "sma20": r_ind["sma20"][j],
                     "sma50": r_ind["sma50"][j],
                     "sma200": r_ind["sma200"][j],
+                    "sma300": r_ind["sma300"][j],
+                    "sma1200": r_ind["sma1200"][j],
                     "ret1d": ret1d,
                     "ret60d": r_ind["ret60d"][j],
                 }
             )
         else:
-            out.append({"close": None, "sma20": None, "sma50": None, "sma200": None, "ret1d": None, "ret60d": None})
+            out.append(dict(empty_row))
     return out
 
 
@@ -412,7 +427,30 @@ def classify_slice(dt_str: str) -> str:
         return BEAR_STRESS_SLICE["id"]
     if LATEST_OOS_SLICE["start"] <= d <= LATEST_OOS_SLICE["end"]:
         return LATEST_OOS_SLICE["id"]
+    if BRIDGE_2024_SLICE["start"] <= d <= BRIDGE_2024_SLICE["end"]:
+        return BRIDGE_2024_SLICE["id"]
+    if HIST_PRE2021_SLICE["start"] <= d <= HIST_PRE2021_SLICE["end"]:
+        return HIST_PRE2021_SLICE["id"]
     return "OTHER"
+
+
+def round_tw_tick_down(price: float) -> float:
+    """Floor resting limit bid to valid Taiwan Stock Exchange (TWSE) price tick."""
+    if price <= 0:
+        return price
+    if price < 10.0:
+        tick = 0.01
+    elif price < 50.0:
+        tick = 0.05
+    elif price < 100.0:
+        tick = 0.10
+    elif price < 500.0:
+        tick = 0.50
+    elif price < 1000.0:
+        tick = 1.00
+    else:
+        tick = 5.00
+    return round(math.floor(price / tick) * tick, 4)
 
 
 def round_trip_costs_pct(market: str, symbol: str) -> Tuple[float, float]:
@@ -422,6 +460,112 @@ def round_trip_costs_pct(market: str, symbol: str) -> Tuple[float, float]:
     if market == "US_50_1D":
         return (0.150, 0.400)
     return (0.250, 0.600)
+
+
+def _execute_causal_trade(
+    market: str,
+    symbol: str,
+    bars: List[Bar],
+    ind: Dict[str, List[Optional[float]]],
+    strategy_id: str,
+    exit_fn: Callable,
+    params: dict,
+    i: int,
+    sl_id: str,
+) -> Optional[Tuple[Trade, int]]:
+    """
+    Strictly causal single-trade execution triggered at bar[i] close for bar[i+1].
+    - Limit orders require strict 0.3% penetration below resting limit (LIMIT_PENETRATION_MULT),
+      TWSE tick rounding on TW_50_1D, and same_bar_exit_allowed = False.
+    - min_signal_exit_gain_pct is permanently banned in v3.2 (never hold losers on signal exit).
+    """
+    n = len(bars)
+    entry_idx = i + 1
+    if entry_idx >= n - 1:
+        return None
+    entry_bar = bars[entry_idx]
+    norm_cost, stress_cost = round_trip_costs_pct(market, symbol)
+    stop_loss_pct = params.get("stop_loss_pct", 7.0)
+    stop_atr_mult = params.get("stop_atr_mult")
+    limit_dip_atr = params.get("limit_dip_atr", 0.0)
+    take_profit_pct = params.get("take_profit_pct")
+    max_hold = params["max_hold"]
+    min_hold = params.get("min_hold", 0)
+
+    atr_i = ind["atr14"][i]
+    if limit_dip_atr > 0:
+        if atr_i is None or atr_i <= 0:
+            return None
+        lim = bars[i].close - limit_dip_atr * atr_i
+        if market == "TW_50_1D":
+            lim = round_tw_tick_down(lim)
+        if lim <= 0 or entry_bar.low > lim * LIMIT_PENETRATION_MULT:
+            return None
+        entry_price = min(entry_bar.open, lim)
+        same_bar_exit_allowed = False
+    else:
+        entry_price = entry_bar.open
+        same_bar_exit_allowed = True
+
+    if entry_price <= 0:
+        return None
+
+    if stop_atr_mult is not None and atr_i is not None:
+        atr_stop_price = entry_price - stop_atr_mult * atr_i
+        pct_cap_price = entry_price * (1.0 - stop_loss_pct / 100.0)
+        stop_price = max(atr_stop_price, pct_cap_price)
+    else:
+        stop_price = entry_price * (1.0 - stop_loss_pct / 100.0)
+
+    tp_price = (
+        entry_price * (1.0 + take_profit_pct / 100.0)
+        if take_profit_pct is not None
+        else None
+    )
+
+    exit_idx = exit_price = exit_reason = None
+    for k in range(entry_idx, min(n - 1, entry_idx + max_hold)):
+        b = bars[k]
+        if k > entry_idx and b.open <= stop_price:
+            exit_idx, exit_price, exit_reason = k, b.open, "STOP_GAP"
+            break
+        if b.low <= stop_price:
+            exit_idx, exit_price, exit_reason = k, stop_price, "STOP_LOSS"
+            break
+        if k > entry_idx or same_bar_exit_allowed:
+            if tp_price is not None and b.high >= tp_price:
+                exit_idx = k
+                exit_price = max(b.open, tp_price) if b.open >= tp_price else tp_price
+                exit_reason = "TAKE_PROFIT"
+                break
+            if (k - entry_idx) >= min_hold and exit_fn(k, bars, ind, params) and (k + 1) < n:
+                exit_idx, exit_price, exit_reason = k + 1, bars[k + 1].open, "SIGNAL_EXIT"
+                break
+
+    if exit_idx is None:
+        exit_idx = min(n - 1, entry_idx + max_hold)
+        exit_price = bars[exit_idx].open
+        exit_reason = "TIME_STOP"
+
+    gross_ret = (exit_price - entry_price) / entry_price * 100.0
+    rank_score = (ind["rsi2"][i] if ind["rsi2"][i] is not None else 50.0) + ind["ibs"][i] * 25.0
+    trade = Trade(
+        market=market,
+        symbol=symbol,
+        strategy=strategy_id,
+        entry_dt=entry_bar.dt,
+        exit_dt=bars[exit_idx].dt,
+        entry_price=round(entry_price, 4),
+        exit_price=round(exit_price, 4),
+        bars_held=max(1, exit_idx - entry_idx),
+        gross_ret_pct=round(gross_ret, 3),
+        net_ret_pct=round(gross_ret - norm_cost, 3),
+        stress_ret_pct=round(gross_ret - stress_cost, 3),
+        exit_reason=exit_reason,
+        slice_id=sl_id,
+        rank_score=round(rank_score, 4),
+    )
+    return trade, exit_idx
 
 
 def simulate_symbol(
@@ -438,128 +582,221 @@ def simulate_symbol(
 ) -> List[Trade]:
     trades: List[Trade] = []
     n = len(bars)
-    if n < 220:
+    start_idx = 1205 if market == "CRYPTO_50_4H" else 205
+    if n < start_idx + 15:
         return trades
-    norm_cost, stress_cost = round_trip_costs_pct(market, symbol)
-    stop_loss_pct = params.get("stop_loss_pct", 7.0)
-    stop_atr_mult = params.get("stop_atr_mult")  # optional dynamic ATR stop
-    limit_dip_atr = params.get("limit_dip_atr", 0.0)
-    take_profit_pct = params.get("take_profit_pct")
-    max_hold = params["max_hold"]
-    min_hold = params.get("min_hold", 0)
-
-    i = 205
+    i = start_idx
     while i < n - 2:
-        entry_bar = bars[i + 1]
-        sl_id = classify_slice(entry_bar.dt)
+        sl_id = classify_slice(bars[i + 1].dt)
         if sl_id == "OTHER":
             i += 1
             continue
-
         if entry_fn(i, bars, ind, bench, aux, params):
-            atr_i = ind["atr14"][i]
-            if limit_dip_atr > 0:
-                if atr_i is None or atr_i <= 0:
-                    i += 1
-                    continue
-                lim = bars[i].close - limit_dip_atr * atr_i
-                if entry_bar.low > lim * 0.999:
-                    i += 1
-                    continue
-                entry_price = min(entry_bar.open, lim)
-                same_bar_exit_allowed = False
-            else:
-                entry_price = entry_bar.open
-                same_bar_exit_allowed = True
-
-            entry_idx = i + 1
-            if stop_atr_mult is not None and atr_i is not None:
-                # Strictly causal ATR from bar[i]
-                atr_stop_price = entry_price - stop_atr_mult * atr_i
-                pct_cap_price = entry_price * (1.0 - stop_loss_pct / 100.0)
-                stop_price = max(atr_stop_price, pct_cap_price)
-            else:
-                stop_price = entry_price * (1.0 - stop_loss_pct / 100.0)
-
-            tp_price = (
-                entry_price * (1.0 + take_profit_pct / 100.0)
-                if take_profit_pct is not None
-                else None
-            )
-
-            exit_idx = exit_price = exit_reason = None
-            for k in range(entry_idx, min(n - 1, entry_idx + max_hold)):
-                b = bars[k]
-                if k > entry_idx and b.open <= stop_price:
-                    exit_idx, exit_price, exit_reason = k, b.open, "STOP_GAP"
-                    break
-                if b.low <= stop_price:
-                    exit_idx, exit_price, exit_reason = k, stop_price, "STOP_LOSS"
-                    break
-                if k > entry_idx or same_bar_exit_allowed:
-                    if tp_price is not None and b.high >= tp_price:
-                        exit_idx = k
-                        exit_price = max(b.open, tp_price) if b.open >= tp_price else tp_price
-                        exit_reason = "TAKE_PROFIT"
-                        break
-                    if (k - entry_idx) >= min_hold and exit_fn(k, bars, ind, params) and (k + 1) < n:
-                        min_gain = params.get("min_signal_exit_gain_pct")
-                        if min_gain is None or ((b.close / entry_price - 1.0) * 100.0 >= min_gain):
-                            exit_idx, exit_price, exit_reason = k + 1, bars[k + 1].open, "SIGNAL_EXIT"
-                            break
-
-            if exit_idx is None:
-                exit_idx = min(n - 1, entry_idx + max_hold)
-                exit_price = bars[exit_idx].open
-                exit_reason = "TIME_STOP"
-
-            gross_ret = (exit_price - entry_price) / entry_price * 100.0
-            rank_score = (ind["rsi2"][i] if ind["rsi2"][i] is not None else 50.0) + ind["ibs"][i] * 25.0
-            trades.append(
-                Trade(
-                    market=market,
-                    symbol=symbol,
-                    strategy=strategy_id,
-                    entry_dt=entry_bar.dt,
-                    exit_dt=bars[exit_idx].dt,
-                    entry_price=round(entry_price, 4),
-                    exit_price=round(exit_price, 4),
-                    bars_held=max(1, exit_idx - entry_idx),
-                    gross_ret_pct=round(gross_ret, 3),
-                    net_ret_pct=round(gross_ret - norm_cost, 3),
-                    stress_ret_pct=round(gross_ret - stress_cost, 3),
-                    exit_reason=exit_reason,
-                    slice_id=sl_id,
-                    rank_score=round(rank_score, 4),
-                )
-            )
-            i = max(exit_idx, i + 1)
-        else:
-            i += 1
+            res = _execute_causal_trade(market, symbol, bars, ind, strategy_id, exit_fn, params, i, sl_id)
+            if res is not None:
+                trade, exit_idx = res
+                trades.append(trade)
+                i = max(exit_idx, i + 1)
+                continue
+        i += 1
     return trades
 
 
 # ---------------------------------------------------------------------------
-# Portfolio-Level 5-Slot Concurrency Cap Simulator (Anti-Double-Counting)
+# True Ex-Ante 5-Slot Resting-Order Portfolio + Daily/Intraday-Low MTM MDD
 # ---------------------------------------------------------------------------
 
-def filter_portfolio_max_slots(trades: List[Trade], max_slots: int = 5) -> List[Trade]:
+def collect_ex_ante_signals(
+    universe: dict,
+    entry_fn: Callable,
+    params: dict,
+) -> Dict[str, List[Tuple[float, str, int, str]]]:
     """
-    Chronologically accept up to `max_slots` concurrent positions (20% capital each).
-    On the same entry day, signals are ranked strictly by pre-entry `rank_score` (most oversold first).
+    Collect all pre-entry resting order signals strictly from bar[i] close for bar[i+1].
+    Keyed by full bar timestamp `bars[i+1].dt` (YYYY-MM-DD for 1D, YYYY-MM-DD HH:MM for 4H).
     """
-    if not trades:
-        return []
-    ordered = sorted(trades, key=lambda t: (t.entry_dt, t.rank_score, t.symbol))
+    by_dt: Dict[str, List[Tuple[float, str, int, str]]] = {}
+    start_idx = 1205 if universe["market"] == "CRYPTO_50_4H" else 205
+    for sym, sdata in universe["data"].items():
+        bars = sdata["bars"]
+        ind = sdata["ind"]
+        bench = sdata["bench"]
+        aux = sdata["aux"]
+        n = len(bars)
+        if n < start_idx + 15:
+            continue
+        for i in range(start_idx, n - 2):
+            sl_id = classify_slice(bars[i + 1].dt)
+            if sl_id == "OTHER":
+                continue
+            if entry_fn(i, bars, ind, bench, aux, params):
+                rank_score = (ind["rsi2"][i] if ind["rsi2"][i] is not None else 50.0) + ind["ibs"][i] * 25.0
+                dkey = bars[i + 1].dt
+                by_dt.setdefault(dkey, []).append((round(rank_score, 4), sym, i, sl_id))
+    for dkey in by_dt:
+        by_dt[dkey].sort(key=lambda x: (x[0], x[1]))
+    return by_dt
+
+
+def simulate_portfolio_ex_ante(
+    universe: dict,
+    signals_by_date: Dict[str, List[Tuple[float, str, int, str]]],
+    market: str,
+    strategy_id: str,
+    exit_fn: Callable,
+    params: dict,
+    allowed_slices: set,
+    max_slots: int = 5,
+    slot_weight: float = 0.20,
+    use_stress_cost: bool = False,
+) -> dict:
+    """
+    True Ex-Ante resting-order 5-slot portfolio simulator (v3.3) with:
+    - Single-day entry concentration cap (`max_entries_per_day`, default 2)
+    - Unfilled limit orders expire at bar close (zero ex-post substitution)
+    - Closed trades realize at bar close (zero same-bar cash reuse)
+    - Both Close MTM MDD and worst-case Intraday-Low MTM MDD
+    - Unique entry days/months & trade_signature for anti-clustering and twin deduplication
+    """
+    all_dates = [d for d in universe["all_dates"] if classify_slice(d) in allowed_slices]
+    if not all_dates:
+        m = compute_metrics([], use_stress_cost=use_stress_cost, slot_weight=slot_weight)
+        m.update({
+            "mtm_mdd_pct": 0.0, "intraday_mdd_pct": 0.0, "closed_mdd_pct": 0.0,
+            "orders_placed": 0, "fill_rate_pct": 0.0,
+            "unique_entry_days": 0, "unique_entry_months": 0, "trade_signature": "",
+        })
+        return m
+
+    max_per_day = int(params.get("max_entries_per_day", 2))
     accepted: List[Trade] = []
-    active: List[Trade] = []
-    for t in ordered:
-        # Release slots whose exit_dt <= new entry_dt
-        active = [a for a in active if a.exit_dt > t.entry_dt]
-        if len(active) < max_slots:
-            active.append(t)
-            accepted.append(t)
-    return accepted
+    active: List[dict] = []  # {sym, trade, cost_pct}
+    realized_eq = 1.0
+    peak_mtm = 1.0
+    mtm_mdd = 0.0
+    peak_intra = 1.0
+    intra_mdd = 0.0
+    orders_placed = 0
+    orders_filled = 0
+    last_close: Dict[str, float] = {}
+    entries_today: Dict[str, int] = {}
+
+    all_u_dates = universe["all_dates"]
+    start_d, end_d = all_dates[0], all_dates[-1]
+
+    for d in all_u_dates:
+        if d < start_d:
+            continue
+        if d > end_d and not active:
+            break
+
+        day_key = d[:10]
+        # 1. Pre-open resting order allocation (strictly Ex-Ante + daily concentration cap)
+        if d <= end_d and classify_slice(d) in allowed_slices:
+            free_slots = max_slots - len(active)
+            day_rem = max(0, max_per_day - entries_today.get(day_key, 0))
+            order_cap = min(free_slots, day_rem)
+            if order_cap > 0 and d in signals_by_date:
+                active_syms = {p["sym"] for p in active}
+                day_cands = [c for c in signals_by_date[d] if c[1] not in active_syms and c[3] in allowed_slices]
+                for rank_score, sym, sig_i, sl_id in day_cands[:order_cap]:
+                    orders_placed += 1
+                    sdata = universe["data"][sym]
+                    res = _execute_causal_trade(
+                        market, sym, sdata["bars"], sdata["ind"],
+                        strategy_id, exit_fn, params, sig_i, sl_id,
+                    )
+                    if res is not None:
+                        trade, _ = res
+                        orders_filled += 1
+                        entries_today[day_key] = entries_today.get(day_key, 0) + 1
+                        norm_c, stress_c = round_trip_costs_pct(market, sym)
+                        active.append({
+                            "sym": sym,
+                            "trade": trade,
+                            "cost_pct": stress_c if use_stress_cost else norm_c,
+                        })
+                        last_close[sym] = trade.entry_price
+
+        # 2. Bar close realizations + Close MTM & Intraday-Low MTM valuation
+        if active:
+            # Worst-case intraday low valuation BEFORE bar-end closes
+            unr_low_frac = 0.0
+            for p in active:
+                sym = p["sym"]
+                sdata = universe["data"][sym]
+                idx = sdata["date_to_idx"].get(d)
+                if idx is not None:
+                    b_cur = sdata["bars"][idx]
+                    l_val = b_cur.low
+                else:
+                    l_val = last_close.get(sym, p["trade"].entry_price)
+                unr_low_pct = (l_val - p["trade"].entry_price) / p["trade"].entry_price * 100.0 - p["cost_pct"]
+                unr_low_frac += slot_weight * (unr_low_pct / 100.0)
+            intra_eq = realized_eq * max(0.05, 1.0 + unr_low_frac)
+            if realized_eq > peak_intra:
+                peak_intra = realized_eq
+            if intra_eq > peak_intra:
+                peak_intra = intra_eq
+            idd = (peak_intra - intra_eq) / peak_intra * 100.0
+            if idd > intra_mdd:
+                intra_mdd = idd
+
+            still_open = []
+            for p in active:
+                tr = p["trade"]
+                if tr.exit_dt <= d:
+                    ret_pct = tr.stress_ret_pct if use_stress_cost else tr.net_ret_pct
+                    realized_eq *= (1.0 + slot_weight * (ret_pct / 100.0))
+                    accepted.append(tr)
+                else:
+                    still_open.append(p)
+            active = still_open
+
+            unr_frac = 0.0
+            for p in active:
+                sym = p["sym"]
+                sdata = universe["data"][sym]
+                idx = sdata["date_to_idx"].get(d)
+                if idx is not None:
+                    c_val = sdata["bars"][idx].close
+                    last_close[sym] = c_val
+                else:
+                    c_val = last_close.get(sym, p["trade"].entry_price)
+                unr_pct = (c_val - p["trade"].entry_price) / p["trade"].entry_price * 100.0 - p["cost_pct"]
+                unr_frac += slot_weight * (unr_pct / 100.0)
+
+            mtm_eq = realized_eq * max(0.05, 1.0 + unr_frac)
+            if mtm_eq > peak_mtm:
+                peak_mtm = mtm_eq
+            dd_pct = (peak_mtm - mtm_eq) / peak_mtm * 100.0
+            if dd_pct > mtm_mdd:
+                mtm_mdd = dd_pct
+            if mtm_eq > peak_intra:
+                peak_intra = mtm_eq
+        else:
+            if realized_eq > peak_mtm:
+                peak_mtm = realized_eq
+            if realized_eq > peak_intra:
+                peak_intra = realized_eq
+            dd_pct = (peak_mtm - realized_eq) / peak_mtm * 100.0
+            if dd_pct > mtm_mdd:
+                mtm_mdd = dd_pct
+
+    metrics = compute_metrics(accepted, use_stress_cost=use_stress_cost, slot_weight=slot_weight)
+    closed_mdd = metrics["max_drawdown_pct"]
+    metrics["closed_mdd_pct"] = closed_mdd
+    metrics["mtm_mdd_pct"] = round(mtm_mdd, 2)
+    metrics["intraday_mdd_pct"] = round(intra_mdd, 2)
+    metrics["max_drawdown_pct"] = round(max(closed_mdd, mtm_mdd, intra_mdd), 2)
+    metrics["orders_placed"] = orders_placed
+    metrics["fill_rate_pct"] = round((orders_filled / orders_placed * 100.0), 1) if orders_placed else 0.0
+    metrics["unique_entry_days"] = len({t.entry_dt[:10] for t in accepted})
+    metrics["unique_entry_months"] = len({t.entry_dt[:7] for t in accepted})
+    sig_str = "|".join(f"{t.symbol}:{t.entry_dt}:{t.exit_dt}" for t in sorted(accepted, key=lambda x: (x.entry_dt, x.symbol)))
+    metrics["trade_signature"] = f"{len(accepted)}:{hashlib.sha256(sig_str.encode('utf-8')).hexdigest()[:12]}"
+    return metrics
+
 
 
 # ---------------------------------------------------------------------------
@@ -572,15 +809,23 @@ def run_monkey_baseline(universe: dict, avg_hold: float, n_samples: int = 600) -
     years, and same bull benchmark regime (bench > 200MA), holding for `round(avg_hold)` bars.
     """
     rng = random.Random(42)
-    hold_bars = max(2, min(18, int(round(avg_hold)) if avg_hold > 0 else 6))
+    hold_bars = max(2, min(24, int(round(avg_hold)) if avg_hold > 0 else 6))
     slice_ids = {s["id"] for s in NON_CONTIGUOUS_SLICES}
+    is_4h = universe["market"] == "CRYPTO_50_4H"
+    start_idx = 1205 if is_4h else 205
     candidates: List[Tuple[str, int]] = []
     for sym, sdata in universe["data"].items():
         bars = sdata["bars"]
         bench = sdata["bench"]
         n = len(bars)
-        for i in range(205, n - hold_bars - 2):
-            if classify_slice(bars[i + 1].dt) in slice_ids and bench_bull(bench[i]):
+        for i in range(start_idx, n - hold_bars - 2):
+            bi = bench[i]
+            is_bull = (
+                (bi["close"] is not None and bi["sma1200"] is not None and bi["close"] > bi["sma1200"])
+                if is_4h
+                else bench_bull(bi)
+            )
+            if classify_slice(bars[i + 1].dt) in slice_ids and is_bull:
                 candidates.append((sym, i))
 
     if not candidates:
@@ -1134,6 +1379,156 @@ HYPOTHESIS_QUEUE = [
         "perturb_key": "limit_dip_atr",
         "perturb_vals": [0.7, 0.8, 0.9],
     },
+    # --- Gen-5: Pre-2026 Blind-Designed Institutional Regimes (Causal Breadth / VIX-Spike Guard / 3-Day Flush) ---
+    {
+        "id": "CRYPTO50_G5_B40_R20_LIM06_S5",
+        "market": "CRYPTO_50_1D",
+        "name": "加密50檔日線｜BTC強多 × 50幣因果廣度≥40% × 波動上限8% × RSI2<20 × 0.6ATR限價(0.3%貫穿) × 5MA出場",
+        "entry": "entry_g5_institutional_flush",
+        "exit": "exit_sma5",
+        "params": {"strong_bench": True, "min_breadth50": 0.40, "max_ext200": 1.80, "max_atr_pct": 0.08, "min_rs60": -5.0, "rsi2_max": 20.0, "limit_dip_atr": 0.6, "stop_atr_mult": 3.0, "stop_loss_pct": 10.5, "max_hold": 12},
+        "perturb_key": "limit_dip_atr",
+        "perturb_vals": [0.5, 0.6, 0.7],
+    },
+    {
+        "id": "CRYPTO50_G5_B35_R20_LIM06_S5",
+        "market": "CRYPTO_50_1D",
+        "name": "加密50檔日線｜BTC強多 × 50幣因果廣度≥35% × 波動上限8% × RSI2<20 × 0.6ATR限價 × 5MA出場",
+        "entry": "entry_g5_institutional_flush",
+        "exit": "exit_sma5",
+        "params": {"strong_bench": True, "min_breadth50": 0.35, "max_ext200": 1.80, "max_atr_pct": 0.08, "min_rs60": -5.0, "rsi2_max": 20.0, "limit_dip_atr": 0.6, "stop_atr_mult": 3.0, "stop_loss_pct": 10.5, "max_hold": 12},
+        "perturb_key": "rsi2_max",
+        "perturb_vals": [17.0, 20.0, 23.0],
+    },
+    {
+        "id": "CRYPTO50_G5_B40_R20_LIM06_PH",
+        "market": "CRYPTO_50_1D",
+        "name": "加密50檔日線｜BTC強多 × 50幣因果廣度≥40% × 波動上限8% × RSI2<20 × 0.6ATR限價 × 過前高出場",
+        "entry": "entry_g5_institutional_flush",
+        "exit": "exit_prev_high",
+        "params": {"strong_bench": True, "min_breadth50": 0.40, "max_ext200": 1.80, "max_atr_pct": 0.08, "min_rs60": -5.0, "rsi2_max": 20.0, "limit_dip_atr": 0.6, "stop_atr_mult": 3.0, "stop_loss_pct": 10.5, "max_hold": 12},
+        "perturb_key": "limit_dip_atr",
+        "perturb_vals": [0.5, 0.6, 0.7],
+    },
+    {
+        "id": "CRYPTO50_G5_B40_R22_LIM06_S5",
+        "market": "CRYPTO_50_1D",
+        "name": "加密50檔日線｜BTC強多 × 50幣因果廣度≥40% × 波動上限8% × RSI2<22 × 0.6ATR限價 × 5MA出場",
+        "entry": "entry_g5_institutional_flush",
+        "exit": "exit_sma5",
+        "params": {"strong_bench": True, "min_breadth50": 0.40, "max_ext200": 1.80, "max_atr_pct": 0.08, "min_rs60": -5.0, "rsi2_max": 22.0, "limit_dip_atr": 0.6, "stop_atr_mult": 3.0, "stop_loss_pct": 10.5, "max_hold": 12},
+        "perturb_key": "rsi2_max",
+        "perturb_vals": [19.0, 22.0, 25.0],
+    },
+    {
+        "id": "US50_G5_FLUSH3D_IBS25_B2050_LIM03_S5",
+        "market": "US_50_1D",
+        "name": "美股50檔｜大盤多頭20>50>200MA × VIX≤24防突波 × 3日急殺≤-4%且IBS<0.25 × 0.3ATR限價 × 5MA出場",
+        "entry": "entry_g5_institutional_flush",
+        "exit": "exit_sma5",
+        "params": {"bench_20_gt_50": True, "bench_50_gt_200": True, "max_vix": 24.0, "max_vix_spike": 1.15, "ret3d_max": -4.0, "ibs_max": 0.25, "limit_dip_atr": 0.3, "stop_loss_pct": 10.0, "max_hold": 14},
+        "perturb_key": "ret3d_max",
+        "perturb_vals": [-3.5, -4.0, -4.5],
+    },
+    {
+        "id": "US50_G5_FLUSH3D_IBS25_BA50_LIM04_S5",
+        "market": "US_50_1D",
+        "name": "美股50檔｜大盤站上50/200MA × VIX≤24防突波 × 3日急殺≤-4%且IBS<0.25 × 0.4ATR限價 × 5MA出場",
+        "entry": "entry_g5_institutional_flush",
+        "exit": "exit_sma5",
+        "params": {"bench_above_50": True, "bench_50_gt_200": True, "max_vix": 24.0, "max_vix_spike": 1.15, "ret3d_max": -4.0, "ibs_max": 0.25, "limit_dip_atr": 0.4, "stop_loss_pct": 10.0, "max_hold": 14},
+        "perturb_key": "limit_dip_atr",
+        "perturb_vals": [0.3, 0.4, 0.5],
+    },
+    {
+        "id": "US50_G5_FLUSH3D_IBS20_BA50_LIM03_S5",
+        "market": "US_50_1D",
+        "name": "美股50檔｜大盤站上50/200MA × VIX≤24防突波 × 3日急殺≤-4%且IBS<0.20 × 0.3ATR限價 × 5MA出場",
+        "entry": "entry_g5_institutional_flush",
+        "exit": "exit_sma5",
+        "params": {"bench_above_50": True, "bench_50_gt_200": True, "max_vix": 24.0, "max_vix_spike": 1.15, "ret3d_max": -4.0, "ibs_max": 0.20, "limit_dip_atr": 0.3, "stop_loss_pct": 10.0, "max_hold": 14},
+        "perturb_key": "ibs_max",
+        "perturb_vals": [0.17, 0.20, 0.23],
+    },
+    {
+        "id": "US50_G5_FLUSH3D_IBS20_B2050_OPEN_S5",
+        "market": "US_50_1D",
+        "name": "美股50檔｜純次日開盤零限價 × 大盤20>50>200MA × VIX≤22防突波 × 3日急殺≤-4%且IBS<0.20 × 5MA出場",
+        "entry": "entry_g5_institutional_flush",
+        "exit": "exit_sma5",
+        "params": {"bench_20_gt_50": True, "bench_50_gt_200": True, "max_vix": 22.0, "max_vix_spike": 1.15, "ret3d_max": -4.0, "ibs_max": 0.20, "limit_dip_atr": 0.0, "stop_loss_pct": 10.0, "max_hold": 14},
+        "perturb_key": "ret3d_max",
+        "perturb_vals": [-3.5, -4.0, -4.5],
+    },
+    {
+        "id": "TW50_G5_Z20_16_LIM05_H7C_SOX",
+        "market": "TW_50_1D",
+        "name": "台股50檔｜費半多頭 × 稅費補償波動帶(1.5%~5%) × Z20≤-1.6 × 0.5ATR台股Tick限價 × 過7日收高出場",
+        "entry": "entry_g5_institutional_flush",
+        "exit": "exit_high7c",
+        "params": {"require_aux_bull": True, "min_atr_pct": 0.015, "max_atr_pct": 0.050, "max_ext200": 1.35, "z20_max": -1.6, "limit_dip_atr": 0.5, "stop_loss_pct": 10.0, "max_hold": 15},
+        "perturb_key": "z20_max",
+        "perturb_vals": [-1.4, -1.6, -1.8],
+    },
+    {
+        "id": "TW50_G5_Z20_18_OPEN_H7C_SOX",
+        "market": "TW_50_1D",
+        "name": "台股50檔｜純次日開盤 × 費半多頭 × 稅費補償波動帶(1.5%~5%) × Z20≤-1.8 × 過7日收高出場",
+        "entry": "entry_g5_institutional_flush",
+        "exit": "exit_high7c",
+        "params": {"require_aux_bull": True, "min_atr_pct": 0.015, "max_atr_pct": 0.050, "max_ext200": 1.35, "z20_max": -1.8, "limit_dip_atr": 0.0, "stop_loss_pct": 10.0, "max_hold": 15},
+        "perturb_key": "z20_max",
+        "perturb_vals": [-1.6, -1.8, -2.0],
+    },
+    # --- Gen-6: PRO-Prescribed Wide 3x3 Plateau + Unlocked 2021 Vol Band + Daily Entry Cap (2) ---
+    {
+        "id": "CRYPTO50_G6_B50_R22_A10_LIM06_S5",
+        "market": "CRYPTO_50_1D",
+        "name": "加密50檔日線｜BTC強多 × 因果廣度≥50% × 波動上限10% × RSI2<22 × 0.6ATR(0.3%貫穿) × 單日限2筆 × 5MA出場",
+        "entry": "entry_g5_institutional_flush",
+        "exit": "exit_sma5",
+        "params": {"strong_bench": True, "min_breadth50": 0.50, "max_ext200": 2.0, "max_atr_pct": 0.10, "min_rs60": -5.0, "rsi2_max": 22.0, "limit_dip_atr": 0.6, "stop_loss_pct": 11.0, "max_hold": 14, "max_entries_per_day": 2},
+        "perturb_key": "limit_dip_atr",
+        "perturb_vals": [0.5, 0.6, 0.7],
+        "perturb_key_2": "rsi2_max",
+        "perturb_vals_2": [19.0, 22.0, 25.0],
+    },
+    {
+        "id": "CRYPTO50_G6_B50_R25_A10_LIM06_S5",
+        "market": "CRYPTO_50_1D",
+        "name": "加密50檔日線｜BTC強多 × 因果廣度≥50% × 波動上限10% × RSI2<25 × 0.6ATR(0.3%貫穿) × 單日限2筆 × 5MA出場",
+        "entry": "entry_g5_institutional_flush",
+        "exit": "exit_sma5",
+        "params": {"strong_bench": True, "min_breadth50": 0.50, "max_ext200": 2.0, "max_atr_pct": 0.10, "min_rs60": -5.0, "rsi2_max": 25.0, "limit_dip_atr": 0.6, "stop_loss_pct": 11.0, "max_hold": 14, "max_entries_per_day": 2},
+        "perturb_key": "limit_dip_atr",
+        "perturb_vals": [0.5, 0.6, 0.7],
+        "perturb_key_2": "rsi2_max",
+        "perturb_vals_2": [22.0, 25.0, 28.0],
+    },
+    {
+        "id": "CRYPTO50_G6_B50_R22_A10_LIM05_S5",
+        "market": "CRYPTO_50_1D",
+        "name": "加密50檔日線｜BTC強多 × 因果廣度≥50% × 波動上限10% × RSI2<22 × 0.5ATR(0.3%貫穿) × 單日限2筆 × 5MA出場",
+        "entry": "entry_g5_institutional_flush",
+        "exit": "exit_sma5",
+        "params": {"strong_bench": True, "min_breadth50": 0.50, "max_ext200": 2.0, "max_atr_pct": 0.10, "min_rs60": -5.0, "rsi2_max": 22.0, "limit_dip_atr": 0.5, "stop_loss_pct": 11.0, "max_hold": 14, "max_entries_per_day": 2},
+        "perturb_key": "limit_dip_atr",
+        "perturb_vals": [0.4, 0.5, 0.6],
+        "perturb_key_2": "rsi2_max",
+        "perturb_vals_2": [19.0, 22.0, 25.0],
+    },
+    {
+        "id": "CRYPTO50_G6_B50_R25_A10_LIM05_S5",
+        "market": "CRYPTO_50_1D",
+        "name": "加密50檔日線｜BTC強多 × 因果廣度≥50% × 波動上限10% × RSI2<25 × 0.5ATR(0.3%貫穿) × 單日限2筆 × 5MA出場",
+        "entry": "entry_g5_institutional_flush",
+        "exit": "exit_sma5",
+        "params": {"strong_bench": True, "min_breadth50": 0.50, "max_ext200": 2.0, "max_atr_pct": 0.10, "min_rs60": -5.0, "rsi2_max": 25.0, "limit_dip_atr": 0.5, "stop_loss_pct": 11.0, "max_hold": 14, "max_entries_per_day": 2},
+        "perturb_key": "limit_dip_atr",
+        "perturb_vals": [0.4, 0.5, 0.6],
+        "perturb_key_2": "rsi2_max",
+        "perturb_vals_2": [22.0, 25.0, 28.0],
+    },
 ]
 
 
@@ -1282,6 +1677,131 @@ def exit_high5(k, bars, ind, p) -> bool:
     return k >= 5 and bars[k].close > max(bars[j].high for j in range(k - 5, k))
 
 
+def exit_high7c(k, bars, ind, p) -> bool:
+    h7 = ind["high7c"][k]
+    return h7 is not None and bars[k].close >= h7
+
+
+def entry_g5_institutional_flush(i, bars, ind, bench, aux, p) -> bool:
+    """
+    Gen-5 Institutional Mean-Reversion-in-Uptrend Entry (strictly causal at bar[i] close):
+    Supports causal 50-asset breadth (breadth50/breadth200), VIX-spike guard (VIX/VIX_SMA20),
+    benchmark Golden Cross (50>200, 20>50), volatility band (min/max ATR%), 3-day flush + IBS,
+    Z-Score 20d, and RSI(2) oversold setups.
+    """
+    bi = bench[i]
+    if bi["close"] is None or bi["sma200"] is None or bi["close"] <= bi["sma200"]:
+        return False
+    if p.get("bench_50_gt_200") and (bi["sma50"] is None or bi["sma50"] <= bi["sma200"]):
+        return False
+    if p.get("bench_above_50"):
+        if bi["sma50"] is None or bi["close"] <= bi["sma50"]:
+            return False
+    elif p.get("strong_bench"):
+        if bi["sma50"] is None or bi["close"] <= bi["sma50"] * 0.985:
+            return False
+    if p.get("bench_20_gt_50"):
+        if bi["sma20"] is None or bi["sma50"] is None or bi["sma20"] <= bi["sma50"]:
+            return False
+    if p.get("require_aux_bull") and not bench_bull(aux[i]):
+        return False
+    if p.get("max_vix") is not None and aux[i]["close"] is not None and aux[i]["close"] > p["max_vix"]:
+        return False
+    if p.get("max_vix_spike") is not None:
+        vc, vs = aux[i]["close"], ind["aux_sma20"][i]
+        if vc is not None and vs is not None and vs > 0 and (vc / vs) > p["max_vix_spike"]:
+            return False
+    if p.get("min_breadth50") is not None and ind["breadth50"][i] < p["min_breadth50"]:
+        return False
+    if p.get("min_breadth200") is not None and ind["breadth200"][i] < p["min_breadth200"]:
+        return False
+
+    b = bars[i]
+    s200, s50, atr, r2, r60 = ind["sma200"][i], ind["sma50"][i], ind["atr14"][i], ind["rsi2"][i], ind["ret60d"][i]
+    br60 = bi.get("ret60d")
+    if None in (s200, s50, atr, r2, r60, br60) or atr <= 0:
+        return False
+    if b.close <= s200:
+        return False
+    if p.get("require_50_gt_200", True) and s50 <= s200:
+        return False
+    if p.get("max_ext200") is not None and (b.close / s200) > p["max_ext200"]:
+        return False
+    atr_pct = atr / b.close
+    if p.get("min_atr_pct") is not None and atr_pct < p["min_atr_pct"]:
+        return False
+    if p.get("max_atr_pct") is not None and atr_pct > p["max_atr_pct"]:
+        return False
+    if p.get("min_rs60") is not None and (r60 - br60) < p["min_rs60"]:
+        return False
+    if p.get("ret3d_max") is not None:
+        if ind["ret3d"][i] is None or ind["ret3d"][i] > p["ret3d_max"]:
+            return False
+    if p.get("z20_max") is not None:
+        if ind["z20"][i] is None or ind["z20"][i] > p["z20_max"]:
+            return False
+    if p.get("rsi2_max") is not None and r2 >= p["rsi2_max"]:
+        return False
+    if p.get("ibs_max") is not None and ind["ibs"][i] >= p["ibs_max"]:
+        return False
+    return True
+
+
+def entry_g6_4h_regime(i, bars, ind, bench, aux, p) -> bool:
+    """
+    Gen-6 4H-Native Institutional Spot Mean-Reversion Entry (100% causally synchronized on 4H bars):
+    Uses 4H-native sma1200 (~200d) and sma300 (~50d) on BOTH BTCUSDT 4H and each coin,
+    causal 4H 50-coin breadth50/breadth200, volatility cap, and oversold dip (rsi2 / cum_rsi2 / ibs / z20).
+    """
+    bi = bench[i]
+    if bi["close"] is None or bi["sma1200"] is None or bi["close"] <= bi["sma1200"]:
+        return False
+    if p.get("bench_above_50d") and (bi["sma300"] is None or bi["close"] <= bi["sma300"]):
+        return False
+    elif p.get("strong_bench") and (bi["sma300"] is None or bi["close"] <= bi["sma300"] * 0.985):
+        return False
+    if p.get("bench_50d_gt_200d") and (bi["sma300"] is None or bi["sma300"] <= bi["sma1200"]):
+        return False
+    if p.get("require_aux_bull") and (aux[i]["close"] is None or aux[i]["sma1200"] is None or aux[i]["close"] <= aux[i]["sma1200"]):
+        return False
+    if p.get("min_breadth50") is not None and ind["breadth50"][i] < p["min_breadth50"]:
+        return False
+    if p.get("min_breadth200") is not None and ind["breadth200"][i] < p["min_breadth200"]:
+        return False
+
+    b = bars[i]
+    s1200, s300, s200, atr, r2, r2p = (
+        ind["sma1200"][i], ind["sma300"][i], ind["sma200"][i],
+        ind["atr14"][i], ind["rsi2"][i], ind["rsi2"][i - 1],
+    )
+    if None in (s1200, s300, s200, atr, r2, r2p) or atr <= 0:
+        return False
+    if b.close <= s1200:
+        return False
+    if p.get("require_50d_gt_200d", True) and s300 <= s1200:
+        return False
+    if p.get("require_above_200bar") and b.close <= s200:
+        return False
+    if p.get("max_ext200") is not None and (b.close / s1200) > p["max_ext200"]:
+        return False
+    atr_pct = atr / b.close
+    if p.get("min_atr_pct") is not None and atr_pct < p["min_atr_pct"]:
+        return False
+    if p.get("max_atr_pct") is not None and atr_pct > p["max_atr_pct"]:
+        return False
+    if p.get("rsi2_max") is not None and r2 >= p["rsi2_max"]:
+        return False
+    if p.get("cum_rsi2_max") is not None and ((r2 + r2p) / 2.0) >= p["cum_rsi2_max"]:
+        return False
+    if p.get("ibs_max") is not None and ind["ibs"][i] >= p["ibs_max"]:
+        return False
+    if p.get("z20_max") is not None and (ind["z20"][i] is None or ind["z20"][i] > p["z20_max"]):
+        return False
+    if p.get("ret3d_max") is not None and (ind["ret3d"][i] is None or ind["ret3d"][i] > p["ret3d_max"]):
+        return False
+    return True
+
+
 FN_REGISTRY = {
     "entry_bb_reclaim": entry_bb_reclaim,
     "entry_rsi2_trend": entry_rsi2_trend,
@@ -1293,6 +1813,8 @@ FN_REGISTRY = {
     "entry_rs_ibs_pullback": entry_rs_ibs_pullback,
     "entry_right_foot_reversal": entry_right_foot_reversal,
     "entry_g4_antiparabolic": entry_g4_antiparabolic,
+    "entry_g5_institutional_flush": entry_g5_institutional_flush,
+    "entry_g6_4h_regime": entry_g6_4h_regime,
     "exit_sma5": exit_sma5,
     "exit_sma7": exit_sma7,
     "exit_sma10": exit_sma10,
@@ -1300,6 +1822,7 @@ FN_REGISTRY = {
     "exit_prev_high": exit_prev_high,
     "exit_high3": exit_high3,
     "exit_high5": exit_high5,
+    "exit_high7c": exit_high7c,
     "exit_rsi2_high": exit_rsi2_high,
 }
 
@@ -1367,17 +1890,42 @@ def compute_metrics(trades: List[Trade], use_stress_cost: bool = False, slot_wei
     }
 
 
-def evaluate_strict_verdict_v3(
+def evaluate_strict_verdict_v33(
+    market: str,
     m_3yr: dict,
     p5_3yr: dict,
     stress_2x: dict,
     bear_2022_p5: dict,
     per_slice: Dict[str, dict],
-    m_2026: dict,
-    plateau: List[dict],
+    m_2024: dict,
+    m_full: dict,
+    p5_full: dict,
+    p5_2026: dict,
+    plateau_2d: dict,
     signal_alpha_wr: float,
     symbols_loaded: int,
+    core14_3yr_2x: Optional[dict] = None,
+    core14_full_2x: Optional[dict] = None,
 ) -> Tuple[str, str]:
+    """
+    v3.3 Institutional 14-Gate Anti-Cheating Verdict Engine (Incorporating ALL PRO Devil Auditor Fixes):
+      1. Universe coverage >= 35/50
+      2. 3yr non-contiguous (21/23/25) Raw: n >= 60, WR >= 70.0%, PF >= 1.60, Exp > 0
+      3. Anti-Martingale Payoff >= 0.55 (min_signal_exit_gain_pct permanently banned)
+      4. True Ex-Ante 5-Slot Portfolio (3yr, max_entries_per_day cap): n >= 40, WR >= 68.0%, PF >= 1.60, Intraday-Low MTM MDD <= 15.0%
+      5. 2x Severe Slippage Stress (3yr): Exp > 0, PF >= 1.25
+      6. 2022 Bear Market Stress (Ex-Ante 5-Slot Intraday-Low MTM): MDD <= 12.0%
+      7. Monkey Random-Entry Baseline Alpha: >= +5.0% WR above random entry
+      8. Per-Year Integrity (21/23/25): EVERY ONE of 3 years MUST have n >= 8, WR >= 60%, PF >= 1.15, Exp > 0; >=2 years WR >= 68%
+      9. Anti-Jump-Year 2024 Bridge Check: n >= 8, WR >= 58.0%, PF >= 1.15, Exp > 0
+     10. Full Multi-Year History: n >= 100, WR >= 67.0%, PF >= 1.50, Ex-Ante Intraday-Low MTM MDD <= 18.0%
+     11. Ex-Ante 5-Slot 2026 Live OOS + Anti-Clustering Lock:
+         Fail if p5_2026 n >= 10 & (WR < 62% or PF < 1.20);
+         Require p5_2026 n >= 20, unique_entry_days >= 10, unique_entry_months >= 3, WR >= 65%, PF >= 1.30 else PENDING_OOS_SAMPLE
+     12. True Active 3x3 Ex-Ante 5-Slot 2D Plateau: >= 7/9 cells (77.8%) with WR >= 68% & PF >= 1.60, worst WR >= 64% & PF >= 1.35, no dead axes
+     13. Crypto Core-14 Majors (Ex-PAXG) Anti-Survivorship Gate: 3yr n >= 15, BOTH 3yr & Full 2x-slippage PF >= 1.30
+     14. Trade-Set Deduplication applied when registering usableStrategiesByMarket
+    """
     reasons = []
     if symbols_loaded < 35:
         reasons.append(f"有效載入標的僅 {symbols_loaded}/50 檔")
@@ -1390,75 +1938,138 @@ def evaluate_strict_verdict_v3(
     if m_3yr.get("payoff_ratio", 0.0) < 0.55:
         reasons.append(f"盈虧比過低 ({m_3yr.get('payoff_ratio', 0.0):.2f} < 0.55)，防範小賺大賠凹單")
 
-    # Portfolio 5-slot cap check (anti same-day double counting)
+    # Gate 4: True Ex-Ante 5-slot portfolio + Intraday-Low MTM MDD
     if p5_3yr["trades"] < 40:
-        reasons.append(f"5檔實盤組合樣本僅 {p5_3yr['trades']} 筆 (<40)")
+        reasons.append(f"Ex-Ante 5檔組合樣本僅 {p5_3yr['trades']} 筆 (<40)")
     elif p5_3yr["win_rate_pct"] < 68.0 or p5_3yr["profit_factor"] < 1.60 or p5_3yr["max_drawdown_pct"] > 15.0:
         reasons.append(
-            f"5檔組合不達標 (WR {p5_3yr['win_rate_pct']}%, PF {p5_3yr['profit_factor']}, MDD {p5_3yr['max_drawdown_pct']}%)"
+            f"Ex-Ante 5檔組合不達標 (WR {p5_3yr['win_rate_pct']}%, PF {p5_3yr['profit_factor']}, Intraday MTM MDD {p5_3yr['max_drawdown_pct']}%)"
         )
 
-    # 2x Severe Slippage Stress check
+    # Gate 5: 2x Severe Slippage Stress
     if stress_2x["expectancy_pct"] <= 0 or stress_2x["profit_factor"] < 1.25:
         reasons.append(f"2x嚴苛滑價壓力失敗 (PF {stress_2x['profit_factor']}, Exp {stress_2x['expectancy_pct']}%)")
 
-    # 2022 Bear Market Stress Test
+    # Gate 6: 2022 Bear Market Stress (Ex-Ante Intraday-Low MTM MDD)
     if bear_2022_p5["max_drawdown_pct"] > 12.0:
-        reasons.append(f"2022大熊市濾網失靈 (MDD {bear_2022_p5['max_drawdown_pct']}% > 12%)")
+        reasons.append(f"2022大熊市濾網失靈 (Intraday MTM MDD {bear_2022_p5['max_drawdown_pct']}% > 12%)")
 
-    # Signal Alpha vs Monkey Random Baseline
+    # Gate 7: Signal Alpha vs Monkey Random Baseline
     if signal_alpha_wr < 5.0:
         reasons.append(f"超額勝率 vs 隨機買進僅 {signal_alpha_wr:+.1f}% (<+5%)")
 
-    # Anti-single-year-inflation across 2021 / 2023 / 2025
-    active_slices = [per_slice[s["id"]] for s in NON_CONTIGUOUS_SLICES if per_slice[s["id"]]["trades"] >= 5]
-    if len(active_slices) < 2:
-        reasons.append(f"有效跨年度切片不足 ({len(active_slices)}/3 年)")
+    # Gate 8: Per-Year Integrity — NO skipping sparse years (every year >= 8 trades!)
+    all_3_slices = [per_slice[s["id"]] for s in NON_CONTIGUOUS_SLICES]
+    sparse_yrs = [s["id"] for s in NON_CONTIGUOUS_SLICES if per_slice[s["id"]]["trades"] < 8]
+    if sparse_yrs:
+        reasons.append(f"跨年度樣本覆蓋不足 ({','.join(sparse_yrs)} < 8筆)")
     else:
-        min_slice_wr = min(x["win_rate_pct"] for x in active_slices)
-        strong_slices = sum(1 for x in active_slices if x["win_rate_pct"] >= 68.0)
+        min_slice_wr = min(x["win_rate_pct"] for x in all_3_slices)
+        min_slice_pf = min(x["profit_factor"] for x in all_3_slices)
+        min_slice_exp = min(x["expectancy_pct"] for x in all_3_slices)
+        strong_slices = sum(1 for x in all_3_slices if x["win_rate_pct"] >= 68.0)
         if min_slice_wr < 60.0:
             reasons.append(f"單一年度最低勝率 {min_slice_wr}% (<60%)")
+        if min_slice_pf < 1.15 or min_slice_exp <= 0:
+            reasons.append(f"單一年度盈虧崩壞 (最低 PF {min_slice_pf} < 1.15 / Exp {min_slice_exp}%)")
         if strong_slices < 2:
             reasons.append(f"僅 {strong_slices}/3 年 ≥68% 勝率")
 
-    # 2026 Live OOS check
-    if m_2026["trades"] >= 10 and (m_2026["win_rate_pct"] < 62.0 or m_2026["profit_factor"] < 1.20):
-        reasons.append(f"2026 OOS 崩退 (WR {m_2026['win_rate_pct']}%, PF {m_2026['profit_factor']})")
+    # Gate 9: Anti-Jump-Year 2024 Bridge Check
+    if m_2024["trades"] < 8:
+        reasons.append(f"2024防跳年樣本不足 (n={m_2024['trades']} < 8)")
+    elif m_2024["win_rate_pct"] < 58.0 or m_2024["profit_factor"] < 1.15 or m_2024["expectancy_pct"] <= 0:
+        reasons.append(
+            f"2024跳年防禦失敗 (WR {m_2024['win_rate_pct']}%, PF {m_2024['profit_factor']}, n={m_2024['trades']})"
+        )
 
-    # Parameter plateau
-    min_plat_wr = min(x["wr_3yr"] for x in plateau) if plateau else 0.0
-    min_plat_pf = min(x["pf_3yr"] for x in plateau) if plateau else 0.0
-    if min_plat_wr < 64.0 or min_plat_pf < 1.35:
-        reasons.append(f"±15%參數高原不穩 (最低 WR {min_plat_wr}%, PF {min_plat_pf})")
+    # Gate 10: Full Multi-Year History
+    if m_full["trades"] < 100 or m_full["win_rate_pct"] < 67.0 or m_full["profit_factor"] < 1.50 or p5_full["max_drawdown_pct"] > 18.0:
+        reasons.append(
+            f"全歷史長週期不達標 (n={m_full['trades']}, WR {m_full['win_rate_pct']}%, PF {m_full['profit_factor']}, Intraday MTM MDD {p5_full['max_drawdown_pct']}%)"
+        )
+
+    # Gate 11a: Ex-Ante 5-Slot 2026 OOS Failure Check
+    if p5_2026["trades"] >= 10 and (p5_2026["win_rate_pct"] < 62.0 or p5_2026["profit_factor"] < 1.20):
+        reasons.append(
+            f"Ex-Ante 2026 OOS 崩退 (WR {p5_2026['win_rate_pct']}%, PF {p5_2026['profit_factor']}, n={p5_2026['trades']})"
+        )
+
+    # Gate 12: True Active 3x3 Ex-Ante 5-Slot 2D Plateau
+    p_cells = plateau_2d.get("cells", [])
+    pass_cnt = plateau_2d.get("pass_count", 0)
+    total_cnt = len(p_cells)
+    min_plat_wr = plateau_2d.get("min_wr", 0.0)
+    min_plat_pf = plateau_2d.get("min_pf", 0.0)
+    if not plateau_2d.get("both_axes_active", False):
+        reasons.append("2D高原檢核失敗（偵測到無效死參數軸，嚴禁假聯合壓測）")
+    elif total_cnt < 9 or pass_cnt < 7 or min_plat_wr < 64.0 or min_plat_pf < 1.35:
+        reasons.append(
+            f"真Ex-Ante 3×3高原不穩 ({pass_cnt}/{total_cnt} 格達68%/1.60，最低 WR {min_plat_wr}%, PF {min_plat_pf})"
+        )
+
+    # Gate 13: Crypto Core-14 Majors Anti-Survivorship Gate
+    if market.startswith("CRYPTO_"):
+        if not core14_3yr_2x or not core14_full_2x:
+            reasons.append("缺少 Core-14 主流老幣對照數據")
+        elif core14_3yr_2x["trades"] < 15 or core14_3yr_2x["profit_factor"] < 1.30 or core14_full_2x["profit_factor"] < 1.30:
+            reasons.append(
+                f"Core-14 主流老幣 2x滑價未達標 (3yr n={core14_3yr_2x['trades']} PF={core14_3yr_2x['profit_factor']}, Full PF={core14_full_2x['profit_factor']} < 1.30)"
+            )
 
     if not reasons:
+        # Gate 11b: Ex-Ante 5-Slot OOS Anti-Clustering Sample Lock
+        if (
+            p5_2026["trades"] < 20
+            or p5_2026.get("unique_entry_days", 0) < 10
+            or p5_2026.get("unique_entry_months", 0) < 3
+        ):
+            return (
+                "PENDING_OOS_SAMPLE",
+                f"⏳ 通過其餘 13 關（3年 WR {m_3yr['win_rate_pct']}% / 全歷史 {m_full['win_rate_pct']}% / 3×3高原 {pass_cnt}/9），但 Ex-Ante 2026 OOS 僅 {p5_2026['trades']}筆 / {p5_2026.get('unique_entry_days',0)}獨立日 / {p5_2026.get('unique_entry_months',0)}月（須≥20筆且≥10獨立日且≥3個月）",
+            )
+        if p5_2026["win_rate_pct"] < 65.0 or p5_2026["profit_factor"] < 1.30:
+            return (
+                "NEAR_TARGET_ITERATE",
+                f"Ex-Ante 2026 OOS 樣本達標但強度不足 (WR {p5_2026['win_rate_pct']}% < 65% 或 PF {p5_2026['profit_factor']} < 1.30)",
+            )
         return (
             "USABLE_VERIFIED_70",
-            f"🏆 通過 v3.1 全部 10 關反作弊驗證！3年 WR {m_3yr['win_rate_pct']}% / Payoff {m_3yr['payoff_ratio']} / 5檔組合 {p5_3yr['win_rate_pct']}% / 2x滑價 PF {stress_2x['profit_factor']} / 2022熊市 MDD {bear_2022_p5['max_drawdown_pct']}% / 勝過隨機 {signal_alpha_wr:+.1f}%",
+            f"🏆 通過 v3.3 全部 14 關反作弊鐵律！3年 WR {m_3yr['win_rate_pct']}% / Ex-Ante 5檔 {p5_3yr['win_rate_pct']}% (Intraday MTM {p5_3yr['max_drawdown_pct']}%) / 全歷史 {m_full['win_rate_pct']}% (PF {m_full['profit_factor']}) / 3×3高原 {pass_cnt}/9 / Ex-Ante 2026 OOS {p5_2026['win_rate_pct']}% (n={p5_2026['trades']}, {p5_2026['unique_entry_days']}日/{p5_2026['unique_entry_months']}月)",
         )
+
     if m_3yr["win_rate_pct"] >= 66.0 and m_3yr["profit_factor"] >= 1.50 and stress_2x["expectancy_pct"] > 0:
         return ("NEAR_TARGET_ITERATE", "；".join(reasons))
     return ("REJECT_CONTINUE_SEARCH", "；".join(reasons))
 
 
 # ---------------------------------------------------------------------------
-# Universe Loader
+# Universe Loader (1D + 4H Native Synchronized)
 # ---------------------------------------------------------------------------
 
 def load_market_universe(market_key: str) -> dict:
+    is_4h = False
     if market_key == "TW_50_1D":
         symbols, bench_sym, aux_sym = TW_50_SYMBOLS, "^TWII", "^SOX"
         fetcher = lambda s: fetch_yahoo_daily(s, "10y")
         label = "台股 50 檔日線 (TW 50 · 1D)"
+        min_bars = 220
     elif market_key == "US_50_1D":
         symbols, bench_sym, aux_sym = US_50_SYMBOLS, "^GSPC", "^VIX"
         fetcher = lambda s: fetch_yahoo_daily(s, "10y")
         label = "美股 50 檔日線 (US 50 · 1D)"
+        min_bars = 220
     elif market_key == "CRYPTO_50_1D":
         symbols, bench_sym, aux_sym = CRYPTO_50_SYMBOLS, "BTCUSDT", "ETHUSDT"
         fetcher = lambda s: fetch_binance_klines(s, "1d", 2600)
         label = "加密現貨 50 檔日線 (Crypto 50 · 1D)"
+        min_bars = 220
+    elif market_key == "CRYPTO_50_4H":
+        symbols, bench_sym, aux_sym = CRYPTO_50_SYMBOLS, "BTCUSDT", "ETHUSDT"
+        fetcher = lambda s: fetch_binance_klines(s, "4h", 14000)
+        label = "加密現貨 50 檔 4H (Crypto 50 · 4H)"
+        min_bars = 1250
+        is_4h = True
     else:
         raise ValueError(f"Unknown market {market_key}")
 
@@ -1467,6 +2078,8 @@ def load_market_universe(market_key: str) -> dict:
     aux_bars = fetcher(aux_sym)
 
     sym_data: Dict[str, dict] = {}
+    date_set = set()
+
     def _fetch_one(sym: str):
         try:
             return sym, fetcher(sym)
@@ -1475,16 +2088,66 @@ def load_market_universe(market_key: str) -> dict:
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
         for sym, bars in ex.map(_fetch_one, symbols):
-            if len(bars) >= 220:
+            if len(bars) >= min_bars:
+                d2i = {b.dt: idx for idx, b in enumerate(bars)}
+                date_set.update(d2i.keys())
                 sym_data[sym] = {
                     "bars": bars,
+                    "date_to_idx": d2i,
                     "ind": precompute_indicators(bars),
                     "bench": align_series(bars, bench_bars),
                     "aux": align_series(bars, aux_bars),
                 }
 
+    # Strictly causal bar[i] 50-asset universe breadth & Gen-5/6 rolling features
+    b50_key = "sma300" if is_4h else "sma50"
+    b200_key = "sma1200" if is_4h else "sma200"
+    date_breadth: Dict[str, List[int]] = {}
+    for sym, sdata in sym_data.items():
+        bars, ind = sdata["bars"], sdata["ind"]
+        s50_arr, s200_arr = ind[b50_key], ind[b200_key]
+        for idx, b in enumerate(bars):
+            d = b.dt
+            st = date_breadth.setdefault(d, [0, 0, 0, 0])
+            if s50_arr[idx] is not None:
+                st[1] += 1
+                if b.close > s50_arr[idx]:
+                    st[0] += 1
+            if s200_arr[idx] is not None:
+                st[3] += 1
+                if b.close > s200_arr[idx]:
+                    st[2] += 1
+    b50_map = {d: (v[0] / v[1] if v[1] >= 10 else 0.5) for d, v in date_breadth.items()}
+    b200_map = {d: (v[2] / v[3] if v[3] >= 10 else 0.5) for d, v in date_breadth.items()}
+
+    for sym, sdata in sym_data.items():
+        bars, ind, aux = sdata["bars"], sdata["ind"], sdata["aux"]
+        n = len(bars)
+        closes = [b.close for b in bars]
+        ind["breadth50"] = [b50_map.get(b.dt, 0.5) for b in bars]
+        ind["breadth200"] = [b200_map.get(b.dt, 0.5) for b in bars]
+        ret3d, z20, high7c, aux_sma20 = [None] * n, [None] * n, [None] * n, [None] * n
+        for k in range(n):
+            if k >= 3 and closes[k - 3] > 0:
+                ret3d[k] = (closes[k] / closes[k - 3] - 1.0) * 100.0
+            if k >= 7:
+                high7c[k] = max(closes[k - 6 : k + 1])
+            if k >= 20:
+                w = closes[k - 19 : k + 1]
+                mu = sum(w) / 20.0
+                sd = (sum((x - mu) ** 2 for x in w) / 20.0) ** 0.5
+                z20[k] = (closes[k] - mu) / sd if sd > 1e-9 else 0.0
+                av = [aux[j]["close"] for j in range(k - 19, k + 1) if aux[j]["close"] is not None]
+                if len(av) >= 15:
+                    aux_sma20[k] = sum(av) / len(av)
+        ind["ret3d"] = ret3d
+        ind["z20"] = z20
+        ind["high7c"] = high7c
+        ind["aux_sma20"] = aux_sma20
+
     slice_coverage = {}
-    for sl in NON_CONTIGUOUS_SLICES + [BEAR_STRESS_SLICE, LATEST_OOS_SLICE]:
+    all_slices = NON_CONTIGUOUS_SLICES + [BEAR_STRESS_SLICE, BRIDGE_2024_SLICE, LATEST_OOS_SLICE, HIST_PRE2021_SLICE]
+    for sl in all_slices:
         cnt = sum(
             1 for sdata in sym_data.values()
             if any(sl["start"] <= b.dt[:10] <= sl["end"] for b in sdata["bars"])
@@ -1500,8 +2163,34 @@ def load_market_universe(market_key: str) -> dict:
         "target_count": len(symbols),
         "loaded_count": len(sym_data),
         "slice_coverage": slice_coverage,
+        "all_dates": sorted(date_set),
         "data": sym_data,
     }
+
+
+def _resolve_active_2d_axes(hyp: dict) -> Tuple[str, List[float], str, List[float]]:
+    """Return 2 ACTIVE perturbation axes (never dead `max_hold`) for true 3x3 Ex-Ante 2D plateau."""
+    k1 = hyp["perturb_key"]
+    v1 = list(hyp["perturb_vals"])
+    if hyp.get("perturb_key_2") and hyp.get("perturb_vals_2"):
+        return k1, v1, hyp["perturb_key_2"], list(hyp["perturb_vals_2"])
+    p = hyp["params"]
+    candidate_keys = [
+        "rsi2_max", "cum_rsi2_max", "limit_dip_atr", "min_breadth50", "ibs_max",
+        "max_atr_pct", "ret3d_max", "z20_max", "atr_dip_min", "atr_dip_mult",
+        "rsi2_thresh", "max_ibs", "bb_mult", "stop_loss_pct",
+    ]
+    k2 = next((ck for ck in candidate_keys if ck != k1 and p.get(ck) is not None and p[ck] != 0), None)
+    if k2 is None:
+        k2 = "stop_loss_pct"
+    base2 = float(p.get(k2, 9.0))
+    if k2 == "min_breadth50":
+        v2 = [round(max(0.15, base2 - 0.05), 3), round(base2, 3), round(min(0.85, base2 + 0.05), 3)]
+    elif k2 == "limit_dip_atr":
+        v2 = [round(max(0.1, base2 - 0.1), 3), round(base2, 3), round(base2 + 0.1, 3)]
+    else:
+        v2 = [round(base2 * 0.85, 4), round(base2, 4), round(base2 * 1.15, 4)]
+    return k1, v1, k2, v2
 
 
 def run_single_hypothesis(hyp: dict, universe: dict, monkey_cache: dict) -> dict:
@@ -1520,67 +2209,121 @@ def run_single_hypothesis(hyp: dict, universe: dict, monkey_cache: dict) -> dict
         )
 
     slice_ids = [s["id"] for s in NON_CONTIGUOUS_SLICES]
-    trades_3yr = [t for t in all_trades if t.slice_id in slice_ids]
-    trades_2022 = [t for t in all_trades if t.slice_id == BEAR_STRESS_SLICE["id"]]
+    slice_set_3yr = set(slice_ids)
+    full_slice_set = slice_set_3yr | {
+        BEAR_STRESS_SLICE["id"], BRIDGE_2024_SLICE["id"], LATEST_OOS_SLICE["id"], HIST_PRE2021_SLICE["id"]
+    }
+
+    trades_3yr = [t for t in all_trades if t.slice_id in slice_set_3yr]
+    trades_2024 = [t for t in all_trades if t.slice_id == BRIDGE_2024_SLICE["id"]]
     trades_2026 = [t for t in all_trades if t.slice_id == LATEST_OOS_SLICE["id"]]
+    trades_full = [t for t in all_trades if t.slice_id in full_slice_set]
 
     m_3yr = compute_metrics(trades_3yr, use_stress_cost=False, slot_weight=0.15)
     stress_2x = compute_metrics(trades_3yr, use_stress_cost=True, slot_weight=0.15)
+    m_2024 = compute_metrics(trades_2024, use_stress_cost=False, slot_weight=0.15)
     m_2026 = compute_metrics(trades_2026, use_stress_cost=False, slot_weight=0.15)
+    m_full = compute_metrics(trades_full, use_stress_cost=False, slot_weight=0.15)
 
-    # Real Portfolio 5-slot cap simulation (20% per slot)
-    p5_trades_3yr = filter_portfolio_max_slots(trades_3yr, max_slots=5)
-    p5_3yr = compute_metrics(p5_trades_3yr, use_stress_cost=False, slot_weight=0.20)
-    p5_trades_2022 = filter_portfolio_max_slots(trades_2022, max_slots=5)
-    bear_2022_p5 = compute_metrics(p5_trades_2022, use_stress_cost=False, slot_weight=0.20)
+    # True Ex-Ante 5-Slot Resting-Order Portfolio + Intraday-Low MTM MDD
+    ex_ante_signals = collect_ex_ante_signals(universe, entry_fn, params)
+    p5_3yr = simulate_portfolio_ex_ante(
+        universe, ex_ante_signals, hyp["market"], hyp["id"], exit_fn, params,
+        allowed_slices=slice_set_3yr, max_slots=5, slot_weight=0.20,
+    )
+    bear_2022_p5 = simulate_portfolio_ex_ante(
+        universe, ex_ante_signals, hyp["market"], hyp["id"], exit_fn, params,
+        allowed_slices={BEAR_STRESS_SLICE["id"]}, max_slots=5, slot_weight=0.20,
+    )
+    p5_full = simulate_portfolio_ex_ante(
+        universe, ex_ante_signals, hyp["market"], hyp["id"], exit_fn, params,
+        allowed_slices=full_slice_set, max_slots=5, slot_weight=0.20,
+    )
+    p5_2026 = simulate_portfolio_ex_ante(
+        universe, ex_ante_signals, hyp["market"], hyp["id"], exit_fn, params,
+        allowed_slices={LATEST_OOS_SLICE["id"]}, max_slots=5, slot_weight=0.20,
+    )
 
     per_slice = {
         sid: compute_metrics([t for t in all_trades if t.slice_id == sid], use_stress_cost=False, slot_weight=0.15)
         for sid in slice_ids
     }
 
-    # Optional Crypto Core-15 sub-audit
+    # Gate 13: Crypto Core-14 Majors (Ex-PAXG) 2x-Slippage Anti-Survivorship Sub-Audit
     crypto_core15 = None
-    if hyp["market"] == "CRYPTO_50_1D":
-        core_trades = [t for t in trades_3yr if t.symbol in CRYPTO_CORE_15]
-        crypto_core15 = compute_metrics(core_trades, use_stress_cost=False, slot_weight=0.20)
+    core14_3yr_2x = None
+    core14_full_2x = None
+    if hyp["market"].startswith("CRYPTO_"):
+        core15_trades = [t for t in trades_3yr if t.symbol in CRYPTO_CORE_15]
+        crypto_core15 = compute_metrics(core15_trades, use_stress_cost=False, slot_weight=0.20)
+        core14_3yr_2x = compute_metrics([t for t in trades_3yr if t.symbol in CRYPTO_CORE_14], use_stress_cost=True, slot_weight=0.20)
+        core14_full_2x = compute_metrics([t for t in trades_full if t.symbol in CRYPTO_CORE_14], use_stress_cost=True, slot_weight=0.20)
 
     # Monkey baseline comparison (cached per market + rounded hold horizon)
-    hold_key = (hyp["market"], max(2, min(18, int(round(m_3yr["avg_bars_held"] or 6)))))
+    hold_key = (hyp["market"], max(2, min(24, int(round(m_3yr["avg_bars_held"] or 6)))))
     if hold_key not in monkey_cache:
         monkey_cache[hold_key] = run_monkey_baseline(universe, hold_key[1], n_samples=600)
     monkey = monkey_cache[hold_key]
     signal_alpha_wr = round(m_3yr["win_rate_pct"] - monkey["baseline_wr_pct"], 2)
 
-    # Parameter plateau across 3 non-contiguous years
-    plateau = []
-    for pv in hyp["perturb_vals"]:
-        p_copy = dict(params)
-        p_copy[hyp["perturb_key"]] = pv
-        p_trades = []
-        for sym, sdata in universe["data"].items():
-            p_trades.extend(
-                simulate_symbol(
-                    market=hyp["market"], symbol=sym, bars=sdata["bars"],
-                    ind=sdata["ind"], bench=sdata["bench"], aux=sdata["aux"],
-                    strategy_id=hyp["id"], entry_fn=entry_fn, exit_fn=exit_fn, params=p_copy,
-                )
+    # Gate 12: True Active 3x3 Ex-Ante 5-Slot 2D Plateau
+    k1, v1, k2, v2 = _resolve_active_2d_axes(hyp)
+    cells = []
+    row_counts_1 = set()
+    col_counts_2 = set()
+    mid1 = v1[len(v1) // 2]
+    mid2 = v2[len(v2) // 2]
+    for a in v1:
+        for b in v2:
+            p_copy = dict(params)
+            p_copy[k1] = a
+            p_copy[k2] = b
+            sigs_ab = collect_ex_ante_signals(universe, entry_fn, p_copy)
+            pm = simulate_portfolio_ex_ante(
+                universe, sigs_ab, hyp["market"], hyp["id"], exit_fn, p_copy,
+                allowed_slices=slice_set_3yr, max_slots=5, slot_weight=0.20,
             )
-        pm = compute_metrics([t for t in p_trades if t.slice_id in slice_ids], use_stress_cost=False, slot_weight=0.15)
-        plateau.append(
-            {"param": f"{hyp['perturb_key']}={pv}", "trades_3yr": pm["trades"], "wr_3yr": pm["win_rate_pct"], "pf_3yr": pm["profit_factor"]}
-        )
+            if b == mid2:
+                row_counts_1.add(pm["trades"])
+            if a == mid1:
+                col_counts_2.add(pm["trades"])
+            cells.append({
+                "param": f"{k1}={a},{k2}={b}",
+                "trades_3yr": pm["trades"],
+                "wr_3yr": pm["win_rate_pct"],
+                "pf_3yr": pm["profit_factor"],
+                "mdd_3yr": pm["max_drawdown_pct"],
+                "passed": (pm["trades"] >= 35 and pm["win_rate_pct"] >= 68.0 and pm["profit_factor"] >= 1.60),
+            })
 
-    verdict, note = evaluate_strict_verdict_v3(
+    pass_count = sum(1 for c in cells if c["passed"])
+    plateau_2d = {
+        "axis1": k1,
+        "axis2": k2,
+        "both_axes_active": (len(row_counts_1) >= 2 and len(col_counts_2) >= 2),
+        "pass_count": pass_count,
+        "total_cells": len(cells),
+        "min_wr": min((c["wr_3yr"] for c in cells), default=0.0),
+        "min_pf": min((c["pf_3yr"] for c in cells), default=0.0),
+        "cells": cells,
+    }
+
+    verdict, note = evaluate_strict_verdict_v33(
+        market=hyp["market"],
         m_3yr=m_3yr,
         p5_3yr=p5_3yr,
         stress_2x=stress_2x,
         bear_2022_p5=bear_2022_p5,
         per_slice=per_slice,
-        m_2026=m_2026,
-        plateau=plateau,
+        m_2024=m_2024,
+        m_full=m_full,
+        p5_full=p5_full,
+        p5_2026=p5_2026,
+        plateau_2d=plateau_2d,
         signal_alpha_wr=signal_alpha_wr,
         symbols_loaded=universe["loaded_count"],
+        core14_3yr_2x=core14_3yr_2x,
+        core14_full_2x=core14_full_2x,
     )
 
     return {
@@ -1596,12 +2339,19 @@ def run_single_hypothesis(hyp: dict, universe: dict, monkey_cache: dict) -> dict
         "portfolio_5slot_3yr": p5_3yr,
         "stress_2x_cost_3yr": stress_2x,
         "bear_2022_stress": bear_2022_p5,
+        "cal_2024_slice": m_2024,
+        "full_history_10yr": m_full,
+        "portfolio_5slot_full": p5_full,
+        "portfolio_5slot_2026_oos": p5_2026,
         "monkey_baseline": monkey,
         "signal_alpha_wr_pct": signal_alpha_wr,
         "crypto_core15_3yr": crypto_core15,
+        "core14_3yr_2x": core14_3yr_2x,
+        "core14_full_2x": core14_full_2x,
         "per_year_slices": per_slice,
         "latest_2026_oos": m_2026,
-        "parameter_plateau_3yr": plateau,
+        "parameter_plateau_3yr": cells,
+        "plateau_2d_summary": {k: v for k, v in plateau_2d.items() if k != "cells"},
         "verdict": verdict,
         "verdict_note": note,
         "testedAt": datetime.now(TWT).strftime("%Y-%m-%d %H:%M:%S"),
@@ -1612,6 +2362,9 @@ def run_single_hypothesis(hyp: dict, universe: dict, monkey_cache: dict) -> dict
 # State Persistence & Report Writers
 # ---------------------------------------------------------------------------
 
+ALL_MARKET_KEYS = ["TW_50_1D", "US_50_1D", "CRYPTO_50_1D", "CRYPTO_50_4H"]
+
+
 def load_research_state() -> dict:
     sf = RESULTS_DIR / "research_state.json"
     if sf.exists():
@@ -1619,28 +2372,35 @@ def load_research_state() -> dict:
         prev_ver = st.get("engineVersion")
         if prev_ver != ENGINE_VERSION:
             st["engineVersion"] = ENGINE_VERSION
-            has_v3_fields = bool(st.get("evaluatedStrategies")) and all(
-                "portfolio_5slot_3yr" in ev for ev in st.get("evaluatedStrategies", {}).values()
+            has_v33_fields = bool(st.get("evaluatedStrategies")) and all(
+                "portfolio_5slot_2026_oos" in ev and "plateau_2d_summary" in ev
+                for ev in st.get("evaluatedStrategies", {}).values()
             )
-            if prev_ver not in ("v3.0", "v3.1") and not has_v3_fields:
-                st["legacyEvaluatedArchiveCount"] = len(st.get("evaluatedStrategies", {}))
+            if not has_v33_fields:
+                st["legacyEvaluatedArchiveCount"] = int(st.get("legacyEvaluatedArchiveCount", 0)) + len(
+                    st.get("evaluatedStrategies", {})
+                )
                 st["evaluatedStrategies"] = {}
+                st["usableStrategiesByMarket"] = {m: [] for m in ALL_MARKET_KEYS}
+        for m in ALL_MARKET_KEYS:
+            st.setdefault("usableStrategiesByMarket", {}).setdefault(m, [])
         return st
     return {
         "engineVersion": ENGINE_VERSION,
         "division": "第四事業部：跨市場量化策略研究院（Quant Strategy Lab）",
         "antiCheatingCharter": [
             "嚴禁做假資料、嚴禁偷看未來、嚴禁事後挑選飆股迎合 70% 勝率",
-            "50 檔跨產業免費公開標的 × 不連續 3 年 (2021 / 2023 / 2025) ＋ 2022 大熊市壓力測試 ＋ 2026 Live OOS",
-            "實盤 5 檔資金上限組合模擬 (防同日大盤訊號重複灌水)",
-            "2 倍嚴苛滑價壓力測試 (台 1.0% / 美 0.4% / 幣 0.6%) + 隨機進場基準超額勝率 (≥+5%)",
-            "第10關防凹單鐵律：Payoff Ratio >= 0.55，嚴禁 min_signal_exit_gain_pct 人為壓低損益比",
+            "50 檔跨產業免費公開標的 × 不連續 3 年 (21/23/25，每年皆須 ≥8 筆且 PF≥1.15) ＋ 2022 熊市 ＋ 2024 防跳年 (≥8 筆) ＋ 全歷史",
+            "真 Ex-Ante 5 檔掛單組合 + 單日進場上限 (max_entries_per_day=2) + 盤中最低價 Intraday-Low MTM MDD",
+            "Ex-Ante 2026 OOS 反群聚樣本鎖：實盤 5 檔須 ≥20 筆、≥10 獨立進場日、橫跨 ≥3 個月",
+            "真 Ex-Ante 3×3 活躍雙參數 2D 九宮格高原 (≥7/9 格達 68%/PF≥1.60，禁死參數空轉)",
+            "Crypto Core-14 主流老幣 (剔除PAXG) 2x 滑價 PF ≥ 1.30 雙過 + 雙胞胎交易集合去重",
             "額度安全鐵律：5 小時額度保留 >= 5%，週額度保留 >= 10%",
         ],
         "pollRunCount": 0,
         "lastPollAt": None,
         "status": "POLLING_ACTIVE_SEARCHING",
-        "usableStrategiesByMarket": {"TW_50_1D": [], "US_50_1D": [], "CRYPTO_50_1D": []},
+        "usableStrategiesByMarket": {m: [] for m in ALL_MARKET_KEYS},
         "evaluatedStrategies": {},
         "pollHistory": [],
     }
@@ -1671,11 +2431,18 @@ def write_outputs(state: dict, quota: dict) -> None:
                 "portfolio_5slot_3yr": item["portfolio_5slot_3yr"],
                 "stress_2x_cost_3yr": item["stress_2x_cost_3yr"],
                 "bear_2022_stress": item["bear_2022_stress"],
+                "cal_2024_slice": item.get("cal_2024_slice"),
+                "full_history_10yr": item.get("full_history_10yr"),
+                "portfolio_5slot_full": item.get("portfolio_5slot_full"),
+                "portfolio_5slot_2026_oos": item.get("portfolio_5slot_2026_oos"),
                 "monkey_baseline": item["monkey_baseline"],
                 "signal_alpha_wr_pct": item["signal_alpha_wr_pct"],
                 "crypto_core15_3yr": item.get("crypto_core15_3yr"),
+                "core14_3yr_2x": item.get("core14_3yr_2x"),
+                "core14_full_2x": item.get("core14_full_2x"),
                 "per_year_slices": item["per_year_slices"],
                 "latest_2026_oos": m26,
+                "plateau_2d_summary": item.get("plateau_2d_summary"),
                 "parameter_plateau_oos": [
                     {"param": p["param"], "oos_trades": p["trades_3yr"], "oos_win_rate_pct": p["wr_3yr"], "oos_pf": p["pf_3yr"]}
                     for p in item["parameter_plateau_3yr"]
@@ -1702,9 +2469,9 @@ def write_outputs(state: dict, quota: dict) -> None:
             "quotaGuard": quota,
         },
         "methodology": {
-            "execution": "Zero Look-Ahead (Next-Bar Open / 0.1%-Penetration Limit) · 10-Gate Anti-Cheating v3.1",
+            "execution": "Zero Look-Ahead (0.3%-Penetration Limit / Ex-Ante 5-Slot / Daily Entry Cap / Intraday-Low MTM) · 14-Gate v3.3",
             "direction": "Pure Spot Long-Only (0x Leverage)",
-            "validationDesign": "50 檔 × 不連續 3 年 (21/23/25) + 2022大熊市 + 5檔組合上限 + 2x滑價 + 隨機基準 + Payoff≥0.55",
+            "validationDesign": "50檔 × 不連續3年(每年≥8筆) + 2022熊市 + 2024防跳年 + 全歷史 + Ex-Ante 5檔Intraday MTM + 2x滑價 + 隨機基準 + Payoff≥0.55 + Ex-Ante 2026 OOS(≥20筆/10日/3月) + 真3×3 2D高原 + Core-14 2xPF≥1.30 + 去重",
             "friction": {"TW_norm": "0.635%", "TW_2x": "1.00%", "US_norm": "0.15%", "US_2x": "0.40%", "Crypto_norm": "0.25%", "Crypto_2x": "0.60%"},
         },
         "strategies": strategies_list,
@@ -1714,53 +2481,63 @@ def write_outputs(state: dict, quota: dict) -> None:
     )
 
     lines = [
-        f"# 🧪 第四事業部（量化策略研究院）v3.1 終極 10 關反作弊回測總表",
+        f"# 🧪 第四事業部（量化策略研究院）v3.3 終極 14 關反作弊回測總表",
         "",
         f"- **最新輪詢時間**：`{now_twt} (Asia/Taipei)`（累計第 **{state['pollRunCount']}** 輪自動研究）",
         f"- **輪詢狀態**：`{state['status']}`（已完成 `{len(state['evaluatedStrategies'])} / {len(HYPOTHESIS_QUEUE)}` 組科學假說）",
         f"- **額度安全閘門**：`{quota['status']}` — {quota['note']}",
-        "- **10 關反作弊標準**：50 檔跨產業 × 不連續 3 年 (`2021/2023/2025`, 加密補齊 2600 根 K 線全 2021) ＋ **Payoff ≥ 0.55 (防凹單)** ＋ **2022 熊市 (MDD≤12%)** ＋ **實盤 5 檔組合** ＋ **2x 滑價** ＋ **勝過隨機 ≥+5%** ＋ **2026 OOS** ＋ **±15% 參數高原**。",
+        "- **14 關反作弊標準**：50 檔 × 3 年 (`21/23/25`，每年皆≥8筆且PF≥1.15) ＋ **2024 防跳年** ＋ **全歷史** ＋ **真 Ex-Ante 5 檔 (單日上限2筆 + Intraday-Low MTM MDD)** ＋ **Ex-Ante 2026 OOS (≥20筆/10獨立日/3個月)** ＋ **真 3×3 活躍雙參數高原 (≥7/9)** ＋ **Core-14 主流幣 2xPF≥1.30** ＋ **雙胞胎去重**。",
         "",
-        "| 策略代號 | 市場 | 3年全訊號 WR / PF / Pay | **5檔組合 WR / PF / MDD** | **2x滑價 PF** | **2022熊市 (筆/MDD)** | **勝過隨機 Alpha** | 2026 OOS | 判定 |",
+        "| 策略代號 | 市場 | 3年 WR / PF / Pay | **Ex-Ante 5檔 WR/PF/MTM** | **3×3高原** | **全歷史 WR/PF (n)** | **Core-14 2xPF** | **Ex5 2026 OOS (筆/日/月)** | 判定 |",
         "| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |",
     ]
-    for s in sorted(strategies_list, key=lambda x: x["out_of_sample"]["win_rate_pct"], reverse=True):
+    for s in sorted(strategies_list, key=lambda x: (x["verdict"] == "USABLE_VERIFIED_70", x["verdict"] == "PENDING_OOS_SAMPLE", x["portfolio_5slot_3yr"]["win_rate_pct"]), reverse=True):
         m3 = s["out_of_sample"]
         p5 = s["portfolio_5slot_3yr"]
-        st2 = s["stress_2x_cost_3yr"]
-        b22 = s["bear_2022_stress"]
-        m26 = s["latest_2026_oos"]
-        alpha = s["signal_alpha_wr_pct"]
+        mfull = s.get("full_history_10yr") or {"win_rate_pct": 0.0, "profit_factor": 0.0, "trades": 0}
+        p26 = s.get("portfolio_5slot_2026_oos") or {"win_rate_pct": 0.0, "profit_factor": 0.0, "trades": 0, "unique_entry_days": 0, "unique_entry_months": 0}
+        p2d = s.get("plateau_2d_summary") or {"pass_count": 0, "total_cells": 9}
+        c14 = s.get("core14_3yr_2x")
+        c14_str = f"{c14['profit_factor']:.2f}" if c14 else "N/A"
         badge = {
-            "USABLE_VERIFIED_70": "✅ 達標可用",
+            "USABLE_VERIFIED_70": "✅ 通過14關待PRO審",
+            "PENDING_OOS_SAMPLE": "⏳ 待OOS滿20筆/10日",
             "NEAR_TARGET_ITERATE": "🟡 逼近待優化",
             "REJECT_CONTINUE_SEARCH": "❌ 退件續找",
         }.get(s["verdict"], s["verdict"])
-        y26 = f"{m26['win_rate_pct']:.1f}% ({m26['trades']})" if m26["trades"] else "—"
+        y26 = f"{p26['win_rate_pct']:.1f}% ({p26['trades']}/{p26.get('unique_entry_days',0)}d/{p26.get('unique_entry_months',0)}m)" if p26["trades"] else "—"
         lines.append(
             f"| `{s['id']}` | {s['market']} | **{m3['win_rate_pct']:.1f}%** / {m3['profit_factor']:.2f} / {m3.get('payoff_ratio', 0):.2f} ({m3['trades']}) | "
             f"**{p5['win_rate_pct']:.1f}%** / {p5['profit_factor']:.2f} / {p5['max_drawdown_pct']:.1f}% ({p5['trades']}) | "
-            f"{st2['profit_factor']:.2f} | {b22['trades']}筆 / {b22['max_drawdown_pct']:.1f}% | "
-            f"**{alpha:+.1f}%** | {y26} | {badge} |"
+            f"{p2d['pass_count']}/{p2d['total_cells']} | **{mfull['win_rate_pct']:.1f}%**/{mfull['profit_factor']:.2f} ({mfull['trades']}) | "
+            f"{c14_str} | {y26} | {badge} |"
         )
 
-    lines.extend(["", "## 逐項 10 關反作弊審計明細", ""])
+    lines.extend(["", "## 逐項 14 關反作弊審計明細", ""])
     for s in strategies_list:
         m3 = s["out_of_sample"]
+        p5 = s["portfolio_5slot_3yr"]
         ps = s["per_year_slices"]
-        yr_str = " ｜ ".join(f"{k}: {v['win_rate_pct']}% (n={v['trades']})" for k, v in ps.items())
-        plat = " ｜ ".join(f"`{p['param']}`: {p['oos_win_rate_pct']}% (PF {p['oos_pf']})" for p in s["parameter_plateau_oos"])
+        m24 = s.get("cal_2024_slice") or {"win_rate_pct": 0.0, "profit_factor": 0.0, "trades": 0}
+        mfull = s.get("full_history_10yr") or {"win_rate_pct": 0.0, "profit_factor": 0.0, "trades": 0}
+        p5full = s.get("portfolio_5slot_full") or {"max_drawdown_pct": 0.0}
+        p26 = s.get("portfolio_5slot_2026_oos") or {"win_rate_pct": 0.0, "profit_factor": 0.0, "trades": 0, "unique_entry_days": 0, "unique_entry_months": 0}
+        yr_str = " ｜ ".join(f"{k}: {v['win_rate_pct']}% / PF {v['profit_factor']} (n={v['trades']})" for k, v in ps.items())
+        plat = " ｜ ".join(f"`{p['param']}`: {p['oos_win_rate_pct']}% (PF {p['oos_pf']}, n={p['oos_trades']})" for p in s["parameter_plateau_oos"])
         extra = ""
-        if s.get("crypto_core15_3yr"):
-            c15 = s["crypto_core15_3yr"]
-            extra = f"\n- **加密 Core-15 主流老幣對照**：WR `{c15['win_rate_pct']}%` / PF `{c15['profit_factor']}` (n={c15['trades']})"
+        if s.get("core14_3yr_2x") and s.get("core14_full_2x"):
+            c3, cf = s["core14_3yr_2x"], s["core14_full_2x"]
+            extra = f"\n- **Core-14 主流老幣 2x 滑價**：3yr WR `{c3['win_rate_pct']}%` / PF `{c3['profit_factor']}` (n={c3['trades']}) ｜ Full WR `{cf['win_rate_pct']}%` / PF `{cf['profit_factor']}` (n={cf['trades']})"
         lines.extend(
             [
                 f"### `{s['id']}` — {s['name']}",
                 f"- **切片覆蓋**：`{s['slice_coverage']}` ｜ **逐年**：{yr_str}",
+                f"- **防跳年 & 全歷史**：2024 `{m24['win_rate_pct']}% / PF {m24['profit_factor']} (n={m24['trades']})` ｜ 全歷史 `{mfull['win_rate_pct']}% / PF {mfull['profit_factor']} (n={mfull['trades']})` ｜ 全歷史 Intraday MTM MDD `{p5full['max_drawdown_pct']}%`",
+                f"- **Ex-Ante 執行細節**：3年掛單 `{p5.get('orders_placed', 0)}` 筆 (成交率 `{p5.get('fill_rate_pct', 0)}%`, `{p5.get('unique_entry_days', 0)}`獨立日) ｜ Close MTM `{p5.get('mtm_mdd_pct', 0)}%` / **Intraday-Low MTM `{p5.get('intraday_mdd_pct', p5['max_drawdown_pct'])}%`**",
+                f"- **Ex-Ante 2026 OOS**：WR `{p26['win_rate_pct']}%` / PF `{p26['profit_factor']}` (`n={p26['trades']}`, `{p26.get('unique_entry_days',0)}` 獨立日, `{p26.get('unique_entry_months',0)}` 個月)",
                 f"- **損益結構**：均賺 `{m3['avg_win_pct']:+.2f}%` / 均賠 `{m3['avg_loss_pct']:+.2f}%` ｜ **Payoff `{m3.get('payoff_ratio', 0):.2f}`** ｜ 均持倉 `{m3['avg_bars_held']}`K",
                 f"- **隨機基準**：閉眼亂買 WR `{s['monkey_baseline']['baseline_wr_pct']}%`（持倉 {s['monkey_baseline'].get('hold_bars')}K）➔ 真實訊號超額勝率 **`{s['signal_alpha_wr_pct']:+.2f}%`**{extra}",
-                f"- **參數高原（3年）**：{plat}",
+                f"- **真 3×3 Ex-Ante 2D 高原**：{plat}",
                 f"- **誠實審查結論**：`{s['verdict']}` — {s['verdict_note']}",
                 "",
             ]
@@ -1782,9 +2559,11 @@ def write_outputs(state: dict, quota: dict) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Division 4 Quant Lab v3.1 Continuous Polling Engine")
+    parser = argparse.ArgumentParser(description="Division 4 Quant Lab v3.3 14-Gate Continuous Polling Engine")
     parser.add_argument("--batch-size", type=int, default=4, help="Hypotheses to test per poll cycle")
     parser.add_argument("--retest-all", action="store_true", help="Re-evaluate entire queue")
+    parser.add_argument("--market", type=str, default=None, help="Optional filter for a single market key")
+    parser.add_argument("--only-prefix", type=str, default=None, help="Optional filter for hypothesis ID prefix")
     args = parser.parse_args()
 
     quota = check_quota_guard()
@@ -1794,15 +2573,25 @@ def main() -> None:
     if args.retest_all:
         state["evaluatedStrategies"] = {}
 
-    untested = [h for h in HYPOTHESIS_QUEUE if h["id"] not in state["evaluatedStrategies"]]
-    usable_by_mkt = {"TW_50_1D": [], "US_50_1D": [], "CRYPTO_50_1D": []}
+    queue = HYPOTHESIS_QUEUE
+    if args.market:
+        queue = [h for h in queue if h["market"] == args.market]
+    if args.only_prefix:
+        queue = [h for h in queue if args.only_prefix in h["id"]]
+
+    untested = [h for h in queue if h["id"] not in state["evaluatedStrategies"]]
+    usable_by_mkt = {m: [] for m in ALL_MARKET_KEYS}
+    seen_sigs = set()
     for sid, ev in state["evaluatedStrategies"].items():
         if ev.get("verdict") == "USABLE_VERIFIED_70":
-            usable_by_mkt.setdefault(ev["market"], []).append(sid)
+            sig = ev.get("portfolio_5slot_full", {}).get("trade_signature", sid)
+            if sig not in seen_sigs:
+                seen_sigs.add(sig)
+                usable_by_mkt.setdefault(ev["market"], []).append(sid)
 
     missing_markets = [m for m, arr in usable_by_mkt.items() if not arr]
     if not untested:
-        batch = ([h for h in HYPOTHESIS_QUEUE if h["market"] in missing_markets] or HYPOTHESIS_QUEUE)[: args.batch_size]
+        batch = ([h for h in queue if h["market"] in missing_markets] or queue)[: args.batch_size]
     else:
         prio = [h for h in untested if h["market"] in missing_markets]
         rest = [h for h in untested if h["market"] not in missing_markets]
@@ -1817,27 +2606,36 @@ def main() -> None:
         mkey = hyp["market"]
         if mkey not in loaded_universes:
             loaded_universes[mkey] = load_market_universe(mkey)
-        print(f"[BACKTEST v3.1] Running {hyp['id']} ({hyp['name']})...")
+        print(f"[BACKTEST v3.3] Running {hyp['id']} ({hyp['name']})...")
         res = run_single_hypothesis(hyp, loaded_universes[mkey], monkey_cache)
         state["evaluatedStrategies"][hyp["id"]] = res
         tested_ids.append(hyp["id"])
         m3 = res["non_contiguous_3yr"]
         p5 = res["portfolio_5slot_3yr"]
-        st2 = res["stress_2x_cost_3yr"]
-        b22 = res["bear_2022_stress"]
+        mfull = res["full_history_10yr"]
+        p26 = res["portfolio_5slot_2026_oos"]
+        p2d = res["plateau_2d_summary"]
+        c14 = res.get("core14_3yr_2x")
+        c14s = f"C14={c14['profit_factor']:4.2f}" if c14 else "C14=N/A "
         print(
-            f"  -> {hyp['id']:30s} | 3yr WR={m3['win_rate_pct']:5.1f}% PF={m3['profit_factor']:4.2f} Pay={m3['payoff_ratio']:4.2f} | "
-            f"5-Slot WR={p5['win_rate_pct']:5.1f}% MDD={p5['max_drawdown_pct']:4.1f}% | "
-            f"2xSlip PF={st2['profit_factor']:4.2f} | Bear22 MDD={b22['max_drawdown_pct']:4.1f}% | "
-            f"Alpha={res['signal_alpha_wr_pct']:+5.1f}% | {res['verdict']}"
+            f"  -> {hyp['id']:32s} | 3yr {m3['win_rate_pct']:5.1f}% PF {m3['profit_factor']:4.2f} Pay {m3['payoff_ratio']:4.2f} (n={m3['trades']:3d}) | "
+            f"Ex5 {p5['win_rate_pct']:5.1f}% MTM {p5['max_drawdown_pct']:4.1f}% | "
+            f"3x3 {p2d['pass_count']}/{p2d['total_cells']} | {c14s} | "
+            f"Full {mfull['win_rate_pct']:5.1f}%/{mfull['profit_factor']:4.2f} | "
+            f"Ex26 {p26['win_rate_pct']:5.1f}% ({p26['trades']:2d}/{p26['unique_entry_days']:2d}d/{p26['unique_entry_months']}m) | {res['verdict']}"
         )
         if res["verdict"] == "USABLE_VERIFIED_70":
             new_usable += 1
 
-    usable_by_mkt = {"TW_50_1D": [], "US_50_1D": [], "CRYPTO_50_1D": []}
+    # Gate 14: Trade-Set Deduplication when recording usableStrategiesByMarket
+    usable_by_mkt = {m: [] for m in ALL_MARKET_KEYS}
+    seen_sigs = set()
     for sid, ev in state["evaluatedStrategies"].items():
         if ev.get("verdict") == "USABLE_VERIFIED_70":
-            usable_by_mkt.setdefault(ev["market"], []).append(sid)
+            sig = ev.get("portfolio_5slot_full", {}).get("trade_signature", sid)
+            if sig not in seen_sigs:
+                seen_sigs.add(sig)
+                usable_by_mkt.setdefault(ev["market"], []).append(sid)
 
     state["usableStrategiesByMarket"] = usable_by_mkt
     state["pollRunCount"] = int(state.get("pollRunCount", 0)) + 1
@@ -1849,11 +2647,11 @@ def main() -> None:
     if not still_missing:
         state["status"] = "ALL_MARKETS_USABLE_READY_FOR_PRO_AUDIT"
     elif remaining_q > 0:
-        state["status"] = f"POLLING_ACTIVE_SEARCHING (v3.1 · 待解鎖: {', '.join(still_missing)} · 剩餘假說 {remaining_q})"
+        state["status"] = f"POLLING_ACTIVE_SEARCHING (v3.3 · 待解鎖: {', '.join(still_missing)} · 剩餘假說 {remaining_q})"
     else:
-        state["status"] = f"NEEDS_GEN5_HYPOTHESIS_EXPANSION (v3.1 · 待解鎖: {', '.join(still_missing)})"
+        state["status"] = f"NEEDS_NEXT_GEN_HYPOTHESIS_EXPANSION (v3.3 · 待解鎖: {', '.join(still_missing)})"
 
-    usable_str = " / ".join(f"{k.split('_')[0]}:{len(v)}" for k, v in usable_by_mkt.items())
+    usable_str = " / ".join(f"{k.replace('_50_', '')}:{len(v)}" for k, v in usable_by_mkt.items())
     state["pollHistory"].append(
         {
             "run": state["pollRunCount"],
@@ -1866,8 +2664,10 @@ def main() -> None:
     )
 
     write_outputs(state, quota)
-    print(f"\n[DONE] v3.1 Poll Run #{state['pollRunCount']} complete -> Status: {state['status']}")
+    print(f"\n[DONE] v3.3 Poll Run #{state['pollRunCount']} complete -> Status: {state['status']}")
 
 
 if __name__ == "__main__":
     main()
+
+

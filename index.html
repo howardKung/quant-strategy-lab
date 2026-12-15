@@ -168,8 +168,8 @@
             <th>2022 熊市 (筆/MDD)</th>
             <th>勝過隨機 Alpha</th>
             <th>21/23/25 逐年 &amp; 26 OOS</th>
-            <th>±15% 參數高原</th>
-            <th>10 關反作弊判定</th>
+            <th>真 3×3 Ex-Ante 高原</th>
+            <th>14 關反作弊判定</th>
           </tr>
         </thead>
         <tbody id="strategy-tbody"></tbody>
@@ -182,12 +182,12 @@
     <div class="roster-grid" id="roster-grid"></div>
 
     <div class="section-head">
-      <h2>🧪 獨立前向紙上驗證沙盒（Forward Paper Sandbox）</h2>
+      <h2>🧪 $0 無實金前向試營運沙盒（PRO 毒舌核准 · 雙重畢業鎖）</h2>
     </div>
     <div class="card" id="sandbox-box"></div>
 
     <footer>
-      Antigravity 四事業部集團總部 · 純現貨 0x · v3.1 十關反作弊引擎 · 每日三輪自動輪詢 (06:30 / 14:30 / 22:30 TWT) · 5h 留 ≥5% / 週留 ≥10%
+      Antigravity 四事業部集團總部 · 純現貨 0x · v3.3 十四關反作弊引擎 · 每日三輪自動輪詢 (06:30 / 14:30 / 22:30 TWT) · 5h 留 ≥5% / 週留 ≥10%
     </footer>
   </div>
 
@@ -196,7 +196,8 @@
     let ACTIVE_MARKET = "ALL";
 
     function verdictBadge(v) {
-      if (v === "USABLE_VERIFIED_70" || v === "CANDIDATE_PASS_70") return `<span class="badge b-pass">✅ 達標可用 (≥70%)</span>`;
+      if (v === "USABLE_VERIFIED_70" || v === "CANDIDATE_PASS_70") return `<span class="badge b-pass">✅ 通過14關待PRO審</span>`;
+      if (v === "PENDING_OOS_SAMPLE") return `<span class="badge b-near">⏳ 過前13關·待OOS滿樣本</span>`;
       if (v === "NEAR_TARGET_ITERATE" || v === "ITERATE_NEAR_70") return `<span class="badge b-near">🟡 逼近待優化</span>`;
       return `<span class="badge b-rej">❌ 退件續找</span>`;
     }
@@ -212,11 +213,11 @@
       const poll = data.polling || {};
       const qg = poll.quotaGuard || {};
       const usable = list.filter(s => s.verdict === "USABLE_VERIFIED_70");
-      const near = list.filter(s => s.verdict === "NEAR_TARGET_ITERATE");
+      const near = list.filter(s => s.verdict === "NEAR_TARGET_ITERATE" || s.verdict === "PENDING_OOS_SAMPLE");
       const best = [...list].sort((a, b) => (b.out_of_sample?.win_rate_pct || 0) - (a.out_of_sample?.win_rate_pct || 0))[0];
       const totalTrades = list.reduce((acc, s) => acc + (s.out_of_sample?.trades || 0), 0);
 
-      document.getElementById("meta-updated").textContent = `引擎 ${data.engineVersion || "v3.1"} · 最後更新：${data.generatedAt} (Asia/Taipei)`;
+      document.getElementById("meta-updated").textContent = `引擎 ${data.engineVersion || "v3.3"} · 最後更新：${data.generatedAt} (Asia/Taipei)`;
       document.getElementById("poll-banner").innerHTML = `
         <span>🔄 <strong>自動輪詢第 #${poll.runCount || 1} 輪</strong>：<code>${poll.status || "ACTIVE"}</code>（已完成 ${poll.queueCompleted || list.length} / ${poll.queueTotal || list.length} 組假說 · 每日 06:30 / 14:30 / 22:30 TWT 自動續搜）</span>
         <span class="mono" style="color:${qg.aiAuditAllowed ? '#6ee7b7' : '#fde68a'};">
@@ -226,7 +227,7 @@
 
       document.getElementById("kpi-grid").innerHTML = `
         <div class="kpi">
-          <div class="label">已測試 50 檔×10 關反作弊假說</div>
+          <div class="label">已測試 50 檔×14 關反作弊假說</div>
           <div class="val">${list.length} / ${poll.queueTotal || list.length} 組</div>
           <div class="sub">累計已驗證 ${totalTrades.toLocaleString()} 筆真實扣費交易</div>
         </div>
@@ -316,19 +317,49 @@
       `).join("");
 
       const g = ledRes.graduationCriteria || {};
+      const activeList = ledRes.activeProbationStrategies || [];
+      const activeHtml = activeList.length
+        ? activeList.map(st => {
+            const reg = st.liveProgress?.latestRegime || {};
+            const lstat = st.liveProgress?.stats || {};
+            const base = st.proVerifiedBaseline?.full7yrExAnte5Slot || {};
+            const c14 = st.proVerifiedBaseline?.core14ExAnteFull || {};
+            return `
+              <div style="margin-top:12px; padding:12px 14px; border-radius:10px; background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.35);">
+                <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; align-items:center;">
+                  <div><span class="badge b-pass">🏆 PRO 核准試營運 ($0 無實金)</span> <strong class="mono" style="color:#e0f2fe; margin-left:6px;">${st.id}</strong></div>
+                  <div class="mono" style="font-size:12px; color:#a7f3d0;">核准日期：${st.enrolledAt} · 狀態：${st.status}</div>
+                </div>
+                <div style="font-size:12px; color:#cbd5e1; margin-top:6px;">${st.name}</div>
+                <div class="mono" style="font-size:12px; color:#93c5fd; margin-top:6px;">
+                  7年 Ex-Ante 基線：WR ${base.winRatePct}% / PF ${base.profitFactor} / Intraday MTM ${base.intradayLowMtmMddPct}% (n=${base.trades}) ｜ Core-14 主流幣：WR ${c14.winRatePct}% / 2xPF ${c14.stress2xPf}
+                </div>
+                <div style="font-size:12px; color:#fde68a; margin-top:6px;">
+                  最新體制 (${reg.asOfClosedBar || "待同步"})：BTC $${reg.btcClose ?? "—"} · 50幣廣度 ${reg.breadth50Pct ?? "—"}% — ${reg.regimeNote || "等待每日 00:00 UTC 排程檢查"}
+                </div>
+                <div class="mono" style="font-size:11.5px; color:var(--muted); margin-top:6px;">
+                  前向進度：已運行 ${st.liveProgress?.calendarDaysElapsed ?? 0}/${g.minCalendarDays ?? 30} 天 · 已平倉 ${lstat.closedCount ?? 0}/${g.minClosedForwardTrades ?? 15} 筆 (${lstat.uniqueEntryDays ?? 0}/${g.minUniqueEntryDays ?? 10} 獨立日) · 掛單中 ${(st.liveProgress?.pendingOrders || []).length} · 持倉中 ${(st.liveProgress?.openPositions || []).length} · 熔斷：${lstat.killSwitchTriggered ? "🚨觸發" : "✅正常"}
+                </div>
+              </div>
+            `;
+          }).join("")
+        : `<div style="font-size:12px; color:var(--muted); margin-top:8px;">尚無核准進入沙盒之策略。</div>`;
+
       document.getElementById("sandbox-box").innerHTML = `
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; align-items:center;">
           <div>
-            <strong>沙盒狀態</strong>：目前觀察中策略 <span class="mono" style="color:var(--cyan);font-weight:800;">${(ledRes.activeProbationStrategies || []).length}</span> 組 ｜
-            已畢業策略 <span class="mono" style="color:var(--green);font-weight:800;">${(ledRes.graduatedStrategies || []).length}</span> 組
+            <strong>沙盒狀態</strong>：PRO 核准試營運中 <span class="mono" style="color:var(--green);font-weight:800;">${activeList.length}</span> 組 ｜
+            已畢業實盤 <span class="mono" style="color:var(--cyan);font-weight:800;">${(ledRes.graduatedStrategies || []).length}</span> 組 ｜
+            歷史退件 <span class="mono" style="color:var(--red);font-weight:800;">${(ledRes.rejectedOrDecayedStrategies || []).length}</span> 組
             <div style="font-size:12px; color:var(--muted); margin-top:4px;">
-              畢業門檻：前向實測 ≥ ${g.minClosedTrades} 筆、勝率 ≥ ${g.minAcceptableWinRatePct}%（目標 ${g.targetWinRatePct}%）、PF ≥ ${g.minProfitFactor}、MDD ≤ ${g.maxAllowedDrawdownPct}%。
+              雙重畢業鎖：執行 ≥ ${g.minCalendarDays ?? 30} 天且累積 ≥ ${g.minClosedForwardTrades ?? 15} 筆（橫跨 ≥ ${g.minUniqueEntryDays ?? 10} 獨立日），勝率 ≥ ${g.minForwardWinRatePct ?? 65}%、PF ≥ ${g.minForwardProfitFactor ?? 1.35}、Intraday MTM ≤ ${g.maxIntradayMtmDrawdownPct ?? 12}%。
             </div>
           </div>
           <div class="mono" style="font-size:12px; color:#a7f3d0;">
             隔離清單：${(ledRes.isolatedFrom || []).join(" · ")}
           </div>
         </div>
+        ${activeHtml}
       `;
     }
 
