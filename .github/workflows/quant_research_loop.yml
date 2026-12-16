@@ -34,6 +34,9 @@ jobs:
           python-version: '3.12'
 
       - name: Run 0-Quota 50-Asset 14-Gate Research Loop & Forward Probation Runner
+        env:
+          DISCORD_WEBHOOK_DIV4_STOCK: ${{ secrets.DISCORD_WEBHOOK_DIV4_STOCK }}
+          DISCORD_WEBHOOK_DIV4_CRYPTO: ${{ secrets.DISCORD_WEBHOOK_DIV4_CRYPTO }}
         run: |
           BATCH="${{ github.event.inputs.batch_size || '4' }}"
           python3 scripts/research_loop.py --batch-size "$BATCH"

@@ -93,7 +93,7 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-16 11:53:28",
+        "lastCheckedAt": "2026-12-16 13:20:11",
         "calendarDaysElapsed": 1,
         "latestRegime": {
           "asOfClosedBar": "2026-12-15",
@@ -143,6 +143,27 @@
             "newOrdersCount": 0,
             "openPositionsCount": 0,
             "closedCount": 0
+          }
+        ]
+      },
+      "paperAccount": {
+        "currency": "USD",
+        "initialCapital": 15000.0,
+        "slotWeight": 0.2,
+        "cash": 15000.0,
+        "marketValue": 0.0,
+        "totalEquity": 15000.0,
+        "realizedPnl": 0.0,
+        "unrealizedPnl": 0.0,
+        "totalReturnPct": 0.0,
+        "peakEquity": 15000.0,
+        "equityCurve": [
+          {
+            "barDate": "2026-12-15",
+            "equity": 15000.0,
+            "cash": 15000.0,
+            "marketValue": 0.0,
+            "returnPct": 0.0
           }
         ]
       }
@@ -252,7 +273,7 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-16 11:53:41",
+        "lastCheckedAt": "2026-12-16 13:20:26",
         "calendarDaysElapsed": 0,
         "latestRegime": {
           "asOfClosedBar": "2026-12-15",
@@ -307,6 +328,27 @@
             "shadowLeanSignalsCount": 0,
             "openPositionsCount": 0,
             "closedCount": 0
+          }
+        ]
+      },
+      "paperAccount": {
+        "currency": "USD",
+        "initialCapital": 30000.0,
+        "slotWeight": 0.2,
+        "cash": 30000.0,
+        "marketValue": 0.0,
+        "totalEquity": 30000.0,
+        "realizedPnl": 0.0,
+        "unrealizedPnl": 0.0,
+        "totalReturnPct": 0.0,
+        "peakEquity": 30000.0,
+        "equityCurve": [
+          {
+            "barDate": "2026-12-15",
+            "equity": 30000.0,
+            "cash": 30000.0,
+            "marketValue": 0.0,
+            "returnPct": 0.0
           }
         ]
       }
@@ -409,7 +451,7 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-16 11:53:56",
+        "lastCheckedAt": "2026-12-16 13:20:42",
         "calendarDaysElapsed": 0,
         "latestRegime": {
           "asOfClosedBar": "2026-12-15",
@@ -467,6 +509,27 @@
             "openPositionsCount": 0,
             "openTechCount": 0,
             "closedCount": 0
+          }
+        ]
+      },
+      "paperAccount": {
+        "currency": "TWD",
+        "initialCapital": 1000000.0,
+        "slotWeight": 0.2,
+        "cash": 1000000.0,
+        "marketValue": 0.0,
+        "totalEquity": 1000000.0,
+        "realizedPnl": 0.0,
+        "unrealizedPnl": 0.0,
+        "totalReturnPct": 0.0,
+        "peakEquity": 1000000.0,
+        "equityCurve": [
+          {
+            "barDate": "2026-12-15",
+            "equity": 1000000.0,
+            "cash": 1000000.0,
+            "marketValue": 0.0,
+            "returnPct": 0.0
           }
         ]
       }
@@ -609,7 +672,7 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-16 11:55:29",
+        "lastCheckedAt": "2026-12-16 13:20:49",
         "calendarDaysElapsed": 0,
         "latestRegime": {
           "asOfClosedBar": "2026-12-16 04:00",
@@ -654,6 +717,27 @@
             "newOrdersCount": 0,
             "openPositionsCount": 0,
             "closedCount": 0
+          }
+        ]
+      },
+      "paperAccount": {
+        "currency": "USD",
+        "initialCapital": 15000.0,
+        "slotWeight": 0.2,
+        "cash": 15000.0,
+        "marketValue": 0.0,
+        "totalEquity": 15000.0,
+        "realizedPnl": 0.0,
+        "unrealizedPnl": 0.0,
+        "totalReturnPct": 0.0,
+        "peakEquity": 15000.0,
+        "equityCurve": [
+          {
+            "barDate": "2026-12-16 04:00",
+            "equity": 15000.0,
+            "cash": 15000.0,
+            "marketValue": 0.0,
+            "returnPct": 0.0
           }
         ]
       }
@@ -711,5 +795,11 @@
       "summary": "跳年假象（2024 WR 53.3%/PF 1.06，10年 WR 63.68%/PF 1.29）、Y2021 單年負 PF (0.97)、2026 OOS 僅 16 筆、Ex-Post 挑成交與平倉假 MDD、0.1% 限價貫穿脆弱。",
       "reportPath": "results/PRO_AUDIT_REPORT.md"
     }
-  ]
+  ],
+  "discordState": {
+    "lastDailyDigestDate": {
+      "stock": "2026-12-16",
+      "crypto": "2026-12-16"
+    }
+  }
 }

@@ -12,6 +12,7 @@ Monitors PRO-approved probation strategies in `forward_sandbox/ledger.json`:
 from __future__ import annotations
 
 import json
+import math
 import sys
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
@@ -26,8 +27,118 @@ import research_loop as rl
 LEDGER_PATH = ROOT / "forward_sandbox" / "ledger.json"
 TWT = timezone(timedelta(hours=8))
 
+# Independent Division 4 Virtual-Capital Paper Accounts ($0 real capital, 100% isolated from Div 2/3)
+DEFAULT_PAPER_ACCOUNTS = {
+    "TW_50_1D": ("TWD", 1000000.0),
+    "US_50_1D": ("USD", 30000.0),
+    "CRYPTO_50_1D": ("USD", 15000.0),
+    "CRYPTO_50_4H": ("USD", 15000.0),
+}
+
+
+def ensure_paper_account(strat: dict) -> dict:
+    cur, init_cap = DEFAULT_PAPER_ACCOUNTS.get(strat.get("market", ""), ("USD", 10000.0))
+    acct = strat.get("paperAccount")
+    if not isinstance(acct, dict):
+        acct = {
+            "currency": cur,
+            "initialCapital": init_cap,
+            "slotWeight": 0.20,
+            "cash": init_cap,
+            "marketValue": 0.0,
+            "totalEquity": init_cap,
+            "realizedPnl": 0.0,
+            "unrealizedPnl": 0.0,
+            "totalReturnPct": 0.0,
+            "peakEquity": init_cap,
+            "equityCurve": [],
+        }
+        strat["paperAccount"] = acct
+    return acct
+
+
+def paper_open_position(strat: dict, fill_px: float) -> tuple[float, float]:
+    acct = ensure_paper_account(strat)
+    weight = float(acct.get("slotWeight", 0.20))
+    budget = min(float(acct["cash"]), float(acct["totalEquity"]) * weight)
+    if fill_px <= 0 or budget <= 0:
+        return 0.0, 0.0
+    if acct["currency"] == "TWD":
+        qty = float(math.floor(budget / fill_px))
+    elif strat.get("market") == "US_50_1D":
+        qty = round(budget / fill_px, 4)
+    else:
+        qty = round(budget / fill_px, 6)
+    notional = round(qty * fill_px, 2)
+    acct["cash"] = round(max(0.0, float(acct["cash"]) - notional), 2)
+    return qty, notional
+
+
+def paper_close_position(strat: dict, pos: dict, exit_px: float, norm_cost_pct: float) -> tuple[float, float, float, float]:
+    acct = ensure_paper_account(strat)
+    qty = float(pos.get("qty", 0.0))
+    entry_notional = float(pos.get("entryNotional", 0.0))
+    if qty <= 0 or entry_notional <= 0:
+        return 0.0, 0.0, 0.0, 0.0
+    gross_exit = qty * exit_px
+    cost_amt = entry_notional * (norm_cost_pct / 100.0)
+    net_proceeds = round(gross_exit - cost_amt, 2)
+    pnl_amt = round(net_proceeds - entry_notional, 2)
+    acct["cash"] = round(float(acct["cash"]) + net_proceeds, 2)
+    acct["realizedPnl"] = round(float(acct.get("realizedPnl", 0.0)) + pnl_amt, 2)
+    return qty, entry_notional, net_proceeds, pnl_amt
+
+
+def sync_paper_account_mtm(strat: dict, universe: dict, bar_dt: str) -> dict:
+    acct = ensure_paper_account(strat)
+    open_pos = strat.get("liveProgress", {}).get("openPositions", [])
+    mkt_val = 0.0
+    cost_basis = 0.0
+    for pos in open_pos:
+        sym = pos["symbol"]
+        qty = float(pos.get("qty", 0.0))
+        entry_notional = float(pos.get("entryNotional", 0.0))
+        last_px = float(pos.get("entryPrice", 0.0))
+        sdata = universe["data"].get(sym)
+        if sdata:
+            if bar_dt in sdata["date_to_idx"]:
+                last_px = sdata["bars"][sdata["date_to_idx"][bar_dt]].close
+            elif sdata["bars"]:
+                last_px = sdata["bars"][-1].close
+        pos_val = round(qty * last_px, 2)
+        pos["lastPrice"] = round(last_px, 6)
+        pos["marketValue"] = pos_val
+        pos["unrealizedPnl"] = round(pos_val - entry_notional, 2)
+        mkt_val += pos_val
+        cost_basis += entry_notional
+    mkt_val = round(mkt_val, 2)
+    unr_pnl = round(mkt_val - cost_basis, 2)
+    total_eq = round(float(acct["cash"]) + mkt_val, 2)
+    init_cap = float(acct["initialCapital"])
+    ret_pct = round((total_eq / init_cap - 1.0) * 100.0, 2) if init_cap > 0 else 0.0
+    acct["marketValue"] = mkt_val
+    acct["unrealizedPnl"] = unr_pnl
+    acct["totalEquity"] = total_eq
+    acct["totalReturnPct"] = ret_pct
+    acct["peakEquity"] = round(max(float(acct.get("peakEquity", init_cap)), total_eq), 2)
+    curve = acct.setdefault("equityCurve", [])
+    point = {
+        "barDate": bar_dt,
+        "equity": total_eq,
+        "cash": float(acct["cash"]),
+        "marketValue": mkt_val,
+        "returnPct": ret_pct,
+    }
+    if curve and curve[-1].get("barDate") == bar_dt:
+        curve[-1] = point
+    else:
+        curve.append(point)
+    acct["equityCurve"] = curve[-180:]
+    return acct
+
 
 def run_crypto_g6_daily_check(strat: dict, universe: dict) -> dict:
+    ensure_paper_account(strat)
     p = strat["parametersFrozen"]
     prog = strat["liveProgress"]
     now_twt = datetime.now(TWT)
@@ -71,6 +182,7 @@ def run_crypto_g6_daily_check(strat: dict, universe: dict) -> dict:
     # Avoid duplicating daily evaluation for the same closed bar date
     already_logged = any(row.get("barDate") == last_date for row in prog.get("dailyCheckLog", []))
     if already_logged:
+        sync_paper_account_mtm(strat, universe, last_date)
         return prog
 
     # 1. Resolve yesterday's pending resting orders against `last_bar` (if barDate > orderSignalDate)
@@ -89,12 +201,15 @@ def run_crypto_g6_daily_check(strat: dict, universe: dict) -> dict:
         lim = ord_item["limitPrice"]
         if b.low <= lim * rl.LIMIT_PENETRATION_MULT:
             fill_px = min(b.open, lim)
+            qty, entry_notional = paper_open_position(strat, fill_px)
             stats["ordersFilled"] += 1
             open_pos.append({
                 "symbol": sym,
                 "isCore14": sym in rl.CRYPTO_CORE_14,
                 "entryDate": last_date,
                 "entryPrice": round(fill_px, 6),
+                "qty": qty,
+                "entryNotional": entry_notional,
                 "stopPrice": round(fill_px * (1.0 - p["stop_loss_pct"] / 100.0), 6),
                 "barsHeld": 1,
                 "pendingExitNextOpen": False,
@@ -130,6 +245,7 @@ def run_crypto_g6_daily_check(strat: dict, universe: dict) -> dict:
             norm_cost, _ = rl.round_trip_costs_pct("CRYPTO_50_1D", sym)
             gross_ret = (exit_px - pos["entryPrice"]) / pos["entryPrice"] * 100.0
             net_ret = round(gross_ret - norm_cost, 3)
+            qty, entry_notional, exit_notional, pnl_amt = paper_close_position(strat, pos, exit_px, norm_cost)
             rec = {
                 "symbol": sym,
                 "isCore14": pos["isCore14"],
@@ -137,6 +253,10 @@ def run_crypto_g6_daily_check(strat: dict, universe: dict) -> dict:
                 "exitDate": last_date,
                 "entryPrice": pos["entryPrice"],
                 "exitPrice": round(exit_px, 6),
+                "qty": qty,
+                "entryNotional": entry_notional,
+                "exitNotional": exit_notional,
+                "pnlAmt": pnl_amt,
                 "barsHeld": pos["barsHeld"],
                 "netRetPct": net_ret,
                 "exitReason": exit_reason,
@@ -151,6 +271,7 @@ def run_crypto_g6_daily_check(strat: dict, universe: dict) -> dict:
     prog["openPositions"] = remaining_open
     prog["closedTrades"] = closed
     prog["core14ClosedTrades"] = core14_closed
+    sync_paper_account_mtm(strat, universe, last_date)
 
     # 3. Generate tomorrow's Ex-Ante resting orders (if regimeActive and free slots > 0)
     new_orders = []
@@ -316,6 +437,7 @@ def run_us_g7r_daily_check(strat: dict, universe: dict) -> dict:
 
     already_logged = any(row.get("barDate") == last_date for row in prog.get("dailyCheckLog", []))
     if already_logged:
+        sync_paper_account_mtm(strat, universe, last_date)
         return prog
 
     stats = prog["stats"]
@@ -332,11 +454,14 @@ def run_us_g7r_daily_check(strat: dict, universe: dict) -> dict:
             continue
         b = sdata["bars"][sdata["date_to_idx"][last_date]]
         fill_px = b.open
+        qty, entry_notional = paper_open_position(strat, fill_px)
         stats["ordersFilled"] += 1
         open_pos.append({
             "symbol": sym,
             "entryDate": last_date,
             "entryPrice": round(fill_px, 4),
+            "qty": qty,
+            "entryNotional": entry_notional,
             "stopPrice": round(fill_px * (1.0 - p["stop_loss_pct"] / 100.0), 4),
             "barsHeld": 1,
             "pendingExitNextOpen": False,
@@ -370,12 +495,17 @@ def run_us_g7r_daily_check(strat: dict, universe: dict) -> dict:
             norm_cost, _ = rl.round_trip_costs_pct("US_50_1D", sym)
             gross_ret = (exit_px - pos["entryPrice"]) / pos["entryPrice"] * 100.0
             net_ret = round(gross_ret - norm_cost, 3)
+            qty, entry_notional, exit_notional, pnl_amt = paper_close_position(strat, pos, exit_px, norm_cost)
             closed.append({
                 "symbol": sym,
                 "entryDate": pos["entryDate"],
                 "exitDate": last_date,
                 "entryPrice": pos["entryPrice"],
                 "exitPrice": round(exit_px, 4),
+                "qty": qty,
+                "entryNotional": entry_notional,
+                "exitNotional": exit_notional,
+                "pnlAmt": pnl_amt,
                 "barsHeld": pos["barsHeld"],
                 "netRetPct": net_ret,
                 "exitReason": exit_reason,
@@ -386,6 +516,7 @@ def run_us_g7r_daily_check(strat: dict, universe: dict) -> dict:
 
     prog["openPositions"] = remaining_open
     prog["closedTrades"] = closed
+    sync_paper_account_mtm(strat, universe, last_date)
 
     # 3. Generate tomorrow's Next-Bar Open orders (rs_leader causal ranking)
     new_orders = []
@@ -576,6 +707,7 @@ def run_tw_g9_daily_check(strat: dict, universe: dict) -> dict:
 
     already_logged = any(row.get("barDate") == last_date for row in prog.get("dailyCheckLog", []))
     if already_logged:
+        sync_paper_account_mtm(strat, universe, last_date)
         return prog
 
     stats = prog["stats"]
@@ -597,12 +729,15 @@ def run_tw_g9_daily_check(strat: dict, universe: dict) -> dict:
             # Locked +10% limit-up all day: cannot buy at open
             continue
         fill_px = b.open
+        qty, entry_notional = paper_open_position(strat, fill_px)
         stats["ordersFilled"] += 1
         open_pos.append({
             "symbol": sym,
             "isTech": sym in TW_TECH_SET,
             "entryDate": last_date,
             "entryPrice": round(fill_px, 4),
+            "qty": qty,
+            "entryNotional": entry_notional,
             "stopPrice": round(fill_px * (1.0 - p["stop_loss_pct"] / 100.0), 4),
             "barsHeld": 1,
             "pendingExitNextOpen": False,
@@ -656,6 +791,7 @@ def run_tw_g9_daily_check(strat: dict, universe: dict) -> dict:
             norm_cost, _ = rl.round_trip_costs_pct("TW_50_1D", sym)
             gross_ret = (exit_px - pos["entryPrice"]) / pos["entryPrice"] * 100.0
             net_ret = round(gross_ret - norm_cost, 3)
+            qty, entry_notional, exit_notional, pnl_amt = paper_close_position(strat, pos, exit_px, norm_cost)
             closed.append({
                 "symbol": sym,
                 "isTech": pos.get("isTech", sym in TW_TECH_SET),
@@ -663,6 +799,10 @@ def run_tw_g9_daily_check(strat: dict, universe: dict) -> dict:
                 "exitDate": last_date,
                 "entryPrice": pos["entryPrice"],
                 "exitPrice": round(exit_px, 4),
+                "qty": qty,
+                "entryNotional": entry_notional,
+                "exitNotional": exit_notional,
+                "pnlAmt": pnl_amt,
                 "barsHeld": pos["barsHeld"],
                 "netRetPct": net_ret,
                 "exitReason": exit_reason,
@@ -673,6 +813,7 @@ def run_tw_g9_daily_check(strat: dict, universe: dict) -> dict:
 
     prog["openPositions"] = remaining_open
     prog["closedTrades"] = closed
+    sync_paper_account_mtm(strat, universe, last_date)
 
     # 3. Generate tomorrow's Next-Bar Open orders (oversold causal ranking, Native-z3)
     new_orders = []
@@ -908,6 +1049,7 @@ def run_crypto_4h_g11_check(strat: dict, universe: dict) -> dict:
     }
 
     if not bars_to_process:
+        sync_paper_account_mtm(strat, universe, lb.dt)
         return prog
 
     stats = prog["stats"]
@@ -944,12 +1086,15 @@ def run_crypto_4h_g11_check(strat: dict, universe: dict) -> dict:
                 continue
             b = sdata["bars"][sdata["date_to_idx"][bar_dt]]
             fill_px = b.open
+            qty, entry_notional = paper_open_position(strat, fill_px)
             stats["ordersFilled"] += 1
             open_pos.append({
                 "symbol": sym,
                 "isCore14": sym in rl.CRYPTO_CORE_14,
                 "entryDate": bar_dt,
                 "entryPrice": round(fill_px, 6),
+                "qty": qty,
+                "entryNotional": entry_notional,
                 "stopPrice": round(fill_px * (1.0 - p["stop_loss_pct"] / 100.0), 6),
                 "barsHeld": 1,
                 "pendingExitNextOpen": False,
@@ -983,6 +1128,7 @@ def run_crypto_4h_g11_check(strat: dict, universe: dict) -> dict:
                 norm_cost, _ = rl.round_trip_costs_pct("CRYPTO_50_4H", sym)
                 gross_ret = (exit_px - pos["entryPrice"]) / pos["entryPrice"] * 100.0
                 net_ret = round(gross_ret - norm_cost, 3)
+                qty, entry_notional, exit_notional, pnl_amt = paper_close_position(strat, pos, exit_px, norm_cost)
                 rec = {
                     "symbol": sym,
                     "isCore14": pos["isCore14"],
@@ -990,6 +1136,10 @@ def run_crypto_4h_g11_check(strat: dict, universe: dict) -> dict:
                     "exitDate": bar_dt,
                     "entryPrice": pos["entryPrice"],
                     "exitPrice": round(exit_px, 6),
+                    "qty": qty,
+                    "entryNotional": entry_notional,
+                    "exitNotional": exit_notional,
+                    "pnlAmt": pnl_amt,
                     "barsHeld": pos["barsHeld"],
                     "netRetPct": net_ret,
                     "exitReason": exit_reason,
@@ -1136,11 +1286,13 @@ def run_crypto_4h_g11_check(strat: dict, universe: dict) -> dict:
     prog["core14ClosedTrades"] = core14_closed
     prog["shadowMinVol025Signals"] = shadow_sigs[-120:]
     prog["dailyCheckLog"] = existing_logs[-180:]
+    sync_paper_account_mtm(strat, universe, lb.dt)
     return prog
 
 
 def main() -> None:
     only_4h = "--only-4h" in sys.argv
+    no_discord = "--no-discord" in sys.argv
     if not LEDGER_PATH.exists():
         print("[PROBATION] No ledger.json found; skipping.")
         return
@@ -1151,7 +1303,9 @@ def main() -> None:
         return
 
     universes = {}
+    run_events = []
     for strat in active:
+        ensure_paper_account(strat)
         if strat.get("status") != "ACTIVE_PROBATION_ZERO_CAPITAL":
             continue
         mkey = strat["market"]
@@ -1162,46 +1316,80 @@ def main() -> None:
                 universes[mkey] = load_crypto_4h_probation_universe(1450)
             else:
                 universes[mkey] = rl.load_market_universe(mkey)
+
+        prog = strat["liveProgress"]
+        pre_pending = {(x.get("symbol"), x.get("signalDate") or x.get("signalBar")) for x in prog.get("pendingOrders", [])}
+        pre_open = {(x.get("symbol"), x.get("entryDate")) for x in prog.get("openPositions", [])}
+        pre_closed_n = len(prog.get("closedTrades", []))
+        pre_killed = bool(prog.get("stats", {}).get("killSwitchTriggered"))
+
         if mkey == "CRYPTO_50_1D":
             run_crypto_g6_daily_check(strat, universes[mkey])
             reg = strat["liveProgress"]["latestRegime"]
             st = strat["liveProgress"]["stats"]
+            acct = strat["paperAccount"]
             print(
                 f"[PROBATION] {strat['id']} | Bar={reg['asOfClosedBar']} BTC={reg['btcClose']} "
                 f"Breadth50={reg['breadth50Pct']}% Active={reg['regimeActiveForEntries']} | "
-                f"Pending={len(strat['liveProgress']['pendingOrders'])} Open={len(strat['liveProgress']['openPositions'])} "
-                f"Closed={st['closedCount']} Kill={st['killSwitchTriggered']}"
+                f"Eq={acct['currency']} {acct['totalEquity']:,.2f} ({acct['totalReturnPct']:+.2f}%) | "
+                f"Pending={len(prog['pendingOrders'])} Open={len(prog['openPositions'])} Closed={st['closedCount']} Kill={st['killSwitchTriggered']}"
             )
         elif mkey == "US_50_1D":
             run_us_g7r_daily_check(strat, universes[mkey])
             reg = strat["liveProgress"]["latestRegime"]
             st = strat["liveProgress"]["stats"]
+            acct = strat["paperAccount"]
             print(
                 f"[PROBATION] {strat['id']} | Bar={reg['asOfClosedBar']} SPX={reg['spxClose']} "
                 f"SPX_RSI2={reg['spxRsi2']} VIX={reg['vixClose']} Active={reg['regimeActiveForEntries']} | "
-                f"Pending={len(strat['liveProgress']['pendingOrders'])} Open={len(strat['liveProgress']['openPositions'])} "
-                f"Closed={st['closedCount']} Kill={st['killSwitchTriggered']}"
+                f"Eq={acct['currency']} {acct['totalEquity']:,.2f} ({acct['totalReturnPct']:+.2f}%) | "
+                f"Pending={len(prog['pendingOrders'])} Open={len(prog['openPositions'])} Closed={st['closedCount']} Kill={st['killSwitchTriggered']}"
             )
         elif mkey == "TW_50_1D":
             run_tw_g9_daily_check(strat, universes[mkey])
             reg = strat["liveProgress"]["latestRegime"]
             st = strat["liveProgress"]["stats"]
+            acct = strat["paperAccount"]
             print(
                 f"[PROBATION] {strat['id']} | Bar={reg['asOfClosedBar']} TWII={reg['twiiClose']} "
                 f"TW_z3={reg['twiiZ3']} SOX_z3={reg['soxZ3']} Spread={reg['zSpread']} Active={reg['regimeActiveForEntries']} | "
-                f"Pending={len(strat['liveProgress']['pendingOrders'])} Open={len(strat['liveProgress']['openPositions'])} "
-                f"Closed={st['closedCount']} Kill={st['killSwitchTriggered']}"
+                f"Eq={acct['currency']} {acct['totalEquity']:,.2f} ({acct['totalReturnPct']:+.2f}%) | "
+                f"Pending={len(prog['pendingOrders'])} Open={len(prog['openPositions'])} Closed={st['closedCount']} Kill={st['killSwitchTriggered']}"
             )
         elif mkey == "CRYPTO_50_4H":
             run_crypto_4h_g11_check(strat, universes[mkey])
             reg = strat["liveProgress"]["latestRegime"]
             st = strat["liveProgress"]["stats"]
+            acct = strat["paperAccount"]
             print(
                 f"[PROBATION] {strat['id']} | Bar4H={reg['asOfClosedBar']} BTC={reg['btcClose']} "
                 f"BTC_z6={reg['btcZ6']} Breadth50={reg['breadth50Pct']}% Active={reg['regimeActiveForEntries']} | "
-                f"Pending={len(strat['liveProgress']['pendingOrders'])} Open={len(strat['liveProgress']['openPositions'])} "
-                f"Closed={st['closedCount']} Kill={st['killSwitchTriggered']}"
+                f"Eq={acct['currency']} {acct['totalEquity']:,.2f} ({acct['totalReturnPct']:+.2f}%) | "
+                f"Pending={len(prog['pendingOrders'])} Open={len(prog['openPositions'])} Closed={st['closedCount']} Kill={st['killSwitchTriggered']}"
             )
+
+        # Diff events for instant Discord push
+        channel = "crypto" if mkey.startswith("CRYPTO_") else "stock"
+        for ord_item in prog.get("pendingOrders", []):
+            key = (ord_item.get("symbol"), ord_item.get("signalDate") or ord_item.get("signalBar"))
+            if key not in pre_pending:
+                run_events.append({"channel": channel, "market": mkey, "strategyId": strat["id"], "type": "ORDER_PLACED", "data": ord_item, "account": strat["paperAccount"]})
+        for pos in prog.get("openPositions", []):
+            key = (pos.get("symbol"), pos.get("entryDate"))
+            if key not in pre_open:
+                run_events.append({"channel": channel, "market": mkey, "strategyId": strat["id"], "type": "FILL", "data": pos, "account": strat["paperAccount"]})
+        for rec in prog.get("closedTrades", [])[pre_closed_n:]:
+            run_events.append({"channel": channel, "market": mkey, "strategyId": strat["id"], "type": "EXIT", "data": rec, "account": strat["paperAccount"]})
+        if (not pre_killed) and prog.get("stats", {}).get("killSwitchTriggered"):
+            run_events.append({"channel": channel, "market": mkey, "strategyId": strat["id"], "type": "KILL_SWITCH", "data": {"reason": prog["stats"].get("killSwitchReason")}, "account": strat["paperAccount"]})
+
+    # Dispatch isolated Division 4 Discord notifications (instant trade events + 1x daily morning digest)
+    if not no_discord:
+        try:
+            import notify_div4_discord as n4
+            n4.dispatch_after_probation_run(ledger, run_events, only_4h=only_4h)
+        except Exception as exc:
+            print(f"[DISCORD-DIV4] Non-fatal notification error: {exc}")
 
     LEDGER_PATH.write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print("[PROBATION] Updated forward_sandbox/ledger.json ($0 real capital, 0% AI quota).")

@@ -356,6 +356,29 @@
             const minCalDays = gOv.minCalendarDays ?? g.minCalendarDays ?? 30;
             const minTrades = gOv.minClosedForwardTrades ?? g.minClosedForwardTrades ?? 15;
             const minDays = gOv.minUniqueEntryDays ?? g.minUniqueEntryDays ?? 10;
+            const acct = st.paperAccount || null;
+            const fmtAmt = (cur, v) => {
+              const pfx = cur === "TWD" ? "NT$" : "US$";
+              return pfx + Number(v || 0).toLocaleString("en-US", { minimumFractionDigits: cur === "TWD" ? 0 : 2, maximumFractionDigits: cur === "TWD" ? 0 : 2 });
+            };
+            let acctHtml = "";
+            if (acct) {
+              const cur = acct.currency || "USD";
+              const totalPnl = Number(acct.realizedPnl || 0) + Number(acct.unrealizedPnl || 0);
+              const retPct = Number(acct.totalReturnPct || 0);
+              const pnlCls = totalPnl > 0 ? "pos" : (totalPnl < 0 ? "neg" : "");
+              const pnlSign = totalPnl >= 0 ? "+" : "-";
+              const retSign = retPct >= 0 ? "+" : "";
+              acctHtml = `
+                <div class="mono" style="margin-top:8px; padding:8px 10px; border-radius:8px; background:rgba(15,23,42,0.55); border:1px solid rgba(56,189,248,0.22); font-size:12px; display:flex; flex-wrap:wrap; gap:14px; align-items:center;">
+                  <span>💰 模擬本金：<strong>${fmtAmt(cur, acct.initialCapital)}</strong></span>
+                  <span>總淨值：<strong style="color:#e0f2fe;">${fmtAmt(cur, acct.totalEquity)}</strong> (<span class="${pnlCls}">${retSign}${retPct.toFixed(2)}%</span>)</span>
+                  <span>現金：${fmtAmt(cur, acct.cash)}</span>
+                  <span>持倉市值：${fmtAmt(cur, acct.marketValue)}</span>
+                  <span>累計損益：<span class="${pnlCls}">${pnlSign}${fmtAmt(cur, Math.abs(totalPnl))}</span></span>
+                </div>
+              `;
+            }
             return `
               <div style="margin-top:12px; padding:12px 14px; border-radius:10px; background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.35);">
                 <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; align-items:center;">
@@ -363,6 +386,7 @@
                   <div class="mono" style="font-size:12px; color:#a7f3d0;">核准日期：${st.enrolledAt} · 狀態：${st.status}</div>
                 </div>
                 <div style="font-size:12px; color:#cbd5e1; margin-top:6px;">${st.name}</div>
+                ${acctHtml}
                 <div class="mono" style="font-size:12px; color:#93c5fd; margin-top:6px;">
                   ${baseLine}
                 </div>

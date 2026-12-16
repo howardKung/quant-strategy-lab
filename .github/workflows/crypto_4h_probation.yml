@@ -27,6 +27,8 @@ jobs:
           python-version: '3.12'
 
       - name: Run Native 4H USD0 Forward Probation Check (0% AI Quota)
+        env:
+          DISCORD_WEBHOOK_DIV4_CRYPTO: ${{ secrets.DISCORD_WEBHOOK_DIV4_CRYPTO }}
         run: python3 scripts/forward_probation_runner.py --only-4h
 
       - name: Commit and Push 4H Probation Ledger
