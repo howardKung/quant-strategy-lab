@@ -1,0 +1,43 @@
+name: Division 4 Crypto 4H Forward Probation (USD0 Sandbox)
+
+on:
+  schedule:
+    # Native 4H candle-close schedule (00:05, 04:05, 08:05, 12:05, 16:05, 20:05 UTC)
+    # 0% AI quota — pure Python check of Intraday-Low MTM MDD, -12% hard stops & Pure Next-4H-Bar Open signals
+    - cron: '5 0,4,8,12,16,20 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: quant-strategy-lab-ledger
+  cancel-in-progress: false
+
+jobs:
+  crypto-4h-probation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout quant-strategy-lab
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run Native 4H USD0 Forward Probation Check (0% AI Quota)
+        run: python3 scripts/forward_probation_runner.py --only-4h
+
+      - name: Commit and Push 4H Probation Ledger
+        run: |
+          git config user.name "Quant Lab Bot (Division 4)"
+          git config user.email "quant-lab-bot@users.noreply.github.com"
+          git add forward_sandbox/ledger.json
+          if ! git diff --cached --quiet; then
+            git pull --rebase origin main
+            git commit -m "chore(4h-probation): native 4H bar check for CRYPTO4H_G11 (USD0 sandbox)"
+            git push
+          else
+            echo "No 4H probation ledger changes."
+          fi

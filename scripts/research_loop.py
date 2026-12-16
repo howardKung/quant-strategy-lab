@@ -385,15 +385,15 @@ def align_series(
     empty_row = {
         "close": None, "sma20": None, "sma50": None, "sma200": None,
         "sma300": None, "sma1200": None, "ret1d": None, "ret3": None,
-        "z3": None, "ret60d": None,
+        "z3": None, "ret6": None, "z6": None, "ret60d": None,
     }
     if not ref_bars:
         return [dict(empty_row) for _ in bars]
     r_ind = precompute_indicators(ref_bars)
     nr = len(ref_bars)
-    # PRO Audit #5 Gate 0: compute 3-day return & 20-day RMS vol-normalized z3 strictly on
-    # ref_bars' NATIVE trading days BEFORE cross-market timestamp alignment (eliminates
-    # holiday span distortion, zero-return dilution, and cross-symbol inconsistencies).
+    # PRO Audit #5 Gate 0: compute 3-bar/6-bar return & RMS vol-normalized z3/z6 strictly on
+    # ref_bars' NATIVE bars BEFORE cross-market timestamp alignment (eliminates
+    # holiday/gap span distortion, zero-return dilution, and cross-symbol inconsistencies).
     r_dret = [
         ((ref_bars[k].close / ref_bars[k - 1].close - 1.0) * 100.0)
         if k >= 1 and ref_bars[k - 1].close > 0
@@ -402,7 +402,10 @@ def align_series(
     ]
     r_ret3: List[Optional[float]] = [None] * nr
     r_z3: List[Optional[float]] = [None] * nr
+    r_ret6: List[Optional[float]] = [None] * nr
+    r_z6: List[Optional[float]] = [None] * nr
     sq3 = math.sqrt(3.0)
+    sq6 = math.sqrt(6.0)
     for k in range(3, nr):
         if ref_bars[k - 3].close > 0:
             r_ret3[k] = (ref_bars[k].close / ref_bars[k - 3].close - 1.0) * 100.0
@@ -411,6 +414,13 @@ def align_series(
             if len(w) >= 15:
                 vol = max(vol_floor, (sum(x * x for x in w) / len(w)) ** 0.5)
                 r_z3[k] = r_ret3[k] / (vol * sq3)
+        if k >= 6 and ref_bars[k - 6].close > 0:
+            r_ret6[k] = (ref_bars[k].close / ref_bars[k - 6].close - 1.0) * 100.0
+            if k >= 120:
+                w6 = [x for x in r_dret[k - 119 : k + 1] if x is not None]
+                if len(w6) >= 90:
+                    vol6 = max(vol_floor, (sum(x * x for x in w6) / len(w6)) ** 0.5)
+                    r_z6[k] = r_ret6[k] / (vol6 * sq6)
 
     out: List[Dict[str, Optional[float]]] = []
     j = 0
@@ -430,6 +440,8 @@ def align_series(
                     "ret1d": ret1d,
                     "ret3": r_ret3[j],
                     "z3": r_z3[j],
+                    "ret6": r_ret6[j],
+                    "z6": r_z6[j],
                     "ret60d": r_ind["ret60d"][j],
                 }
             )
@@ -637,7 +649,7 @@ def compute_causal_rank_score(
     """
     Strictly causal bar[i]-close ranking score (lower score = higher slot priority):
     - 'oversold' (default): RSI2 + 25*IBS (prioritizes deepest dip)
-    - 'rs_leader': -ret60d (prioritizes strongest 60d institutional relative-strength leaders)
+    - 'rs_leader': -ret60d (60-bar trailing return: 60 trading days on 1D, 60 bars = 10 days on 4H; PRO Audit #7 Gate 0 note)
     - 'low_vol': atr14/close (prioritizes calmest low-volatility institutional leaders)
     """
     mode = params.get("rank_mode", "oversold")
@@ -1833,6 +1845,44 @@ HYPOTHESIS_QUEUE = [
         "perturb_key_2": "spread3_min",
         "perturb_vals_2": [1.0, 1.25, 1.5],
     },
+    # --- Gen-10: Crypto 4H Multi-Timeframe (4H Real-Time Observation of 24h 1D-ATR Liquidation Flush + Native BTC Vol-Norm Stability) ---
+    {
+        "id": "CRYPTO4H_G10_B40_K125_Z14_S36",
+        "market": "CRYPTO_50_4H",
+        "name": "加密50檔4H｜5條件純下根開盤零限價 × BTC原生24h穩盤(z6≥-1.4σ) × 廣度≥40% × 4H即時偵測24h≥1.25×1D-ATR山寨急殺 × 6日均線(SMA36)出場",
+        "entry": "entry_g10_4h_volnorm_flush",
+        "exit": "exit_sma36",
+        "params": {"min_breadth50": 0.40, "min_bench_z6": -1.4, "dip_datr": 1.25, "max_datr_pct": 0.10, "limit_dip_atr": 0.0, "stop_loss_pct": 12.0, "max_hold": 72, "max_entries_per_day": 2, "rank_mode": "oversold"},
+        "perturb_key": "dip_datr",
+        "perturb_vals": [1.20, 1.25, 1.30],
+        "perturb_key_2": "min_bench_z6",
+        "perturb_vals_2": [-1.6, -1.4, -1.2],
+    },
+    {
+        "id": "CRYPTO4H_G10_B40_K125_Z12_S42",
+        "market": "CRYPTO_50_4H",
+        "name": "加密50檔4H｜5條件純下根開盤零限價 × BTC原生24h穩盤(z6≥-1.2σ) × 廣度≥40% × 4H即時偵測24h≥1.25×1D-ATR山寨急殺 × 7日均線(SMA42)出場",
+        "entry": "entry_g10_4h_volnorm_flush",
+        "exit": "exit_sma42",
+        "params": {"min_breadth50": 0.40, "min_bench_z6": -1.2, "dip_datr": 1.25, "max_datr_pct": 0.10, "limit_dip_atr": 0.0, "stop_loss_pct": 12.0, "max_hold": 72, "max_entries_per_day": 2, "rank_mode": "oversold"},
+        "perturb_key": "dip_datr",
+        "perturb_vals": [1.20, 1.25, 1.30],
+        "perturb_key_2": "min_bench_z6",
+        "perturb_vals_2": [-1.4, -1.2, -1.0],
+    },
+    # --- Gen-11: PRO Audit #6 Structural Overhaul (strict close < sma36 entry, min_datr_pct>=2% excluding PAXG/low-vol churn, clean BTC>sma300, rs_leader ranking, lean minimal DOF) ---
+    {
+        "id": "CRYPTO4H_G11_B40_K125_Z12_V20_RS_S36",
+        "market": "CRYPTO_50_4H",
+        "name": "加密50檔4H｜Gen-11極簡純開盤零限價 × 嚴格進場低於6日線(防1棒洗單) × 經濟波動下限≥2%(剔除PAXG/死低波) × BTC原生24h穩盤(z6≥-1.2σ) × 強勢領漲排序 × 6日均線(SMA36)出場",
+        "entry": "entry_g11_4h_lean_flush",
+        "exit": "exit_sma36",
+        "params": {"exit_sma_key": "sma36", "min_breadth50": 0.40, "min_bench_z6": -1.2, "dip_datr": 1.25, "min_datr_pct": 0.020, "max_datr_pct": 0.12, "limit_dip_atr": 0.0, "stop_loss_pct": 12.0, "max_hold": 72, "max_entries_per_day": 2, "rank_mode": "rs_leader"},
+        "perturb_key": "dip_datr",
+        "perturb_vals": [1.20, 1.25, 1.30],
+        "perturb_key_2": "min_bench_z6",
+        "perturb_vals_2": [-1.4, -1.2, -1.0],
+    },
 ]
 
 
@@ -2189,6 +2239,85 @@ def entry_g9_volnorm_sox_lag(i, bars, ind, bench, aux, p) -> bool:
     return b.close > s50 > s200 and b.close < s10
 
 
+def exit_sma36(k, bars, ind, p) -> bool:
+    s36 = ind["sma36"][k]
+    return s36 is not None and bars[k].close > s36
+
+
+def exit_sma42(k, bars, ind, p) -> bool:
+    s42 = ind["sma42"][k]
+    return s42 is not None and bars[k].close > s42
+
+
+def entry_g10_4h_volnorm_flush(i, bars, ind, bench, aux, p) -> bool:
+    """
+    Gen-10 4H Real-Time Multi-Timeframe 24h Liquidation Flush Entry (strictly causal, 5 DOF):
+    1. BTCUSDT 4H primary bull alignment: close > sma1200 (200d) & close > sma300*0.985 (50d)
+    2. Causal 50-coin breadth >= min_breadth50 (40%)
+    3. Native BTCUSDT 24h volatility-normalized stability: bench[i]['z6'] >= min_bench_z6 (no active BTC waterfall)
+    4. Coin primary bull & non-parabolic volatility guard: close > sma1200, sma300 > sma1200, ext <= 2.0, datr14/close <= max_datr_pct
+    5. 4H real-time detection of 24h idiosyncratic flush: (bars[i-6].close - close) / datr14 >= dip_datr
+    """
+    if i < 6:
+        return False
+    bi = bench[i]
+    if bi["close"] is None or bi["sma1200"] is None or bi["sma300"] is None:
+        return False
+    if bi["close"] <= bi["sma1200"] or bi["close"] <= bi["sma300"] * 0.985:
+        return False
+    if ind["breadth50"][i] < p.get("min_breadth50", 0.40):
+        return False
+    bz6 = bi.get("z6")
+    if bz6 is None or bz6 < p["min_bench_z6"]:
+        return False
+    s1200, s300, datr = ind["sma1200"][i], ind["sma300"][i], ind["datr14"][i]
+    if None in (s1200, s300, datr) or datr <= 0:
+        return False
+    b = bars[i]
+    if b.close <= s1200 or s300 <= s1200:
+        return False
+    if (b.close / s1200) > p.get("max_ext200", 2.0):
+        return False
+    if (datr / b.close) > p.get("max_datr_pct", 0.10):
+        return False
+    return (bars[i - 6].close - b.close) / datr >= p["dip_datr"]
+
+
+def entry_g11_4h_lean_flush(i, bars, ind, bench, aux, p) -> bool:
+    """
+    Gen-11 Lean 4H Real-Time Multi-Timeframe 24h Liquidation Flush (PRO Audit #6 Overhaul):
+    1. Clean BTCUSDT 4H primary bull: close > sma1200 (200d) & close > sma300 (50d) (zero magic 0.985)
+    2. Causal 50-coin breadth >= min_breadth50 (0.40)
+    3. Native BTCUSDT 24h volatility-normalized stability: bench[i]['z6'] >= min_bench_z6 (-1.2)
+    4. Coin bull + PRO Gate 0 structural fix: close > sma1200 AND strictly close < exit_sma (zero 1-bar above-target churn!)
+    5. Economic fee-viability volatility band: min_datr_pct (0.020) <= datr14/close <= max_datr_pct (0.12) (excludes PAXG/dead low-vol)
+    6. Real-time 4H detection of 24h idiosyncratic flush: (bars[i-6].close - close) / datr14 >= dip_datr (1.25)
+    """
+    if i < 6:
+        return False
+    bi = bench[i]
+    if bi["close"] is None or bi["sma1200"] is None or bi["sma300"] is None:
+        return False
+    if bi["close"] <= bi["sma1200"] or bi["close"] <= bi["sma300"]:
+        return False
+    if ind["breadth50"][i] < p.get("min_breadth50", 0.40):
+        return False
+    bz6 = bi.get("z6")
+    if bz6 is None or bz6 < p["min_bench_z6"]:
+        return False
+    s1200, datr = ind["sma1200"][i], ind["datr14"][i]
+    ex_ma = ind[p.get("exit_sma_key", "sma36")][i]
+    if None in (s1200, datr, ex_ma) or datr <= 0:
+        return False
+    b = bars[i]
+    if b.close <= s1200 or b.close >= ex_ma:
+        return False
+    datr_pct = datr / b.close
+    if datr_pct < p.get("min_datr_pct", 0.020) or datr_pct > p.get("max_datr_pct", 0.12):
+        return False
+    return (bars[i - 6].close - b.close) / datr >= p["dip_datr"]
+
+
 FN_REGISTRY = {
     "entry_bb_reclaim": entry_bb_reclaim,
     "entry_rsi2_trend": entry_rsi2_trend,
@@ -2204,10 +2333,14 @@ FN_REGISTRY = {
     "entry_g6_4h_regime": entry_g6_4h_regime,
     "entry_g8_sox_lead_tw_lag": entry_g8_sox_lead_tw_lag,
     "entry_g9_volnorm_sox_lag": entry_g9_volnorm_sox_lag,
+    "entry_g10_4h_volnorm_flush": entry_g10_4h_volnorm_flush,
+    "entry_g11_4h_lean_flush": entry_g11_4h_lean_flush,
     "exit_sma5": exit_sma5,
     "exit_sma7": exit_sma7,
     "exit_sma10": exit_sma10,
     "exit_sma20": exit_sma20,
+    "exit_sma36": exit_sma36,
+    "exit_sma42": exit_sma42,
     "exit_prev_high": exit_prev_high,
     "exit_high3": exit_high3,
     "exit_high5": exit_high5,
@@ -2565,6 +2698,23 @@ def load_market_universe(market_key: str) -> dict:
         ind["high10"] = high10
         ind["max_gap3"] = max_gap3
         ind["min_dret3"] = min_dret3
+        if is_4h:
+            ind["sma36"] = calc_sma(closes, 36)
+            ind["sma42"] = calc_sma(closes, 42)
+            ind["bench_z6"] = [x["z6"] for x in bench]
+            lows = [b.low for b in bars]
+            tr6: List[Optional[float]] = [None] * n
+            datr14: List[Optional[float]] = [None] * n
+            for k in range(6, n):
+                hi6 = max(highs[k - 5 : k + 1])
+                lo6 = min(lows[k - 5 : k + 1])
+                pc6 = closes[k - 6]
+                tr6[k] = max(hi6 - lo6, abs(hi6 - pc6), abs(lo6 - pc6))
+                if k >= 90:
+                    vals = [tr6[k - 6 * j] for j in range(14) if tr6[k - 6 * j] is not None]
+                    if len(vals) == 14:
+                        datr14[k] = sum(vals) / 14.0
+            ind["datr14"] = datr14
 
     slice_coverage = {}
     all_slices = NON_CONTIGUOUS_SLICES + [BEAR_STRESS_SLICE, BRIDGE_2024_SLICE, LATEST_OOS_SLICE, HIST_PRE2021_SLICE]
