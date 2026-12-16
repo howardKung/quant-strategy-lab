@@ -6,6 +6,11 @@ on:
     # 0% AI quota — pure Python check of Intraday-Low MTM MDD, -12% hard stops & Pure Next-4H-Bar Open signals
     - cron: '5 0,4,8,12,16,20 * * *'
   workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Execution mode (auto | crypto_all | only_4h)'
+        required: false
+        default: 'auto'
 
 permissions:
   contents: write
@@ -30,8 +35,9 @@ jobs:
         env:
           DISCORD_WEBHOOK_DIV4_CRYPTO: ${{ secrets.DISCORD_WEBHOOK_DIV4_CRYPTO }}
         run: |
+          MODE="${{ github.event.inputs.mode || 'auto' }}"
           UTC_HOUR=$(date -u +%H)
-          if [ "$UTC_HOUR" = "00" ]; then
+          if [ "$MODE" = "crypto_all" ] || { [ "$MODE" = "auto" ] && [ "$UTC_HOUR" = "00" ]; }; then
             python3 scripts/forward_probation_runner.py --only-crypto
           else
             python3 scripts/forward_probation_runner.py --only-4h
