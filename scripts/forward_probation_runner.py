@@ -1292,6 +1292,7 @@ def run_crypto_4h_g11_check(strat: dict, universe: dict) -> dict:
 
 def main() -> None:
     only_4h = "--only-4h" in sys.argv
+    only_crypto = "--only-crypto" in sys.argv
     no_discord = "--no-discord" in sys.argv
     if not LEDGER_PATH.exists():
         print("[PROBATION] No ledger.json found; skipping.")
@@ -1310,6 +1311,8 @@ def main() -> None:
             continue
         mkey = strat["market"]
         if only_4h and mkey != "CRYPTO_50_4H":
+            continue
+        if only_crypto and not mkey.startswith("CRYPTO_"):
             continue
         if mkey not in universes:
             if mkey == "CRYPTO_50_4H":
@@ -1387,7 +1390,7 @@ def main() -> None:
     if not no_discord:
         try:
             import notify_div4_discord as n4
-            n4.dispatch_after_probation_run(ledger, run_events, only_4h=only_4h)
+            n4.dispatch_after_probation_run(ledger, run_events, only_4h=(only_4h or only_crypto))
         except Exception as exc:
             print(f"[DISCORD-DIV4] Non-fatal notification error: {exc}")
 

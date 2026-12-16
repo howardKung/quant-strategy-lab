@@ -81,8 +81,19 @@
       background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
       padding: 16px; overflow-x: auto;
     }
+    .sub-box {
+      margin-top: 14px; padding: 13px 14px; border-radius: 12px;
+      background: rgba(15, 23, 42, 0.55); border: 1px solid var(--border); overflow-x: auto;
+    }
+    .sub-box h3 { margin: 0 0 8px; font-size: 14px; color: #e0f2fe; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .empty-state {
+      margin-top: 6px; padding: 10px 12px; border-radius: 8px;
+      background: rgba(15, 23, 42, 0.72); border: 1px dashed rgba(148, 163, 184, 0.3);
+      font-size: 12.5px; color: var(--muted);
+    }
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 980px; }
-    th, td { padding: 10px 9px; text-align: left; border-bottom: 1px solid rgba(30, 51, 87, 0.65); vertical-align: top; }
+    table.mini-table { min-width: 680px; font-size: 12px; }
+    th, td { padding: 9px 9px; text-align: left; border-bottom: 1px solid rgba(30, 51, 87, 0.65); vertical-align: top; }
     th { color: var(--muted); font-size: 11.5px; font-weight: 700; white-space: nowrap; }
     tr:hover td { background: rgba(56, 189, 248, 0.05); }
 
@@ -147,12 +158,18 @@
     <div class="kpi-grid" id="kpi-grid"></div>
 
     <div class="section-head">
+      <h2>🧪 $0 無實金獨立虛擬本金模擬實況（四大賽道即時買賣、持倉與排程）</h2>
+    </div>
+    <div class="card" id="sandbox-box"></div>
+
+    <div class="section-head">
       <h2>📊 50 檔 × 不連續 3 年（2021 / 2023 / 2025）＋ 2026 Live OOS 誠實成績單</h2>
       <div class="tabs" id="market-tabs">
         <button class="tab active" data-market="ALL">全部市場</button>
         <button class="tab" data-market="TW_50_1D">🇹🇼 台股 50 檔</button>
         <button class="tab" data-market="US_50_1D">🇺🇸 美股 50 檔</button>
-        <button class="tab" data-market="CRYPTO_50_1D">🪙 加密 50 檔</button>
+        <button class="tab" data-market="CRYPTO_50_1D">🪙 加密 1D 50 檔</button>
+        <button class="tab" data-market="CRYPTO_50_4H">⚡ 加密 4H 50 檔</button>
       </div>
     </div>
 
@@ -181,13 +198,8 @@
     </div>
     <div class="roster-grid" id="roster-grid"></div>
 
-    <div class="section-head">
-      <h2>🧪 $0 無實金前向試營運沙盒（PRO 毒舌核准 · 雙重畢業鎖）</h2>
-    </div>
-    <div class="card" id="sandbox-box"></div>
-
     <footer>
-      Antigravity 四事業部集團總部 · 純現貨 0x · v3.3 十四關反作弊引擎 · 每日三輪自動輪詢 (06:30 / 14:30 / 22:30 TWT) · 5h 留 ≥5% / 週留 ≥10%
+      Antigravity 四事業部集團總部 · 純現貨 0x · v3.3 十四關反作弊引擎 · 日線排程 (06:30 / 14:30 / 22:30 TWT) ＋ 加密 4H/1D 排程 (每4小時 :05 TWT) · 5h 留 ≥5% / 週留 ≥10%
     </footer>
   </div>
 
@@ -208,18 +220,30 @@
       return `<span class="${cls}">${sl.win_rate_pct.toFixed(1)}%</span><small style="color:var(--muted)">(${sl.trades})</small>`;
     }
 
-    function renderKPIs(data) {
+    function fmtMoney(cur, v) {
+      const pfx = cur === "TWD" ? "NT$" : "US$";
+      const d = cur === "TWD" ? 0 : 2;
+      return pfx + Number(v || 0).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+    }
+
+    function fmtSignedMoney(cur, v) {
+      const num = Number(v || 0);
+      const sign = num >= 0 ? "+" : "-";
+      return sign + fmtMoney(cur, Math.abs(num));
+    }
+
+    function renderKPIs(data, ledRes) {
       const list = data.strategies || [];
       const poll = data.polling || {};
       const qg = poll.quotaGuard || {};
-      const usable = list.filter(s => s.verdict === "USABLE_VERIFIED_70");
+      const activeProb = (ledRes?.activeProbationStrategies || []);
       const near = list.filter(s => s.verdict === "NEAR_TARGET_ITERATE" || s.verdict === "PENDING_OOS_SAMPLE");
       const best = [...list].sort((a, b) => (b.out_of_sample?.win_rate_pct || 0) - (a.out_of_sample?.win_rate_pct || 0))[0];
       const totalTrades = list.reduce((acc, s) => acc + (s.out_of_sample?.trades || 0), 0);
 
       document.getElementById("meta-updated").textContent = `引擎 ${data.engineVersion || "v3.3"} · 最後更新：${data.generatedAt} (Asia/Taipei)`;
       document.getElementById("poll-banner").innerHTML = `
-        <span>🔄 <strong>自動輪詢第 #${poll.runCount || 1} 輪</strong>：<code>${poll.status || "ACTIVE"}</code>（已完成 ${poll.queueCompleted || list.length} / ${poll.queueTotal || list.length} 組假說 · 每日 06:30 / 14:30 / 22:30 TWT 自動續搜）</span>
+        <span>🔄 <strong>自動輪詢第 #${poll.runCount || 1} 輪</strong>：<code>${poll.status || "ACTIVE"}</code>（已完成 ${poll.queueCompleted || list.length} / ${poll.queueTotal || list.length} 組假說 · 日線 06:30 / 14:30 / 22:30 TWT ＋ 加密 4H/1D 每4小時 :05 TWT）</span>
         <span class="mono" style="color:${qg.aiAuditAllowed ? '#6ee7b7' : '#fde68a'};">
           🛡️ 額度閘門：5h ${qg.gemini5hPct ?? "—"}% (留≥5%) · 週 ${qg.geminiWeeklyPct ?? "—"}% (留≥10%) · ${qg.status || "0-額度安全"}
         </span>
@@ -232,9 +256,9 @@
           <div class="sub">累計已驗證 ${totalTrades.toLocaleString()} 筆真實扣費交易</div>
         </div>
         <div class="kpi">
-          <div class="label">通過 10 關反作弊可用策略</div>
-          <div class="val" style="color:var(--green)">${usable.length} 組</div>
-          <div class="sub">另有 ${near.length} 組逼近達標待濾網優化</div>
+          <div class="label">PRO 終審核准模擬策略</div>
+          <div class="val" style="color:var(--green)">${activeProb.length} / 4 市場</div>
+          <div class="sub">四大核心賽道大滿貫 · 另有 ${near.length} 組待OOS滿樣本</div>
         </div>
         <div class="kpi">
           <div class="label">目前最高不連續 3 年勝率</div>
@@ -294,6 +318,19 @@
       }).join("");
     }
 
+    function fmtLogSnapshot(market, r) {
+      if (market === "TW_50_1D") {
+        return `TWII ${r.twiiClose ?? "—"} · z3=${r.twiiZ3 ?? "—"}σ · SOX z3=${r.soxZ3 ?? "—"}σ · 背離=${r.zSpread ?? "—"}σ`;
+      }
+      if (market === "US_50_1D") {
+        return `SPX ${r.spxClose ?? "—"} · RSI2=${r.spxRsi2 ?? "—"} · VIX=${r.vixClose ?? "—"}`;
+      }
+      if (market === "CRYPTO_50_4H") {
+        return `BTC $${r.btcClose ?? "—"} · z6=${r.btcZ6 ?? "—"}σ · 廣度=${r.breadth50Pct ?? "—"}%`;
+      }
+      return `BTC $${r.btcClose ?? "—"} · 廣度=${r.breadth50Pct ?? "—"}%`;
+    }
+
     async function init() {
       const ts = Date.now();
       const [sumRes, rosRes, ledRes] = await Promise.all([
@@ -302,7 +339,7 @@
         fetch(`./forward_sandbox/ledger.json?t=${ts}`).then(r => r.json())
       ]);
       SUMMARY = sumRes;
-      renderKPIs(sumRes);
+      renderKPIs(sumRes, ledRes);
       renderTable();
 
       document.getElementById("roster-grid").innerHTML = (rosRes.members || []).map(m => `
@@ -318,10 +355,34 @@
 
       const g = ledRes.graduationCriteria || {};
       const activeList = ledRes.activeProbationStrategies || [];
+      const byMarket = Object.fromEntries(activeList.map(s => [s.market, s]));
+
+      const allPending = [];
+      const allOpen = [];
+      const allClosed = [];
+      const allLogs = [];
+
       const activeHtml = activeList.length
         ? activeList.map(st => {
-            const reg = st.liveProgress?.latestRegime || {};
-            const lstat = st.liveProgress?.stats || {};
+            const prog = st.liveProgress || {};
+            const reg = prog.latestRegime || {};
+            const lstat = prog.stats || {};
+            const acct = st.paperAccount || null;
+            const cur = acct?.currency || (st.market === "TW_50_1D" ? "TWD" : "USD");
+
+            for (const o of (prog.pendingOrders || [])) {
+              allPending.push({ ...o, _market: st.market, _id: st.id, _cur: cur });
+            }
+            for (const op of (prog.openPositions || [])) {
+              allOpen.push({ ...op, _market: st.market, _id: st.id, _cur: cur });
+            }
+            for (const ct of (prog.closedTrades || [])) {
+              allClosed.push({ ...ct, _market: st.market, _id: st.id, _cur: cur });
+            }
+            for (const lg of (prog.dailyCheckLog || [])) {
+              allLogs.push({ ...lg, _market: st.market, _id: st.id });
+            }
+
             const isUS = st.market === "US_50_1D";
             const isTW = st.market === "TW_50_1D";
             const isC4H = st.market === "CRYPTO_50_4H";
@@ -350,32 +411,25 @@
               const base = st.proVerifiedBaseline?.full7yrExAnte5Slot || {};
               const c14 = st.proVerifiedBaseline?.core14ExAnteFull || {};
               baseLine = `7年 Ex-Ante 基線：WR ${base.winRatePct ?? "—"}% / PF ${base.profitFactor ?? "—"} / Intraday MTM ${base.intradayLowMtmMddPct ?? "—"}% (n=${base.trades ?? "—"}) ｜ Core-14 主流幣：WR ${c14.winRatePct ?? "—"}% / 2xPF ${c14.stress2xPf ?? "—"}`;
-              regLine = `最新體制 (${reg.asOfClosedBar || "待同步"})：BTC $${reg.btcClose ?? "—"} · 50幣廣度 ${reg.breadth50Pct ?? "—"}% — ${reg.regimeNote || "等待每日 00:00 UTC 排程檢查"}`;
+              regLine = `最新體制 (${reg.asOfClosedBar || "待同步"})：BTC $${reg.btcClose ?? "—"} · 50幣廣度 ${reg.breadth50Pct ?? "—"}% — ${reg.regimeNote || "等待每日 08:05 TWT 排程檢查"}`;
             }
             const gOv = st.graduationCriteriaOverride || st.graduationOverride || {};
             const minCalDays = gOv.minCalendarDays ?? g.minCalendarDays ?? 30;
             const minTrades = gOv.minClosedForwardTrades ?? g.minClosedForwardTrades ?? 15;
             const minDays = gOv.minUniqueEntryDays ?? g.minUniqueEntryDays ?? 10;
-            const acct = st.paperAccount || null;
-            const fmtAmt = (cur, v) => {
-              const pfx = cur === "TWD" ? "NT$" : "US$";
-              return pfx + Number(v || 0).toLocaleString("en-US", { minimumFractionDigits: cur === "TWD" ? 0 : 2, maximumFractionDigits: cur === "TWD" ? 0 : 2 });
-            };
             let acctHtml = "";
             if (acct) {
-              const cur = acct.currency || "USD";
               const totalPnl = Number(acct.realizedPnl || 0) + Number(acct.unrealizedPnl || 0);
               const retPct = Number(acct.totalReturnPct || 0);
               const pnlCls = totalPnl > 0 ? "pos" : (totalPnl < 0 ? "neg" : "");
-              const pnlSign = totalPnl >= 0 ? "+" : "-";
               const retSign = retPct >= 0 ? "+" : "";
               acctHtml = `
                 <div class="mono" style="margin-top:8px; padding:8px 10px; border-radius:8px; background:rgba(15,23,42,0.55); border:1px solid rgba(56,189,248,0.22); font-size:12px; display:flex; flex-wrap:wrap; gap:14px; align-items:center;">
-                  <span>💰 模擬本金：<strong>${fmtAmt(cur, acct.initialCapital)}</strong></span>
-                  <span>總淨值：<strong style="color:#e0f2fe;">${fmtAmt(cur, acct.totalEquity)}</strong> (<span class="${pnlCls}">${retSign}${retPct.toFixed(2)}%</span>)</span>
-                  <span>現金：${fmtAmt(cur, acct.cash)}</span>
-                  <span>持倉市值：${fmtAmt(cur, acct.marketValue)}</span>
-                  <span>累計損益：<span class="${pnlCls}">${pnlSign}${fmtAmt(cur, Math.abs(totalPnl))}</span></span>
+                  <span>💰 模擬本金：<strong>${fmtMoney(cur, acct.initialCapital)}</strong></span>
+                  <span>總淨值：<strong style="color:#e0f2fe;">${fmtMoney(cur, acct.totalEquity)}</strong> (<span class="${pnlCls}">${retSign}${retPct.toFixed(2)}%</span>)</span>
+                  <span>現金：${fmtMoney(cur, acct.cash)}</span>
+                  <span>持倉市值：${fmtMoney(cur, acct.marketValue)}</span>
+                  <span>累計損益：<span class="${pnlCls}">${fmtSignedMoney(cur, totalPnl)}</span></span>
                 </div>
               `;
             }
@@ -383,7 +437,7 @@
               <div style="margin-top:12px; padding:12px 14px; border-radius:10px; background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.35);">
                 <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; align-items:center;">
                   <div><span class="badge b-pass">🏆 PRO 核准試營運 ($0 無實金)</span> <strong class="mono" style="color:#e0f2fe; margin-left:6px;">${st.id}</strong></div>
-                  <div class="mono" style="font-size:12px; color:#a7f3d0;">核准日期：${st.enrolledAt} · 狀態：${st.status}</div>
+                  <div class="mono" style="font-size:12px; color:#a7f3d0;">核准：${st.enrolledAt} · 最後檢查：${prog.lastCheckedAt || "待執行"} (TWT)</div>
                 </div>
                 <div style="font-size:12px; color:#cbd5e1; margin-top:6px;">${st.name}</div>
                 ${acctHtml}
@@ -394,21 +448,146 @@
                   ${regLine}
                 </div>
                 <div class="mono" style="font-size:11.5px; color:var(--muted); margin-top:6px;">
-                  前向進度：已運行 ${st.liveProgress?.calendarDaysElapsed ?? 0}/${minCalDays} 天 · 已平倉 ${lstat.closedCount ?? 0}/${minTrades} 筆 (${lstat.uniqueEntryDays ?? 0}/${minDays} 獨立日) · 掛單中 ${(st.liveProgress?.pendingOrders || []).length} · 持倉中 ${(st.liveProgress?.openPositions || []).length} · 熔斷：${lstat.killSwitchTriggered ? "🚨觸發" : "✅正常"}
+                  前向進度：已運行 ${prog.calendarDaysElapsed ?? 0}/${minCalDays} 天 · 已平倉 ${lstat.closedCount ?? 0}/${minTrades} 筆 (${lstat.uniqueEntryDays ?? 0}/${minDays} 獨立日) · 掛單中 ${(prog.pendingOrders || []).length} · 持倉中 ${(prog.openPositions || []).length} · 熔斷：${lstat.killSwitchTriggered ? "🚨觸發" : "✅正常"}
                 </div>
               </div>
             `;
           }).join("")
         : `<div style="font-size:12px; color:var(--muted); margin-top:8px;">尚無核准進入沙盒之策略。</div>`;
 
+      // Block 2: Live Trading Ledger (Pending / Open / Closed)
+      allClosed.sort((a, b) => String(b.exitDate || "").localeCompare(String(a.exitDate || "")) || String(b.entryDate || "").localeCompare(String(a.entryDate || "")));
+      const pendingHtml = allPending.length
+        ? `<table class="mini-table">
+            <thead><tr><th>市場 / 策略</th><th>標的</th><th>訊號棒</th><th>下單類型 / 觸發價</th><th>參考收盤</th></tr></thead>
+            <tbody>${allPending.map(o => {
+              const pxInfo = o.limitPrice ? `限價 ${o.limitPrice} (貫穿觸發 ${o.penetrationTrigger ?? "—"})` : (o.orderType || "NEXT_BAR_OPEN");
+              return `<tr>
+                <td class="mono">${o._market}<div style="font-size:11px;color:var(--muted)">${o._id}</div></td>
+                <td class="mono" style="font-weight:800;color:#fde68a;">${o.symbol}</td>
+                <td class="mono">${o.signalDate || o.signalBar || "—"}</td>
+                <td class="mono">${pxInfo}</td>
+                <td class="mono">${o.signalClose ?? "—"}</td>
+              </tr>`;
+            }).join("")}</tbody>
+          </table>`
+        : `<div class="empty-state">📌 目前 0 筆待成交掛單（四大市場均處於體制空手保護期，大盤轉強出現買點即自動掛單並推播 Discord）</div>`;
+
+      const openHtml = allOpen.length
+        ? `<table class="mini-table">
+            <thead><tr><th>市場 / 策略</th><th>標的</th><th>進場時間</th><th>股數/幣數</th><th>進場價 / 現價</th><th>投入 / 市值</th><th>未實現損益</th><th>硬停損價</th><th>持倉棒</th></tr></thead>
+            <tbody>${allOpen.map(p => {
+              const u = Number(p.unrealizedPnl || 0);
+              const uCls = u > 0 ? "pos" : (u < 0 ? "neg" : "");
+              return `<tr>
+                <td class="mono">${p._market}<div style="font-size:11px;color:var(--muted)">${p._id}</div></td>
+                <td class="mono" style="font-weight:800;color:#e0f2fe;">${p.symbol}</td>
+                <td class="mono">${p.entryDate || "—"}</td>
+                <td class="mono">${p.qty ?? "—"}</td>
+                <td class="mono">${p.entryPrice ?? "—"} / ${p.lastPrice ?? p.entryPrice ?? "—"}</td>
+                <td class="mono">${fmtMoney(p._cur, p.entryNotional)} / ${fmtMoney(p._cur, p.marketValue ?? p.entryNotional)}</td>
+                <td class="mono ${uCls}">${fmtSignedMoney(p._cur, u)}</td>
+                <td class="mono" style="color:var(--rose);">${p.stopPrice ?? "—"}</td>
+                <td class="mono">${p.barsHeld ?? 1}</td>
+              </tr>`;
+            }).join("")}</tbody>
+          </table>`
+        : `<div class="empty-state">🟢 目前 0 筆持倉（100% 虛擬現金空手避險中）</div>`;
+
+      const closedHtml = allClosed.length
+        ? `<table class="mini-table">
+            <thead><tr><th>市場 / 策略</th><th>標的</th><th>進場時間 / 價</th><th>出場時間 / 價</th><th>數量</th><th>淨損益 ($ / %)</th><th>持倉棒</th><th>出場原因</th></tr></thead>
+            <tbody>${allClosed.map(c => {
+              const ret = Number(c.netRetPct || 0);
+              const cls = ret > 0 ? "pos" : (ret < 0 ? "neg" : "");
+              return `<tr>
+                <td class="mono">${c._market}<div style="font-size:11px;color:var(--muted)">${c._id}</div></td>
+                <td class="mono" style="font-weight:800;">${c.symbol}</td>
+                <td class="mono">${c.entryDate} @ ${c.entryPrice}</td>
+                <td class="mono">${c.exitDate} @ ${c.exitPrice}</td>
+                <td class="mono">${c.qty ?? "—"}</td>
+                <td class="mono ${cls}">${fmtSignedMoney(c._cur, c.pnlAmt)} (${ret >= 0 ? "+" : ""}${ret.toFixed(2)}%)</td>
+                <td class="mono">${c.barsHeld ?? "—"}</td>
+                <td class="mono">${c.exitReason || "—"}</td>
+              </tr>`;
+            }).join("")}</tbody>
+          </table>`
+        : `<div class="empty-state">📜 尚無已平倉交易（模擬帳本於 2026-12-15/16 啟用，後續每筆平倉自動寫入並推播 Discord）</div>`;
+
+      // Block 3: 4-Market TWT Schedule Table
+      const schedSpecs = [
+        {
+          mkey: "TW_50_1D",
+          label: "🇹🇼 台股 1D",
+          closeTwt: "13:30",
+          cronTwt: "每日 <strong>14:30</strong><br/><span style='color:var(--muted)'>(+06:30 / 22:30 複核)</span>",
+          execRule: "收盤後掃描，次一交易日 <strong>09:00 開盤</strong>買賣（純開盤零限價，含 -10% 跌停鎖死遞延與 -14% 硬停損）",
+          discord: "#四部-股市模擬",
+        },
+        {
+          mkey: "US_50_1D",
+          label: "🇺🇸 美股 1D",
+          closeTwt: "冬令 05:00<br/>夏令 04:00",
+          cronTwt: "每日 <strong>06:30</strong><br/><span style='color:var(--muted)'>(+14:30 / 22:30 複核)</span>",
+          execRule: "收盤後掃描，次一交易日開盤（冬令 <strong>22:30</strong> / 夏令 <strong>21:30</strong>）買賣（純開盤零限價，-10% 停損）",
+          discord: "#四部-股市模擬",
+        },
+        {
+          mkey: "CRYPTO_50_1D",
+          label: "🪙 加密 1D",
+          closeTwt: "08:00<br/><span style='color:var(--muted)'>(00:00 UTC)</span>",
+          cronTwt: "每日 <strong>08:05</strong> 立即掃描<br/><span style='color:var(--muted)'>(+14:30 / 22:30 複核)</span>",
+          execRule: "產出 24h 有效 <strong>0.6 ATR 限價買單</strong>（貫穿 0.3% 成交）；收上 5MA 次日 08:00 開盤賣出，-11% 停損",
+          discord: "#四部-加密模擬",
+        },
+        {
+          mkey: "CRYPTO_50_4H",
+          label: "⚡ 加密 4H",
+          closeTwt: "每 4 小時收棒<br/><span style='color:var(--muted)'>(00/04/08/12/16/20:00)</span>",
+          cronTwt: "每日 6 次<br/><strong>00:05 / 04:05 / 08:05 / 12:05 / 16:05 / 20:05</strong>",
+          execRule: "收棒後 5 分鐘掃描，於<strong>下根 4H 開盤</strong>買賣（純開盤零限價），收上 SMA36 出場，-12% 停損",
+          discord: "#四部-加密模擬",
+        },
+      ];
+      const schedRowsHtml = schedSpecs.map(sp => {
+        const sObj = byMarket[sp.mkey];
+        const lchk = sObj?.liveProgress?.lastCheckedAt || "待執行";
+        const regActive = sObj?.liveProgress?.latestRegime?.regimeActiveForEntries;
+        const regPill = regActive ? `<span class="badge b-pass">🟢 允許進場</span>` : `<span class="badge b-near">🛡️ 空手避險</span>`;
+        return `<tr>
+          <td class="mono"><strong>${sp.label}</strong><div style="font-size:11px;color:var(--muted);">${sp.mkey}</div><div style="margin-top:4px;">${regPill}</div></td>
+          <td class="mono">${sp.closeTwt}</td>
+          <td class="mono">${sp.cronTwt}</td>
+          <td>${sp.execRule}</td>
+          <td class="mono">${sp.discord}<div style="font-size:11px;color:#a7f3d0;margin-top:4px;">上次檢查：<br/>${lchk} TWT</div></td>
+        </tr>`;
+      }).join("");
+
+      // Block 4: Recent 12 Scheduler Logs
+      allLogs.sort((a, b) => String(b.checkedAt || "").localeCompare(String(a.checkedAt || "")) || String(b.barDate || "").localeCompare(String(a.barDate || "")));
+      const topLogs = allLogs.slice(0, 12);
+      const logsHtml = topLogs.length
+        ? `<table class="mini-table">
+            <thead><tr><th>檢查時間 (TWT)</th><th>市場</th><th>對應 K 線棒</th><th>大盤指標快照</th><th>體制狀態</th><th>新掛單 / 持倉 / 平倉</th></tr></thead>
+            <tbody>${topLogs.map(r => `<tr>
+              <td class="mono">${r.checkedAt || "—"}</td>
+              <td class="mono">${r._market}</td>
+              <td class="mono">${r.barDate || "—"}</td>
+              <td class="mono">${fmtLogSnapshot(r._market, r)}</td>
+              <td>${r.regimeActive ? '<span class="pos">🟢 允許買進</span>' : '<span class="warn">🛡️ 空手保護</span>'}</td>
+              <td class="mono">${r.newOrdersCount ?? 0} / ${r.openPositionsCount ?? 0} / ${r.closedCount ?? 0}</td>
+            </tr>`).join("")}</tbody>
+          </table>`
+        : `<div class="empty-state">尚無排程檢查紀錄。</div>`;
+
       document.getElementById("sandbox-box").innerHTML = `
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; align-items:center;">
           <div>
             <strong>沙盒狀態</strong>：PRO 核准試營運中 <span class="mono" style="color:var(--green);font-weight:800;">${activeList.length}</span> 組 ｜
             已畢業實盤 <span class="mono" style="color:var(--cyan);font-weight:800;">${(ledRes.graduatedStrategies || []).length}</span> 組 ｜
-            歷史退件 <span class="mono" style="color:var(--red);font-weight:800;">${(ledRes.rejectedOrDecayedStrategies || []).length}</span> 組
+            歷史退件 <span class="mono" style="color:var(--rose);font-weight:800;">${(ledRes.rejectedOrDecayedStrategies || []).length}</span> 組
             <div style="font-size:12px; color:var(--muted); margin-top:4px;">
-              雙重畢業鎖：執行 ≥ ${g.minCalendarDays ?? 30} 天且累積 ≥ ${g.minClosedForwardTrades ?? 15} 筆（橫跨 ≥ ${g.minUniqueEntryDays ?? 10} 獨立日），勝率 ≥ ${g.minForwardWinRatePct ?? 65}%、PF ≥ ${g.minForwardProfitFactor ?? 1.35}、Intraday MTM ≤ ${g.maxIntradayMtmDrawdownPct ?? 12}%。
+              雙重畢業鎖：執行 ≥ ${g.minCalendarDays ?? 30} 天且累積 ≥ ${g.minClosedForwardTrades ?? 15} 筆（橫跨 ≥ ${g.minUniqueEntryDays ?? 10} 獨立日），勝率 ≥ ${g.minForwardWinRatePct ?? 65}%、PF ≥ ${g.minForwardProfitFactor ?? 1.35}、Intraday MTM ≤ ${g.maxIntradayMtmDrawdownPct ?? 12}%（加密 4H 採 60 天 / ≥20 筆）。
             </div>
           </div>
           <div class="mono" style="font-size:12px; color:#a7f3d0;">
@@ -416,6 +595,29 @@
           </div>
         </div>
         ${activeHtml}
+
+        <div class="sub-box">
+          <h3><span>📋 即時買賣與持倉明細（Live Trading Ledger）</span><span class="mono" style="font-size:11.5px; color:var(--muted);">掛單 ${allPending.length} · 持倉 ${allOpen.length} · 已平倉 ${allClosed.length}</span></h3>
+          <div style="font-size:12.5px; font-weight:700; color:#fde68a; margin-top:6px;">📌 待成交掛單（${allPending.length} 筆）</div>
+          ${pendingHtml}
+          <div style="font-size:12.5px; font-weight:700; color:#6ee7b7; margin-top:12px;">🟢 持有中部位（${allOpen.length} 筆）</div>
+          ${openHtml}
+          <div style="font-size:12.5px; font-weight:700; color:#93c5fd; margin-top:12px;">📜 歷史已平倉買賣明細（${allClosed.length} 筆）</div>
+          ${closedHtml}
+        </div>
+
+        <div class="sub-box">
+          <h3><span>⏰ 四大市場自動排程與買賣時間表（台灣時間 TWT · 0% AI 額度）</span><span class="mono" style="font-size:11.5px; color:#a7f3d0;">GitHub Actions 全自動運作</span></h3>
+          <table class="mini-table">
+            <thead><tr><th>市場 / 狀態</th><th>K 線收盤 (TWT)</th><th>雲端掃描排程 (TWT)</th><th>實際買賣與停損執行規則</th><th>Discord / 最後檢查時間</th></tr></thead>
+            <tbody>${schedRowsHtml}</tbody>
+          </table>
+        </div>
+
+        <div class="sub-box">
+          <h3><span>🧾 最近自動排程掃描紀錄（最近 ${topLogs.length} 筆）</span><span class="mono" style="font-size:11.5px; color:var(--muted);">來自 forward_sandbox/ledger.json 即時遙測</span></h3>
+          ${logsHtml}
+        </div>
       `;
     }
 

@@ -26,19 +26,25 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Run Native 4H USD0 Forward Probation Check (0% AI Quota)
+      - name: Run Native 4H & 08:05 TWT Crypto 1D Forward Probation Check (0% AI Quota)
         env:
           DISCORD_WEBHOOK_DIV4_CRYPTO: ${{ secrets.DISCORD_WEBHOOK_DIV4_CRYPTO }}
-        run: python3 scripts/forward_probation_runner.py --only-4h
+        run: |
+          UTC_HOUR=$(date -u +%H)
+          if [ "$UTC_HOUR" = "00" ]; then
+            python3 scripts/forward_probation_runner.py --only-crypto
+          else
+            python3 scripts/forward_probation_runner.py --only-4h
+          fi
 
-      - name: Commit and Push 4H Probation Ledger
+      - name: Commit and Push Crypto Probation Ledger
         run: |
           git config user.name "Quant Lab Bot (Division 4)"
           git config user.email "quant-lab-bot@users.noreply.github.com"
           git add forward_sandbox/ledger.json
           if ! git diff --cached --quiet; then
             git pull --rebase origin main
-            git commit -m "chore(4h-probation): native 4H bar check for CRYPTO4H_G11 (USD0 sandbox)"
+            git commit -m "chore(crypto-probation): scheduled 4H/1D check for Div 4 crypto USD0 sandbox"
             git push
           else
             echo "No 4H probation ledger changes."
