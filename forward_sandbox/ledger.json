@@ -93,7 +93,7 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-17 10:44:09",
+        "lastCheckedAt": "2026-12-17 14:30:45",
         "calendarDaysElapsed": 2,
         "latestRegime": {
           "asOfClosedBar": "2026-12-16",
@@ -290,7 +290,7 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-17 10:44:17",
+        "lastCheckedAt": "2026-12-17 14:30:50",
         "calendarDaysElapsed": 1,
         "latestRegime": {
           "asOfClosedBar": "2026-12-16",
@@ -494,15 +494,15 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-17 10:44:23",
+        "lastCheckedAt": "2026-12-17 14:30:56",
         "calendarDaysElapsed": 1,
         "latestRegime": {
           "asOfClosedBar": "2026-12-17",
-          "twiiClose": 38044.07,
-          "twiiZ3": 0.437,
+          "twiiClose": 38267.23,
+          "twiiZ3": 0.528,
           "soxClose": 9369.93,
           "soxZ3": 0.231,
-          "zSpread": -0.206,
+          "zSpread": -0.297,
           "twBull50Gt200": false,
           "soxBullGt200": false,
           "regimeActiveForEntries": false,
@@ -769,14 +769,14 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-17 10:44:41",
-        "calendarDaysElapsed": 0,
+        "lastCheckedAt": "2026-12-17 14:31:13",
+        "calendarDaysElapsed": 1,
         "latestRegime": {
-          "asOfClosedBar": "2026-12-17 04:00",
-          "btcClose": 44038.03,
-          "btcSma1200": 69385.2,
-          "btcSma300": 62605.81,
-          "btcZ6": -0.131,
+          "asOfClosedBar": "2026-12-17 08:00",
+          "btcClose": 45107.17,
+          "btcSma1200": 69360.99,
+          "btcSma300": 62485.69,
+          "btcZ6": 0.133,
           "breadth50Pct": 2.0,
           "btcBull": false,
           "regimeActiveForEntries": false,
@@ -880,6 +880,17 @@
             "newOrdersCount": 0,
             "openPositionsCount": 0,
             "closedCount": 0
+          },
+          {
+            "barDate": "2026-12-17 08:00",
+            "checkedAt": "2026-12-17 14:31:13",
+            "btcClose": 45107.17,
+            "btcZ6": 0.133,
+            "breadth50Pct": 2.0,
+            "regimeActive": false,
+            "newOrdersCount": 0,
+            "openPositionsCount": 0,
+            "closedCount": 0
           }
         ]
       },
@@ -939,6 +950,13 @@
           },
           {
             "barDate": "2026-12-17 04:00",
+            "equity": 15000.0,
+            "cash": 15000.0,
+            "marketValue": 0.0,
+            "returnPct": 0.0
+          },
+          {
+            "barDate": "2026-12-17 08:00",
             "equity": 15000.0,
             "cash": 15000.0,
             "marketValue": 0.0,
