@@ -93,7 +93,7 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-20 02:39:16",
+        "lastCheckedAt": "2026-12-20 06:30:45",
         "calendarDaysElapsed": 4,
         "latestRegime": {
           "asOfClosedBar": "2026-12-18",
@@ -324,7 +324,7 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-20 02:39:23",
+        "lastCheckedAt": "2026-12-20 06:30:53",
         "calendarDaysElapsed": 4,
         "latestRegime": {
           "asOfClosedBar": "2026-12-18",
@@ -594,7 +594,7 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-20 02:39:28",
+        "lastCheckedAt": "2026-12-20 06:31:01",
         "calendarDaysElapsed": 4,
         "latestRegime": {
           "asOfClosedBar": "2026-12-18",
@@ -917,14 +917,14 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-20 02:39:41",
+        "lastCheckedAt": "2026-12-20 06:31:15",
         "calendarDaysElapsed": 3,
         "latestRegime": {
-          "asOfClosedBar": "2026-12-19 20:00",
-          "btcClose": 47248.03,
-          "btcSma1200": 69033.64,
-          "btcSma300": 60782.62,
-          "btcZ6": 0.884,
+          "asOfClosedBar": "2026-12-20 00:00",
+          "btcClose": 46925.65,
+          "btcSma1200": 69016.65,
+          "btcSma300": 60682.56,
+          "btcZ6": 0.533,
           "breadth50Pct": 4.1,
           "btcBull": false,
           "regimeActiveForEntries": false,
@@ -1204,6 +1204,17 @@
             "newOrdersCount": 0,
             "openPositionsCount": 0,
             "closedCount": 0
+          },
+          {
+            "barDate": "2026-12-20 00:00",
+            "checkedAt": "2026-12-20 06:31:15",
+            "btcClose": 46925.65,
+            "btcZ6": 0.533,
+            "breadth50Pct": 4.1,
+            "regimeActive": false,
+            "newOrdersCount": 0,
+            "openPositionsCount": 0,
+            "closedCount": 0
           }
         ]
       },
@@ -1358,6 +1369,13 @@
             "cash": 15000.0,
             "marketValue": 0.0,
             "returnPct": 0.0
+          },
+          {
+            "barDate": "2026-12-20 00:00",
+            "equity": 15000.0,
+            "cash": 15000.0,
+            "marketValue": 0.0,
+            "returnPct": 0.0
           }
         ]
       }
@@ -1418,8 +1436,8 @@
   ],
   "discordState": {
     "lastDailyDigestDate": {
-      "stock": "2026-12-19",
-      "crypto": "2026-12-19"
+      "stock": "2026-12-20",
+      "crypto": "2026-12-20"
     }
   }
 }
