@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19 22:30:47",
+  "generatedAt": "2026-12-20 02:39:12",
   "timezone": "Asia/Taipei",
   "engineVersion": "v3.3",
   "division": "第四事業部：跨市場量化策略研究院（Quant Strategy Lab）",
@@ -8,8 +8,8 @@
     "crypto-alpha-warroom"
   ],
   "polling": {
-    "runCount": 43,
-    "lastPollAt": "2026-12-19 22:30:47",
+    "runCount": 44,
+    "lastPollAt": "2026-12-20 02:39:12",
     "status": "NEEDS_NEXT_GEN_HYPOTHESIS_EXPANSION (v3.3 · 待解鎖: CRYPTO_50_1D, CRYPTO_50_4H)",
     "queueTotal": 71,
     "queueCompleted": 71,
@@ -24,7 +24,7 @@
       "CRYPTO_50_4H": []
     },
     "quotaGuard": {
-      "checkedAt": "2026-12-19 22:30:14",
+      "checkedAt": "2026-12-20 02:38:49",
       "source": "github_raw_rpg_state",
       "reserve5hPct": 5.0,
       "reserveWeeklyPct": 10.0,
@@ -2601,7 +2601,7 @@
       ],
       "verdict": "REJECT_CONTINUE_SEARCH",
       "verdict_note": "3年全訊號勝率 69.67% (<70%)；3年 PF=1.36 (<1.60) / Exp=0.676%；Ex-Ante 5檔組合不達標 (WR 62.07%, PF 0.94, Intraday MTM MDD 27.78%)；2x嚴苛滑價壓力失敗 (PF 1.16, Exp 0.326%)；單一年度最低勝率 50.0% (<60%)；單一年度盈虧崩壞 (最低 PF 0.31 < 1.15 / Exp -4.197%)；僅 1/3 年 ≥68% 勝率；2024跳年防禦失敗 (WR 61.04%, PF 0.81, n=77)；全歷史長週期不達標 (n=267, WR 66.29%, PF 1.2, Intraday MTM MDD 40.27%)；真Ex-Ante 3×3高原不穩 (0/9 格達68%/1.60，最低 WR 55.29%, PF 0.74)；Core-14 主流老幣 2x滑價未達標 (3yr n=60 PF=1.02, Full PF=0.82 < 1.30)",
-      "testedAt": "2026-12-19 22:30:44"
+      "testedAt": "2026-12-20 02:39:10"
     },
     {
       "id": "US50_G2_CONSEC3_ATR_VIX",
@@ -7717,7 +7717,7 @@
       ],
       "verdict": "REJECT_CONTINUE_SEARCH",
       "verdict_note": "3年全訊號勝率 64.05% (<70%)；3年 PF=1.16 (<1.60) / Exp=0.488%；Ex-Ante 5檔組合不達標 (WR 60.74%, PF 1.01, Intraday MTM MDD 46.64%)；2x嚴苛滑價壓力失敗 (PF 1.04, Exp 0.138%)；單一年度最低勝率 57.95% (<60%)；單一年度盈虧崩壞 (最低 PF 0.83 < 1.15 / Exp -0.455%)；僅 1/3 年 ≥68% 勝率；2024跳年防禦失敗 (WR 59.01%, PF 0.98, n=222)；全歷史長週期不達標 (n=732, WR 61.07%, PF 1.08, Intraday MTM MDD 56.25%)；Ex-Ante 2026 OOS 崩退 (WR 55.56%, PF 0.92, n=36)；真Ex-Ante 3×3高原不穩 (0/9 格達68%/1.60，最低 WR 59.35%, PF 0.98)；Core-14 主流老幣 2x滑價未達標 (3yr n=142 PF=1.29, Full PF=1.27 < 1.30)",
-      "testedAt": "2026-12-19 22:30:45"
+      "testedAt": "2026-12-20 02:39:10"
     },
     {
       "id": "CRYPTO50_G2_BB_RECLAIM_ATR",
@@ -8092,7 +8092,7 @@
       ],
       "verdict": "REJECT_CONTINUE_SEARCH",
       "verdict_note": "3年全訊號勝率 51.69% (<70%)；3年 PF=0.69 (<1.60) / Exp=-1.502%；Ex-Ante 5檔組合不達標 (WR 52.13%, PF 0.72, Intraday MTM MDD 37.58%)；2x嚴苛滑價壓力失敗 (PF 0.63, Exp -1.852%)；單一年度最低勝率 45.45% (<60%)；單一年度盈虧崩壞 (最低 PF 0.42 < 1.15 / Exp -3.537%)；僅 0/3 年 ≥68% 勝率；2024跳年防禦失敗 (WR 48.55%, PF 0.71, n=138)；全歷史長週期不達標 (n=386, WR 50.52%, PF 0.67, Intraday MTM MDD 49.37%)；Ex-Ante 2026 OOS 崩退 (WR 30.77%, PF 0.09, n=13)；真Ex-Ante 3×3高原不穩 (0/9 格達68%/1.60，最低 WR 46.91%, PF 0.62)；Core-14 主流老幣 2x滑價未達標 (3yr n=64 PF=0.63, Full PF=0.61 < 1.30)",
-      "testedAt": "2026-12-19 22:30:46"
+      "testedAt": "2026-12-20 02:39:11"
     },
     {
       "id": "CRYPTO50_G3_RS_DEEP_DIP_ATR",
@@ -8467,7 +8467,7 @@
       ],
       "verdict": "NEAR_TARGET_ITERATE",
       "verdict_note": "3年樣本僅 36 筆 (<60)；Ex-Ante 5檔組合樣本僅 33 筆 (<40)；單一年度最低勝率 50.0% (<60%)；單一年度盈虧崩壞 (最低 PF 0.91 < 1.15 / Exp -0.376%)；僅 1/3 年 ≥68% 勝率；2024跳年防禦失敗 (WR 51.85%, PF 0.69, n=54)；全歷史長週期不達標 (n=119, WR 65.55%, PF 1.42, Intraday MTM MDD 17.57%)；真Ex-Ante 3×3高原不穩 (2/9 格達68%/1.60，最低 WR 53.85%, PF 1.25)；Core-14 主流老幣 2x滑價未達標 (3yr n=14 PF=1.72, Full PF=1.75 < 1.30)",
-      "testedAt": "2026-12-19 22:30:47"
+      "testedAt": "2026-12-20 02:39:12"
     },
     {
       "id": "CRYPTO50_G3_RIGHT_FOOT_BTC",
