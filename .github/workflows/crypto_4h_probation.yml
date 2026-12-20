@@ -49,8 +49,8 @@ jobs:
           git config user.email "quant-lab-bot@users.noreply.github.com"
           git add forward_sandbox/ledger.json
           if ! git diff --cached --quiet; then
-            git pull --rebase origin main
             git commit -m "chore(crypto-probation): scheduled 4H/1D check for Div 4 crypto USD0 sandbox"
+            git pull --rebase origin main
             git push
           else
             echo "No 4H probation ledger changes."
