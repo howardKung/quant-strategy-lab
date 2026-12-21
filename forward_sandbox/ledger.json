@@ -93,7 +93,7 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-21 14:30:46",
+        "lastCheckedAt": "2026-12-21 22:31:00",
         "calendarDaysElapsed": 6,
         "latestRegime": {
           "asOfClosedBar": "2026-12-20",
@@ -358,15 +358,15 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-21 14:30:53",
-        "calendarDaysElapsed": 5,
+        "lastCheckedAt": "2026-12-21 22:31:06",
+        "calendarDaysElapsed": 6,
         "latestRegime": {
-          "asOfClosedBar": "2026-12-18",
-          "spxClose": 7301.33,
-          "spxRsi2": 92.2,
+          "asOfClosedBar": "2026-12-21",
+          "spxClose": 7357.82,
+          "spxRsi2": 94.6,
           "spxBullAlign2050200": false,
-          "vixClose": 17.39,
-          "vixSpikeRatio": 0.759,
+          "vixClose": 17.36,
+          "vixSpikeRatio": 0.773,
           "regimeActiveForEntries": false,
           "regimeNote": "🛡️ SPX 未達多頭排列(20>50>200MA)，體制空手保護（0 曝險）"
         },
@@ -449,6 +449,18 @@
             "shadowLeanSignalsCount": 0,
             "openPositionsCount": 0,
             "closedCount": 0
+          },
+          {
+            "barDate": "2026-12-21",
+            "checkedAt": "2026-12-21 22:31:06",
+            "spxClose": 7357.82,
+            "spxRsi2": 94.6,
+            "vixClose": 17.36,
+            "regimeActive": false,
+            "newOrdersCount": 0,
+            "shadowLeanSignalsCount": 0,
+            "openPositionsCount": 0,
+            "closedCount": 0
           }
         ]
       },
@@ -522,6 +534,13 @@
           },
           {
             "barDate": "2026-12-18",
+            "equity": 30000.0,
+            "cash": 30000.0,
+            "marketValue": 0.0,
+            "returnPct": 0.0
+          },
+          {
+            "barDate": "2026-12-21",
             "equity": 30000.0,
             "cash": 30000.0,
             "marketValue": 0.0,
@@ -628,7 +647,7 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-21 14:30:59",
+        "lastCheckedAt": "2026-12-21 22:31:12",
         "calendarDaysElapsed": 5,
         "latestRegime": {
           "asOfClosedBar": "2026-12-21",
@@ -971,7 +990,7 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-21 20:05:33",
+        "lastCheckedAt": "2026-12-21 22:31:25",
         "calendarDaysElapsed": 5,
         "latestRegime": {
           "asOfClosedBar": "2026-12-21 16:00",
