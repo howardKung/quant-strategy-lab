@@ -93,7 +93,7 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-21 23:55:34",
+        "lastCheckedAt": "2026-12-22 06:10:18",
         "calendarDaysElapsed": 6,
         "latestRegime": {
           "asOfClosedBar": "2026-12-20",
@@ -358,15 +358,15 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-21 23:55:46",
+        "lastCheckedAt": "2026-12-22 06:10:25",
         "calendarDaysElapsed": 6,
         "latestRegime": {
           "asOfClosedBar": "2026-12-21",
-          "spxClose": 7360.22,
-          "spxRsi2": 94.7,
+          "spxClose": 7349.16,
+          "spxRsi2": 94.3,
           "spxBullAlign2050200": false,
-          "vixClose": 17.27,
-          "vixSpikeRatio": 0.769,
+          "vixClose": 17.0,
+          "vixSpikeRatio": 0.758,
           "regimeActiveForEntries": false,
           "regimeNote": "🛡️ SPX 未達多頭排列(20>50>200MA)，體制空手保護（0 曝險）"
         },
@@ -647,15 +647,15 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-21 23:55:56",
+        "lastCheckedAt": "2026-12-22 06:10:32",
         "calendarDaysElapsed": 6,
         "latestRegime": {
           "asOfClosedBar": "2026-12-21",
-          "twiiClose": 39520.69,
-          "twiiZ3": 1.22,
+          "twiiClose": 38437.38,
+          "twiiZ3": 1.104,
           "soxClose": 10194.41,
           "soxZ3": 1.521,
-          "zSpread": 0.301,
+          "zSpread": 0.417,
           "twBull50Gt200": false,
           "soxBullGt200": false,
           "regimeActiveForEntries": false,
@@ -990,7 +990,7 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-22 04:05:39",
+        "lastCheckedAt": "2026-12-22 06:10:49",
         "calendarDaysElapsed": 5,
         "latestRegime": {
           "asOfClosedBar": "2026-12-22 00:00",
@@ -1718,8 +1718,8 @@
   ],
   "discordState": {
     "lastDailyDigestDate": {
-      "stock": "2026-12-21",
-      "crypto": "2026-12-21"
+      "stock": "2026-12-22",
+      "crypto": "2026-12-22"
     }
   }
 }
