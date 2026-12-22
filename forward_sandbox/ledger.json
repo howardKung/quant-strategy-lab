@@ -93,7 +93,7 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-22 14:30:47",
+        "lastCheckedAt": "2026-12-22 22:27:44",
         "calendarDaysElapsed": 7,
         "latestRegime": {
           "asOfClosedBar": "2026-12-21",
@@ -375,8 +375,8 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-22 14:30:54",
-        "calendarDaysElapsed": 6,
+        "lastCheckedAt": "2026-12-22 22:27:54",
+        "calendarDaysElapsed": 7,
         "latestRegime": {
           "asOfClosedBar": "2026-12-21",
           "spxClose": 7349.16,
@@ -664,7 +664,7 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-22 14:31:01",
+        "lastCheckedAt": "2026-12-22 22:28:03",
         "calendarDaysElapsed": 6,
         "latestRegime": {
           "asOfClosedBar": "2026-12-22",
@@ -1027,7 +1027,7 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-22 20:05:31",
+        "lastCheckedAt": "2026-12-22 22:28:20",
         "calendarDaysElapsed": 6,
         "latestRegime": {
           "asOfClosedBar": "2026-12-22 16:00",
