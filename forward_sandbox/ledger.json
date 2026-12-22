@@ -93,8 +93,8 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-22 08:05:41",
-        "calendarDaysElapsed": 6,
+        "lastCheckedAt": "2026-12-22 11:28:33",
+        "calendarDaysElapsed": 7,
         "latestRegime": {
           "asOfClosedBar": "2026-12-21",
           "btcClose": 45047.52,
@@ -375,7 +375,7 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-22 06:31:01",
+        "lastCheckedAt": "2026-12-22 11:28:41",
         "calendarDaysElapsed": 6,
         "latestRegime": {
           "asOfClosedBar": "2026-12-21",
@@ -664,15 +664,15 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-22 06:31:09",
+        "lastCheckedAt": "2026-12-22 11:28:49",
         "calendarDaysElapsed": 6,
         "latestRegime": {
-          "asOfClosedBar": "2026-12-21",
-          "twiiClose": 38437.38,
-          "twiiZ3": 1.104,
-          "soxClose": 10194.41,
-          "soxZ3": 1.521,
-          "zSpread": 0.417,
+          "asOfClosedBar": "2026-12-22",
+          "twiiClose": 39243.28,
+          "twiiZ3": 0.534,
+          "soxClose": 10125.62,
+          "soxZ3": 0.879,
+          "zSpread": 0.344,
           "twBull50Gt200": false,
           "soxBullGt200": false,
           "regimeActiveForEntries": false,
@@ -774,6 +774,19 @@
             "openPositionsCount": 0,
             "openTechCount": 0,
             "closedCount": 0
+          },
+          {
+            "barDate": "2026-12-22",
+            "checkedAt": "2026-12-22 11:28:49",
+            "twiiClose": 39243.28,
+            "twiiZ3": 0.534,
+            "soxZ3": 0.879,
+            "zSpread": 0.344,
+            "regimeActive": false,
+            "newOrdersCount": 0,
+            "openPositionsCount": 0,
+            "openTechCount": 0,
+            "closedCount": 0
           }
         ]
       },
@@ -861,6 +874,13 @@
           },
           {
             "barDate": "2026-12-21",
+            "equity": 1000000.0,
+            "cash": 1000000.0,
+            "marketValue": 0.0,
+            "returnPct": 0.0
+          },
+          {
+            "barDate": "2026-12-22",
             "equity": 1000000.0,
             "cash": 1000000.0,
             "marketValue": 0.0,
@@ -1007,7 +1027,7 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-22 10:02:21",
+        "lastCheckedAt": "2026-12-22 11:29:06",
         "calendarDaysElapsed": 5,
         "latestRegime": {
           "asOfClosedBar": "2026-12-22 04:00",
