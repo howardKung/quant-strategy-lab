@@ -285,7 +285,9 @@
             "returnPct": 0.0
           }
         ]
-      }
+      },
+      "universeSize": 50,
+      "universeNote": "鎖定高品質前 50 主流幣池（刻意避開第 51-100 名短命山寨尾端風險）"
     },
     {
       "id": "US50_G7R_B2050_BR2_15_RS5_VSP12_OPEN_H5",
@@ -626,7 +628,9 @@
             "returnPct": 0.0
           }
         ]
-      }
+      },
+      "universeSize": 100,
+      "universeNote": "已擴編至 S&P 100 全產業 100 檔；擴池重審 Ex-Ante 5檔 78.3%/PF 2.34/MTM 8.0%/3×3 9/9/Ex26 68.8%(n=32) 仍健壯（Raw 3yr 69.0% 誠實標註）"
     },
     {
       "id": "TW50_G9_VN_A50_BZ08_Z10_OPEN_H10",
@@ -983,7 +987,9 @@
             "returnPct": 0.0
           }
         ]
-      }
+      },
+      "universeSize": 80,
+      "universeNote": "已擴編至台股 80 檔（台灣50＋高流動性中型30）；擴池重審大躍進：3yr 73.8%/PF 2.48、Ex-Ante 5檔 80.8%/PF 4.60/MTM 10.2%、熊市4.0%、3×3 9/9 全過"
     },
     {
       "id": "CRYPTO4H_G11_B40_K125_Z12_V20_RS_S36",
@@ -1973,7 +1979,9 @@
             "returnPct": 0.0
           }
         ]
-      }
+      },
+      "universeSize": 50,
+      "universeNote": "鎖定高品質前 50 主流幣池（刻意避開第 51-100 名短命山寨尾端風險）"
     }
   ],
   "graduatedStrategies": [],

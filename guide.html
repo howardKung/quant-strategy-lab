@@ -601,6 +601,23 @@
           </div>
         </div>
       </div>
+
+      <!-- Live Tiered Watchlist Viewer -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>📋 四部完整監控名單池（共 230 檔 · 分級擴編）</h2>
+            <p class="lead">依各市場特性量身配置：美股 100 檔（S&amp;P 100）｜台股 80 檔（台灣50＋高流動性中型30）｜加密鎖定前 50 主流幣</p>
+          </div>
+        </div>
+        <div class="preset-row" id="wl-tabs">
+          <button class="preset-btn" data-wl="US_100" style="border-color: var(--cyan);">🇺🇸 美股 100 檔</button>
+          <button class="preset-btn" data-wl="TW_80">🇹🇼 台股 80 檔</button>
+          <button class="preset-btn" data-wl="CRYPTO_50">🪙 加密 50 檔</button>
+        </div>
+        <div id="wl-meta" style="font-size:12.5px; color:var(--muted); margin-bottom:10px;">讀取最新監控名單中...</div>
+        <div id="wl-chips" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+      </div>
     </section>
 
     <footer>
@@ -627,7 +644,7 @@
         title: 'STEP 1｜💡 提出點子（研究假說佇列）',
         analogy: '就像駕訓班老師先設計一套「安全轉彎 SOP」：什麼天氣才出門、什麼時候踩油門、遇到危險立刻煞車。',
         why: '拒絕憑感覺喊多喊空！每個點子都寫成明確的數學規則，100% 純現貨、零槓桿。',
-        now: '目前累積 95 組假說（含最新 Gen-12 的 24 組新點子），正由排程自動測試中。'
+        now: '目前累積 95 組假說（含最新 Gen-12 的 24 組新點子），並在美股 100 檔 / 台股 80 檔 / 加密 50 檔分級大池上自動測試。'
       },
       {
         title: 'STEP 2｜🧪 14 關魔鬼筆試（純程式回測引擎）',
@@ -645,7 +662,7 @@
         title: 'STEP 4｜🎮 虛擬本金實習（$0 真實資金模擬盤）',
         analogy: '拿到實習駕照後，先開「不花真錢的教練車」上真實馬路跑幾個月，看實際路況跟筆試成績一不一樣。',
         why: '四個市場各自有獨立假錢帳戶（台股 NT$100萬、美股 US$3萬、加密 1D & 4H 各 US$1.5萬），完全不承擔真實虧損。',
-        now: '四大冠軍全數服役中！市場體制偏弱時會自動空手保護本金，零虧損待機。'
+        now: '四大冠軍全數服役中（監控美股 100 / 台股 80 / 加密 50 檔）！市場偏弱時會自動空手保護本金。'
       },
       {
         title: 'STEP 5｜📣 Discord 戰報＆公開戰情網',
@@ -685,10 +702,10 @@
     const timelineEvents = [
       { time: '00:05', tag: '加密 4H', title: '⚡ 加密 4H 巡檢（凌晨盤）', desc: '檢查剛剛收完的 4H K 線：有沒有觸發硬停損、該不該平倉、或出現新的 24h 急殺買點。有交易才發 Discord。' },
       { time: '04:05', tag: '加密 4H', title: '⚡ 加密 4H 巡檢（清晨盤）', desc: '全天候 24/7 盯盤，確認 50 檔加密幣最新狀態與 BTC 穩盤指標，記錄到虛擬帳本。' },
-      { time: '06:30', tag: '美股＋研發＋晨報', title: '🇺🇸 美股收盤結算 ＋ 研發輪詢 ＋ 每日晨報', desc: '美股剛收盤！① 幫美股虛擬帳戶結算並檢查明天要不要買賣；② 跑 4 組 Gen-12 新假說回測；③ 發送「#四部-股市模擬」與「#四部-加密模擬」每日晨報！' },
+      { time: '06:30', tag: '美股＋研發＋晨報', title: '🇺🇸 美股 100 檔收盤結算 ＋ 研發輪詢 ＋ 每日晨報', desc: '美股剛收盤！① 掃描 100 檔美股幫虛擬帳戶結算並檢查明天要不要買賣；② 跑 4 組 Gen-12 新假說回測；③ 發送「#四部-股市模擬」與「#四部-加密模擬」每日晨報！' },
       { time: '08:05', tag: '加密 1D+4H', title: '🪙 加密日線換日結算（最關鍵！）', desc: '幣安 UTC 00:00 剛好是台灣早上 8 點！同步結算「加密 1D 日線」與「加密 4H」兩套虛擬帳戶。' },
       { time: '12:05', tag: '加密 4H', title: '⚡ 加密 4H 巡檢（午間盤）', desc: '午休時間自動巡檢 4H K 線，更新戰情網頁上的最新淨值與檢查紀錄。' },
-      { time: '14:30', tag: '台股＋研發', title: '🇹🇼 台股收盤結算 ＋ 午間研發輪詢', desc: '台股 13:30 收盤且資料穩定！① 幫台股 100 萬虛擬帳戶結算，檢查台股與費半背離訊號；② 再跑 4 組 Gen-12 研發假說。' },
+      { time: '14:30', tag: '台股＋研發', title: '🇹🇼 台股 80 檔收盤結算 ＋ 午間研發輪詢', desc: '台股 13:30 收盤且資料穩定！① 掃描 80 檔台股幫 100 萬虛擬帳戶結算，檢查台股與費半背離訊號；② 再跑 4 組 Gen-12 研發假說。' },
       { time: '16:05', tag: '加密 4H', title: '⚡ 加密 4H 巡檢（下午盤）', desc: '檢查 4H 急殺與出場訊號，全程由 GitHub Actions 純 Python 免費自動執行。' },
       { time: '20:05', tag: '加密 4H', title: '⚡ 加密 4H 巡檢（晚間盤）', desc: '晚間 4H 收棒巡檢，同步刷新公開戰情看板。' },
       { time: '22:30', tag: '晚間研發', title: '🧪 晚間研發輪詢（每日第 3 輪）', desc: '再測試 4 組 Gen-12 新假說（一天共測 12 組），檢查額度安全閘門，完全不消耗 AI 額度！' }
@@ -784,7 +801,7 @@
       else if (name === 'golden') { gTrend.checked = true; gBreadth.checked = true; gDip.checked = true; gSafe.checked = true; }
       updateSim();
     }
-    document.querySelectorAll('.preset-btn').forEach(b => b.addEventListener('click', () => applyPreset(b.dataset.preset)));
+    document.querySelectorAll('.preset-btn[data-preset]').forEach(b => b.addEventListener('click', () => applyPreset(b.dataset.preset)));
     applyPreset('today');
 
     // ---------- Tab 4: Glossary (includes Gen!) ----------
@@ -815,12 +832,34 @@
       glossaryGrid.appendChild(btn);
     });
 
+    // ---------- Live Watchlist Viewer ----------
+    let wlData = { US_100: [], TW_80: [], CRYPTO_50: [] };
+    let activeWl = 'US_100';
+    const wlMetaMap = {
+      US_100: '🇺🇸 美股 100 檔：S&P 100 跨產業大型權值股（科技、半導體、金融、醫療、消費、工業、能源、公用事業）',
+      TW_80: '🇹🇼 台股 80 檔：台灣 50 ＋ 高流動性跨產業中型 30 檔（半導體、AI 電子、金融、重電機械、傳產、航運、生技）',
+      CRYPTO_50: '🪙 加密 50 檔：幣安前 50 高流動性主流幣池（刻意鎖定 50 檔，避開第 51～100 名短命山寨尾端風險）'
+    };
+    function renderWatchlist(key) {
+      activeWl = key;
+      document.querySelectorAll('#wl-tabs button').forEach(b => {
+        b.style.borderColor = b.dataset.wl === key ? 'var(--cyan)' : 'var(--border)';
+        b.style.background = b.dataset.wl === key ? 'rgba(56, 189, 248, 0.16)' : 'var(--panel-2)';
+      });
+      const arr = wlData[key] || [];
+      document.getElementById('wl-meta').textContent = `${wlMetaMap[key] || ''}（共 ${arr.length} 檔）`;
+      document.getElementById('wl-chips').innerHTML = arr.length
+        ? arr.map(sym => `<span class="mono" style="font-size:12px; padding:4px 8px; border-radius:8px; background:rgba(15,23,42,0.85); border:1px solid var(--border); color:#cbd5e1;">${sym}</span>`).join('')
+        : '<span style="font-size:12.5px; color:var(--muted);">名單同步中，請稍後重新整理...</span>';
+    }
+    document.querySelectorAll('#wl-tabs button').forEach(b => b.addEventListener('click', () => renderWatchlist(b.dataset.wl)));
+
     // ---------- Live Data Auto-Sync (never goes stale!) ----------
     const fallbackAccounts = [
-      { label: '🇹🇼 台股 1D', eq: 'NT$1,000,000', ret: '+0.00%', status: '🛡️ 空手保護中' },
-      { label: '🇺🇸 美股 1D', eq: 'US$30,000.00', ret: '+0.00%', status: '🛡️ 空手保護中' },
-      { label: '🪙 加密 1D', eq: 'US$15,000.00', ret: '+0.00%', status: '🛡️ 空手保護中' },
-      { label: '⚡ 加密 4H', eq: 'US$15,000.00', ret: '+0.00%', status: '🛡️ 空手保護中' }
+      { label: '🇹🇼 台股 1D (80檔)', eq: 'NT$1,000,000', ret: '+0.00%', status: '🛡️ 空手保護中' },
+      { label: '🇺🇸 美股 1D (100檔)', eq: 'US$30,000.00', ret: '+0.00%', status: '🛡️ 空手保護中' },
+      { label: '🪙 加密 1D (50檔)', eq: 'US$15,000.00', ret: '+0.00%', status: '🛡️ 空手保護中' },
+      { label: '⚡ 加密 4H (50檔)', eq: 'US$15,000.00', ret: '+0.00%', status: '🛡️ 空手保護中' }
     ];
 
     function renderAccounts(list) {
@@ -837,14 +876,15 @@
 
     async function syncLive() {
       try {
-        const [sumRes, ledRes] = await Promise.all([
+        const [sumRes, ledRes, uniRes] = await Promise.all([
           fetch('./results/backtest_summary.json?t=' + Date.now()),
-          fetch('./forward_sandbox/ledger.json?t=' + Date.now())
+          fetch('./forward_sandbox/ledger.json?t=' + Date.now()),
+          fetch('./results/universes.json?t=' + Date.now())
         ]);
         if (sumRes.ok) {
           const sum = await sumRes.json();
           const p = sum.polling || {};
-          const done = p.queueCompleted ?? 75;
+          const done = p.queueCompleted ?? 79;
           const total = p.queueTotal ?? 95;
           const rem = Math.max(0, total - done);
           const pct = total > 0 ? Math.min(100, (done / total) * 100).toFixed(1) : '0.0';
@@ -857,7 +897,7 @@
         }
         if (ledRes.ok) {
           const led = await ledRes.json();
-          const labelMap = { TW_50_1D: '🇹🇼 台股 1D', US_50_1D: '🇺🇸 美股 1D', CRYPTO_50_1D: '🪙 加密 1D', CRYPTO_50_4H: '⚡ 加密 4H' };
+          const labelMap = { TW_50_1D: '🇹🇼 台股 1D (80檔)', US_50_1D: '🇺🇸 美股 1D (100檔)', CRYPTO_50_1D: '🪙 加密 1D (50檔)', CRYPTO_50_4H: '⚡ 加密 4H (50檔)' };
           const items = (led.activeProbationStrategies || []).map(s => {
             const pa = s.paperAccount || {};
             const lp = s.liveProgress || {};
@@ -879,6 +919,11 @@
             renderAccounts(items);
             document.getElementById('hero-active').textContent = `${items.length} 市場全制霸`;
           }
+        }
+        if (uniRes.ok) {
+          const uni = await uniRes.json();
+          wlData = uni.lists || wlData;
+          renderWatchlist(activeWl);
         }
       } catch (e) {
         document.getElementById('live-sync-pill').textContent = '🟢 離線預設檢視（最新快照）';

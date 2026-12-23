@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 """
-Objective, broad-sector 50-asset universes for Division 4 Quant Strategy Lab (v3.0).
+Objective, broad-sector tiered universes for Division 4 Quant Strategy Lab (v3.4):
+  - US Equities: 100 symbols (S&P 100 broad cross-sector blue-chip veterans, 100% 2017-2026)
+  - TW Equities: 80 symbols  (TW-50 + Top-30 high-liquidity Mid-Cap 100 cross-sector leaders)
+  - Crypto Spot: 50 symbols  (locked at 50 liquid majors; intentionally avoids rank 51-100 altcoin survivorship/delisting tail)
+
 Anti-Cherry-Picking & Anti-Survivorship-Bias Charter:
-  - Fixed broad-market blue-chip / high-liquidity lists spanning multiple sectors
-    (explicitly including weaker traditional/cyclical sectors, NEVER only AI winners).
-  - Non-contiguous 3-year regime slices (2021, 2023, 2025)
-    + Dedicated 2022 Bear Market Stress Test (2022)
-    + Latest 2026 Live OOS slice.
+  - Fixed broad-market lists spanning every major sector (explicitly including weaker traditional/cyclical sectors).
+  - Non-contiguous 3-year regime slices (2021, 2023, 2025) + 2022 Bear Stress + 2024 Bridge + 2026 Live OOS.
   - 100% legal, free public market data sources (Yahoo Finance / Binance Vision).
 """
 
-TW_50_SYMBOLS = [
+TW_CORE_50_SYMBOLS = [
     "0050.TW", "2330.TW", "2317.TW", "2454.TW", "2308.TW",
     "2382.TW", "2881.TW", "2882.TW", "2891.TW", "3711.TW",
     "2412.TW", "2303.TW", "2886.TW", "2884.TW", "2885.TW",
@@ -23,7 +24,23 @@ TW_50_SYMBOLS = [
     "2610.TW", "3037.TW", "3017.TW", "2360.TW", "2408.TW",
 ]
 
-US_50_SYMBOLS = [
+TW_MIDCAP_30_ADDITIONS = [
+    # Semis, Electronics & AI Supply Chain (12)
+    "2376.TW", "2356.TW", "2324.TW", "2353.TW", "2383.TW", "2377.TW",
+    "2344.TW", "2337.TW", "3005.TW", "2449.TW", "6239.TW", "4938.TW",
+    # Industrial, Heavy Electric, Machinery & Wire (7)
+    "1504.TW", "1513.TW", "1519.TW", "2049.TW", "1590.TW", "2371.TW", "1605.TW",
+    # Textiles, Materials, Construction & Cement (6)
+    "1402.TW", "1476.TW", "9910.TW", "2105.TW", "2542.TW", "1102.TW",
+    # Finance, Consumer, Bike & Biotech (5)
+    "2801.TW", "2812.TW", "9904.TW", "9921.TW", "1795.TW",
+]
+
+# Backward-compatible symbol name exported to research_loop & forward_probation_runner (now 80 symbols)
+TW_50_SYMBOLS = TW_CORE_50_SYMBOLS + TW_MIDCAP_30_ADDITIONS
+TW_80_SYMBOLS = TW_50_SYMBOLS
+
+US_CORE_50_SYMBOLS = [
     # Tech & Semis (15)
     "AAPL", "MSFT", "NVDA", "AVGO", "ORCL",
     "CRM", "ADBE", "AMD", "QCOM", "TXN",
@@ -41,6 +58,25 @@ US_50_SYMBOLS = [
     "PG", "KO", "PEP", "CAT", "GE",
     "XOM", "CVX",
 ]
+
+US_SP100_50_ADDITIONS = [
+    # Tech & Semis (9)
+    "ACN", "INTU", "NOW", "ADI", "LRCX", "KLAC", "MU", "PANW", "SNPS",
+    # Financials (8)
+    "C", "SCHW", "AXP", "SPGI", "CB", "CME", "PGR", "USB",
+    # Healthcare (9)
+    "ISRG", "DHR", "BMY", "GILD", "AMGN", "MDT", "SYK", "CVS", "CI",
+    # Industrials & Defense (9)
+    "RTX", "HON", "UNP", "UPS", "DE", "LMT", "BA", "ETN", "MMM",
+    # Consumer & Retail (8)
+    "MCD", "NKE", "SBUX", "LOW", "TJX", "TGT", "MDLZ", "CL",
+    # Energy, Utilities & Materials (7)
+    "COP", "SLB", "EOG", "NEE", "DUK", "SO", "LIN",
+]
+
+# Backward-compatible symbol name exported to research_loop & forward_probation_runner (now 100 symbols)
+US_50_SYMBOLS = US_CORE_50_SYMBOLS + US_SP100_50_ADDITIONS
+US_100_SYMBOLS = US_50_SYMBOLS
 
 CRYPTO_50_SYMBOLS = [
     "BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT", "XRPUSDT",
@@ -60,6 +96,13 @@ CRYPTO_CORE_15 = {
     "BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT", "XRPUSDT",
     "ADAUSDT", "DOGEUSDT", "TRXUSDT", "LINKUSDT", "AVAXUSDT",
     "DOTUSDT", "LTCUSDT", "BCHUSDT", "UNIUSDT", "PAXGUSDT",
+}
+
+UNIVERSE_TIER_CONFIG = {
+    "TW_50_1D": {"label": "台股 80 檔日線 (TW 80 · 1D)", "count": len(TW_80_SYMBOLS), "tierNote": "台灣 50 + 高流動性跨產業中型 30 檔"},
+    "US_50_1D": {"label": "美股 100 檔日線 (US 100 · 1D)", "count": len(US_100_SYMBOLS), "tierNote": "S&P 100 全產業大型權值股"},
+    "CRYPTO_50_1D": {"label": "加密現貨 50 檔日線 (Crypto 50 · 1D)", "count": len(CRYPTO_50_SYMBOLS), "tierNote": "鎖定前 50 高流動性主流幣（避開短命山寨尾端）"},
+    "CRYPTO_50_4H": {"label": "加密現貨 50 檔 4H (Crypto 50 · 4H)", "count": len(CRYPTO_50_SYMBOLS), "tierNote": "鎖定前 50 高流動性主流幣（避開短命山寨尾端）"},
 }
 
 NON_CONTIGUOUS_SLICES = [
@@ -95,4 +138,3 @@ HIST_PRE2021_SLICE = {
     "start": "2017-01-01",
     "end": "2020-12-31",
 }
-

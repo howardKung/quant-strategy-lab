@@ -43,6 +43,7 @@ from universes_50 import (
     US_50_SYMBOLS,
     CRYPTO_50_SYMBOLS,
     CRYPTO_CORE_15,
+    UNIVERSE_TIER_CONFIG,
     NON_CONTIGUOUS_SLICES,
     BEAR_STRESS_SLICE,
     LATEST_OOS_SLICE,
@@ -3024,10 +3025,11 @@ def evaluate_strict_verdict_v33(
     symbols_loaded: int,
     core14_3yr_2x: Optional[dict] = None,
     core14_full_2x: Optional[dict] = None,
+    target_count: int = 50,
 ) -> Tuple[str, str]:
     """
     v3.3 Institutional 14-Gate Anti-Cheating Verdict Engine (Incorporating ALL PRO Devil Auditor Fixes):
-      1. Universe coverage >= 35/50
+      1. Universe coverage >= 70% of target pool (US >=70/100, TW >=56/80, Crypto >=35/50)
       2. 3yr non-contiguous (21/23/25) Raw: n >= 60, WR >= 70.0%, PF >= 1.60, Exp > 0
       3. Anti-Martingale Payoff >= 0.55 (min_signal_exit_gain_pct permanently banned)
       4. True Ex-Ante 5-Slot Portfolio (3yr, max_entries_per_day cap): n >= 40, WR >= 68.0%, PF >= 1.60, Intraday-Low MTM MDD <= 15.0%
@@ -3045,8 +3047,9 @@ def evaluate_strict_verdict_v33(
      14. Trade-Set Deduplication applied when registering usableStrategiesByMarket
     """
     reasons = []
-    if symbols_loaded < 35:
-        reasons.append(f"有效載入標的僅 {symbols_loaded}/50 檔")
+    min_cov = max(35, int(math.ceil(target_count * 0.70)))
+    if symbols_loaded < min_cov:
+        reasons.append(f"有效載入標的僅 {symbols_loaded}/{target_count} 檔 (<{min_cov})")
     if m_3yr["trades"] < 60:
         reasons.append(f"3年樣本僅 {m_3yr['trades']} 筆 (<60)")
     if m_3yr["win_rate_pct"] < 70.0:
@@ -3170,22 +3173,22 @@ def load_market_universe(market_key: str) -> dict:
     if market_key == "TW_50_1D":
         symbols, bench_sym, aux_sym = TW_50_SYMBOLS, "^TWII", "^SOX"
         fetcher = lambda s: fetch_yahoo_daily(s, "10y")
-        label = "台股 50 檔日線 (TW 50 · 1D)"
+        label = UNIVERSE_TIER_CONFIG["TW_50_1D"]["label"]
         min_bars = 220
     elif market_key == "US_50_1D":
         symbols, bench_sym, aux_sym = US_50_SYMBOLS, "^GSPC", "^VIX"
         fetcher = lambda s: fetch_yahoo_daily(s, "10y")
-        label = "美股 50 檔日線 (US 50 · 1D)"
+        label = UNIVERSE_TIER_CONFIG["US_50_1D"]["label"]
         min_bars = 220
     elif market_key == "CRYPTO_50_1D":
         symbols, bench_sym, aux_sym = CRYPTO_50_SYMBOLS, "BTCUSDT", "ETHUSDT"
         fetcher = lambda s: fetch_binance_klines(s, "1d", 2600)
-        label = "加密現貨 50 檔日線 (Crypto 50 · 1D)"
+        label = UNIVERSE_TIER_CONFIG["CRYPTO_50_1D"]["label"]
         min_bars = 220
     elif market_key == "CRYPTO_50_4H":
         symbols, bench_sym, aux_sym = CRYPTO_50_SYMBOLS, "BTCUSDT", "ETHUSDT"
         fetcher = lambda s: fetch_binance_klines(s, "4h", 14000)
-        label = "加密現貨 50 檔 4H (Crypto 50 · 4H)"
+        label = UNIVERSE_TIER_CONFIG["CRYPTO_50_4H"]["label"]
         min_bars = 1250
         is_4h = True
     else:
@@ -3510,6 +3513,7 @@ def run_single_hypothesis(hyp: dict, universe: dict, monkey_cache: dict) -> dict
         symbols_loaded=universe["loaded_count"],
         core14_3yr_2x=core14_3yr_2x,
         core14_full_2x=core14_full_2x,
+        target_count=universe["target_count"],
     )
 
     return {
@@ -3657,7 +3661,8 @@ def write_outputs(state: dict, quota: dict) -> None:
         "methodology": {
             "execution": "Zero Look-Ahead (0.3%-Penetration Limit / Ex-Ante 5-Slot / Daily Entry Cap / Intraday-Low MTM) · 14-Gate v3.3",
             "direction": "Pure Spot Long-Only (0x Leverage)",
-            "validationDesign": "50檔 × 不連續3年(每年≥8筆) + 2022熊市 + 2024防跳年 + 全歷史 + Ex-Ante 5檔Intraday MTM + 2x滑價 + 隨機基準 + Payoff≥0.55 + Ex-Ante 2026 OOS(≥20筆/10日/3月) + 真3×3 2D高原 + Core-14 2xPF≥1.30 + 去重",
+            "universeTiers": UNIVERSE_TIER_CONFIG,
+            "validationDesign": "分級大池(美股100/台股80/加密50) × 不連續3年(每年≥8筆) + 2022熊市 + 2024防跳年 + 全歷史 + Ex-Ante 5檔Intraday MTM + 2x滑價 + 隨機基準 + Payoff≥0.55 + Ex-Ante 2026 OOS(≥20筆/10日/3月) + 真3×3 2D高原 + Core-14 2xPF≥1.30 + 去重",
             "friction": {"TW_norm": "0.635%", "TW_2x": "1.00%", "US_norm": "0.15%", "US_2x": "0.40%", "Crypto_norm": "0.25%", "Crypto_2x": "0.60%"},
         },
         "strategies": strategies_list,
@@ -3665,14 +3670,32 @@ def write_outputs(state: dict, quota: dict) -> None:
     (RESULTS_DIR / "backtest_summary.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
+    (RESULTS_DIR / "universes.json").write_text(
+        json.dumps(
+            {
+                "updatedAt": now_twt,
+                "tiers": UNIVERSE_TIER_CONFIG,
+                "lists": {
+                    "US_100": US_50_SYMBOLS,
+                    "TW_80": TW_50_SYMBOLS,
+                    "CRYPTO_50": CRYPTO_50_SYMBOLS,
+                },
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
 
     lines = [
         f"# 🧪 第四事業部（量化策略研究院）v3.3 終極 14 關反作弊回測總表",
         "",
         f"- **最新輪詢時間**：`{now_twt} (Asia/Taipei)`（累計第 **{state['pollRunCount']}** 輪自動研究）",
+        f"- **監控名單規模**：美股 **{len(US_50_SYMBOLS)} 檔**（S&P 100）｜台股 **{len(TW_50_SYMBOLS)} 檔**（台灣50＋高流動性中型30）｜加密 **{len(CRYPTO_50_SYMBOLS)} 檔**（主流大池）",
         f"- **輪詢狀態**：`{state['status']}`（已完成 `{len(state['evaluatedStrategies'])} / {len(HYPOTHESIS_QUEUE)}` 組科學假說）",
         f"- **額度安全閘門**：`{quota['status']}` — {quota['note']}",
-        "- **14 關反作弊標準**：50 檔 × 3 年 (`21/23/25`，每年皆≥8筆且PF≥1.15) ＋ **2024 防跳年** ＋ **全歷史** ＋ **真 Ex-Ante 5 檔 (單日上限2筆 + Intraday-Low MTM MDD)** ＋ **Ex-Ante 2026 OOS (≥20筆/10獨立日/3個月)** ＋ **真 3×3 活躍雙參數高原 (≥7/9)** ＋ **Core-14 主流幣 2xPF≥1.30** ＋ **雙胞胎去重**。",
+        "- **14 關反作弊標準**：分級大池（美100 / 台80 / 幣50）× 3 年 (`21/23/25`，每年皆≥8筆且PF≥1.15) ＋ **2024 防跳年** ＋ **全歷史** ＋ **真 Ex-Ante 5 檔 (單日上限2筆 + Intraday-Low MTM MDD)** ＋ **Ex-Ante 2026 OOS (≥20筆/10獨立日/3個月)** ＋ **真 3×3 活躍雙參數高原 (≥7/9)** ＋ **Core-14 主流幣 2xPF≥1.30** ＋ **雙胞胎去重**。",
         "",
         "| 策略代號 | 市場 | 3年 WR / PF / Pay | **Ex-Ante 5檔 WR/PF/MTM** | **3×3高原** | **全歷史 WR/PF (n)** | **Core-14 2xPF** | **Ex5 2026 OOS (筆/日/月)** | 判定 |",
         "| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |",
