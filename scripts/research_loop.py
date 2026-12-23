@@ -364,6 +364,7 @@ def precompute_indicators(bars: List[Bar]) -> Dict[str, List[Optional[float]]]:
         "sma20": sma20,
         "std20": calc_std(closes, 20, sma20),
         "sma50": calc_sma(closes, 50),
+        "sma120": calc_sma(closes, 120),
         "sma200": calc_sma(closes, 200),
         "sma300": calc_sma(closes, 300),
         "sma1200": calc_sma(closes, 1200),
@@ -383,7 +384,7 @@ def align_series(
     vol_floor: float = 0.3,
 ) -> List[Dict[str, Optional[float]]]:
     empty_row = {
-        "close": None, "sma20": None, "sma50": None, "sma200": None,
+        "close": None, "sma20": None, "sma50": None, "sma120": None, "sma200": None,
         "sma300": None, "sma1200": None, "ret1d": None, "ret3": None,
         "z3": None, "ret6": None, "z6": None, "ret60d": None,
     }
@@ -434,6 +435,7 @@ def align_series(
                     "close": ref_bars[j].close,
                     "sma20": r_ind["sma20"][j],
                     "sma50": r_ind["sma50"][j],
+                    "sma120": r_ind["sma120"][j],
                     "sma200": r_ind["sma200"][j],
                     "sma300": r_ind["sma300"][j],
                     "sma1200": r_ind["sma1200"][j],
@@ -1883,6 +1885,299 @@ HYPOTHESIS_QUEUE = [
         "perturb_key_2": "min_bench_z6",
         "perturb_vals_2": [-1.4, -1.2, -1.0],
     },
+    # --- Gen-12: Orthogonal Regime-Diverse Pure-Open Expansion (24 Hypotheses: 6 per Market · Blind First-Principles Design) ---
+    # 12A. CRYPTO_50_1D (6): Pure-Open Vol-Norm Dip, Decoupled Recovery, Right-Foot Reclaim, ETH-Lead Dispersion, All-Weather Washout
+    {
+        "id": "CRYPTO50_G12_OPEN_B45_Z3_14_V20_RS_S5",
+        "market": "CRYPTO_50_1D",
+        "name": "加密50檔日線｜Gen-12純開盤零限價 × BTC多頭(50/200MA)穩盤 × 廣度≥45% × 幣別無因次3日急殺≤-1.4σ × 波動2%~12% × 領漲排序 × 5MA出場",
+        "entry": "entry_g12_crypto_1d",
+        "exit": "exit_sma5",
+        "params": {"regime_mode": "bull", "min_breadth50": 0.45, "min_bench_z3": -1.2, "max_stock_z3": -1.4, "min_atr_pct": 0.020, "max_atr_pct": 0.12, "exit_target_key": "sma5", "limit_dip_atr": 0.0, "stop_loss_pct": 12.0, "max_hold": 14, "max_entries_per_day": 2, "rank_mode": "rs_leader"},
+        "perturb_key": "max_stock_z3",
+        "perturb_vals": [-1.2, -1.4, -1.6],
+        "perturb_key_2": "min_breadth50",
+        "perturb_vals_2": [0.40, 0.45, 0.50],
+    },
+    {
+        "id": "CRYPTO50_G12_OPEN_B40_Z3_16_V20_RS_S7",
+        "market": "CRYPTO_50_1D",
+        "name": "加密50檔日線｜Gen-12純開盤零限價 × BTC多頭穩盤(z3≥-1.2σ) × 廣度≥40% × 幣別3日急殺≤-1.6σ × 波動2%~12% × 領漲排序 × 7MA出場",
+        "entry": "entry_g12_crypto_1d",
+        "exit": "exit_sma7",
+        "params": {"regime_mode": "bull", "min_breadth50": 0.40, "min_bench_z3": -1.2, "max_stock_z3": -1.6, "min_atr_pct": 0.020, "max_atr_pct": 0.12, "exit_target_key": "sma7", "limit_dip_atr": 0.0, "stop_loss_pct": 12.0, "max_hold": 14, "max_entries_per_day": 2, "rank_mode": "rs_leader"},
+        "perturb_key": "max_stock_z3",
+        "perturb_vals": [-1.4, -1.6, -1.8],
+        "perturb_key_2": "min_bench_z3",
+        "perturb_vals_2": [-1.4, -1.2, -1.0],
+    },
+    {
+        "id": "CRYPTO50_G12_DECOUP_B50_Z3_15_RS_S5",
+        "market": "CRYPTO_50_1D",
+        "name": "加密50檔日線｜Gen-12脫鉤復甦體制(不鎖BTC>200MA) × BTC站50MA且廣度≥50% × 強勢幣50>200MA急殺≤-1.5σ × 領漲排序 × 5MA出場",
+        "entry": "entry_g12_crypto_1d",
+        "exit": "exit_sma5",
+        "params": {"regime_mode": "decoupled", "min_breadth50": 0.50, "min_bench_z3": -1.0, "max_stock_z3": -1.5, "min_atr_pct": 0.020, "max_atr_pct": 0.12, "exit_target_key": "sma5", "limit_dip_atr": 0.0, "stop_loss_pct": 11.0, "max_hold": 14, "max_entries_per_day": 2, "rank_mode": "rs_leader"},
+        "perturb_key": "max_stock_z3",
+        "perturb_vals": [-1.3, -1.5, -1.7],
+        "perturb_key_2": "min_breadth50",
+        "perturb_vals_2": [0.45, 0.50, 0.55],
+    },
+    {
+        "id": "CRYPTO50_G12_RFOOT_B40_Z3_15_RS_S7",
+        "market": "CRYPTO_50_1D",
+        "name": "加密50檔日線｜Gen-12右腳止跌確認(不接第一天飛刀) × BTC多頭廣度≥40% × 前日急殺≤-1.5σ＋當日收紅IBS≥0.55 × 7MA出場",
+        "entry": "entry_g12_crypto_1d",
+        "exit": "exit_sma7",
+        "params": {"regime_mode": "bull", "trigger_mode": "right_foot", "min_breadth50": 0.40, "min_bench_z3": -1.2, "prev_z3_max": -1.5, "min_rebound_ibs": 0.55, "min_atr_pct": 0.020, "max_atr_pct": 0.12, "exit_target_key": "sma7", "limit_dip_atr": 0.0, "stop_loss_pct": 12.0, "max_hold": 14, "max_entries_per_day": 2, "rank_mode": "rs_leader"},
+        "perturb_key": "prev_z3_max",
+        "perturb_vals": [-1.3, -1.5, -1.7],
+        "perturb_key_2": "min_rebound_ibs",
+        "perturb_vals_2": [0.50, 0.55, 0.60],
+    },
+    {
+        "id": "CRYPTO50_G12_ETHLEAD_B40_Z3_14_S5",
+        "market": "CRYPTO_50_1D",
+        "name": "加密50檔日線｜Gen-12跨幣ETH領先流動性濾網(ETH>50MA且ETH-BTC≥-0.3σ) × 廣度≥40% × 山寨3日急殺≤-1.4σ × 5MA出場",
+        "entry": "entry_g12_crypto_1d",
+        "exit": "exit_sma5",
+        "params": {"regime_mode": "eth_lead", "min_breadth50": 0.40, "min_bench_z3": -1.2, "min_eth_spread": -0.3, "max_stock_z3": -1.4, "min_atr_pct": 0.020, "max_atr_pct": 0.12, "exit_target_key": "sma5", "limit_dip_atr": 0.0, "stop_loss_pct": 12.0, "max_hold": 14, "max_entries_per_day": 2, "rank_mode": "rs_leader"},
+        "perturb_key": "max_stock_z3",
+        "perturb_vals": [-1.2, -1.4, -1.6],
+        "perturb_key_2": "min_eth_spread",
+        "perturb_vals_2": [-0.5, -0.3, -0.1],
+    },
+    {
+        "id": "CRYPTO50_G12_WASHOUT_Z20_22_RF_S7",
+        "market": "CRYPTO_50_1D",
+        "name": "加密50檔日線｜Gen-12全天候恐慌洗盤右腳反彈(不鎖BTC>200MA) × 前日Z20≤-2.2＋當日強錘IBS≥0.60 × 單日限1筆控回撤 × 7MA出場",
+        "entry": "entry_g12_panic_washout",
+        "exit": "exit_sma7",
+        "params": {"asset_class": "crypto_1d", "min_bench_z": -1.5, "prev_z20_max": -2.2, "min_rebound_ibs": 0.60, "min_atr_pct": 0.025, "max_atr_pct": 0.12, "exit_target_key": "sma7", "limit_dip_atr": 0.0, "stop_loss_pct": 10.0, "max_hold": 10, "max_entries_per_day": 1, "rank_mode": "rs_leader"},
+        "perturb_key": "prev_z20_max",
+        "perturb_vals": [-2.0, -2.2, -2.4],
+        "perturb_key_2": "min_rebound_ibs",
+        "perturb_vals_2": [0.55, 0.60, 0.65],
+    },
+    # 12B. CRYPTO_50_4H (6): Decoupled Recovery 4H, Fast 4-Day Exit, Right-Foot 4H, ETH-Lead 4H, 5-Day Breakout Exit, All-Weather 4H Washout
+    {
+        "id": "CRYPTO4H_G12_DECOUP_B45_K125_Z12_S36",
+        "market": "CRYPTO_50_4H",
+        "name": "加密50檔4H｜Gen-12脫鉤復甦體制(不鎖BTC>200d) × BTC站50d且20d>50d × 廣度≥45% × 強勢幣24h急殺≥1.25×1D-ATR × 6日線(SMA36)出場",
+        "entry": "entry_g12_crypto_4h",
+        "exit": "exit_sma36",
+        "params": {"regime_mode": "decoupled", "min_breadth50": 0.45, "min_bench_z6": -1.2, "dip_datr": 1.25, "min_datr_pct": 0.020, "max_datr_pct": 0.12, "exit_target_key": "sma36", "limit_dip_atr": 0.0, "stop_loss_pct": 12.0, "max_hold": 72, "max_entries_per_day": 2, "rank_mode": "rs_leader"},
+        "perturb_key": "dip_datr",
+        "perturb_vals": [1.15, 1.25, 1.35],
+        "perturb_key_2": "min_bench_z6",
+        "perturb_vals_2": [-1.4, -1.2, -1.0],
+    },
+    {
+        "id": "CRYPTO4H_G12_DECOUP_B50_K130_Z10_S24",
+        "market": "CRYPTO_50_4H",
+        "name": "加密50檔4H｜Gen-12脫鉤復甦短波段(不鎖BTC>200d) × BTC站50d且廣度≥50% × 強勢幣急殺≥1.30×1D-ATR × 4日均線(SMA24)快收出場",
+        "entry": "entry_g12_crypto_4h",
+        "exit": "exit_sma24",
+        "params": {"regime_mode": "decoupled", "min_breadth50": 0.50, "min_bench_z6": -1.0, "dip_datr": 1.30, "min_datr_pct": 0.020, "max_datr_pct": 0.12, "exit_target_key": "sma24", "limit_dip_atr": 0.0, "stop_loss_pct": 11.0, "max_hold": 60, "max_entries_per_day": 2, "rank_mode": "rs_leader"},
+        "perturb_key": "dip_datr",
+        "perturb_vals": [1.20, 1.30, 1.40],
+        "perturb_key_2": "min_breadth50",
+        "perturb_vals_2": [0.45, 0.50, 0.55],
+    },
+    {
+        "id": "CRYPTO4H_G12_RFOOT_B40_K120_IBS55_S36",
+        "market": "CRYPTO_50_4H",
+        "name": "加密50檔4H｜Gen-12右腳止跌確認(防插針連殺) × BTC多頭廣度≥40% × 前棒24h急殺≥1.20ATR＋當棒收紅IBS≥0.55 × 6日線(SMA36)出場",
+        "entry": "entry_g12_crypto_4h",
+        "exit": "exit_sma36",
+        "params": {"regime_mode": "bull", "trigger_mode": "right_foot", "min_breadth50": 0.40, "min_bench_z6": -1.2, "dip_datr": 1.20, "min_rebound_ibs": 0.55, "min_datr_pct": 0.020, "max_datr_pct": 0.12, "exit_target_key": "sma36", "limit_dip_atr": 0.0, "stop_loss_pct": 12.0, "max_hold": 72, "max_entries_per_day": 2, "rank_mode": "rs_leader"},
+        "perturb_key": "dip_datr",
+        "perturb_vals": [1.10, 1.20, 1.30],
+        "perturb_key_2": "min_rebound_ibs",
+        "perturb_vals_2": [0.50, 0.55, 0.60],
+    },
+    {
+        "id": "CRYPTO4H_G12_ETHLEAD_B40_K125_Z12_S36",
+        "market": "CRYPTO_50_4H",
+        "name": "加密50檔4H｜Gen-12跨幣ETH流動性確認(ETH>50d且ETH_z6≥-1.0σ) × BTC多頭廣度≥40% × 山寨24h急殺≥1.25ATR × 6日線出場",
+        "entry": "entry_g12_crypto_4h",
+        "exit": "exit_sma36",
+        "params": {"regime_mode": "eth_lead", "min_breadth50": 0.40, "min_bench_z6": -1.2, "min_aux_z6": -1.0, "dip_datr": 1.25, "min_datr_pct": 0.020, "max_datr_pct": 0.12, "exit_target_key": "sma36", "limit_dip_atr": 0.0, "stop_loss_pct": 12.0, "max_hold": 72, "max_entries_per_day": 2, "rank_mode": "rs_leader"},
+        "perturb_key": "dip_datr",
+        "perturb_vals": [1.15, 1.25, 1.35],
+        "perturb_key_2": "min_aux_z6",
+        "perturb_vals_2": [-1.2, -1.0, -0.8],
+    },
+    {
+        "id": "CRYPTO4H_G12_HIGH30_B40_K125_Z12_RS",
+        "market": "CRYPTO_50_4H",
+        "name": "加密50檔4H｜Gen-12突破型出場實驗 × BTC多頭穩盤廣度≥40% × 24h急殺≥1.25ATR × 改採過5日高(High30)波段出場",
+        "entry": "entry_g12_crypto_4h",
+        "exit": "exit_high30",
+        "params": {"regime_mode": "bull", "min_breadth50": 0.40, "min_bench_z6": -1.2, "dip_datr": 1.25, "min_datr_pct": 0.020, "max_datr_pct": 0.12, "exit_target_key": "high30", "limit_dip_atr": 0.0, "stop_loss_pct": 12.0, "max_hold": 72, "max_entries_per_day": 2, "rank_mode": "rs_leader"},
+        "perturb_key": "dip_datr",
+        "perturb_vals": [1.15, 1.25, 1.35],
+        "perturb_key_2": "min_bench_z6",
+        "perturb_vals_2": [-1.4, -1.2, -1.0],
+    },
+    {
+        "id": "CRYPTO4H_G12_WASHOUT_Z20_24_RF_S24",
+        "market": "CRYPTO_50_4H",
+        "name": "加密50檔4H｜Gen-12全天候4H恐慌洗盤右腳反彈(不鎖BTC>200d) × 前棒Z20≤-2.4＋強錘IBS≥0.60 × 單日限1筆 × 4日線(SMA24)出場",
+        "entry": "entry_g12_panic_washout",
+        "exit": "exit_sma24",
+        "params": {"asset_class": "crypto_4h", "min_bench_z": -1.5, "prev_z20_max": -2.4, "dip_datr_prev": 1.30, "min_rebound_ibs": 0.60, "min_datr_pct": 0.025, "max_datr_pct": 0.12, "exit_target_key": "sma24", "limit_dip_atr": 0.0, "stop_loss_pct": 10.0, "max_hold": 48, "max_entries_per_day": 1, "rank_mode": "rs_leader"},
+        "perturb_key": "prev_z20_max",
+        "perturb_vals": [-2.2, -2.4, -2.6],
+        "perturb_key_2": "min_rebound_ibs",
+        "perturb_vals_2": [0.55, 0.60, 0.65],
+    },
+    # 12C. US_50_1D (6): Scale-Invariant Vol-Norm Dip, Decoupled Leader, Right-Foot Reclaim, SPX Dispersion, VIX-Cooling, All-Weather Washout
+    {
+        "id": "US50_G12_VN_DIP_Z3_15_VIX24_RS_H5",
+        "market": "US_50_1D",
+        "name": "美股50檔｜Gen-12無因次個股波動急殺(stock_z3≤-1.5σ) × SPX多頭VIX≤24防突波 × RS≥3%防財報跳空 × 領漲排序 × 過5日高出場",
+        "entry": "entry_g12_equity_1d",
+        "exit": "exit_high5",
+        "params": {"regime_mode": "bull", "trigger_mode": "volnorm_dip", "max_vix": 24.0, "max_vix_spike": 1.20, "min_rs60": 3.0, "max_gap3_pct": 3.0, "max_stock_z3": -1.5, "exit_target_key": "high5", "limit_dip_atr": 0.0, "stop_loss_pct": 10.0, "max_hold": 15, "max_entries_per_day": 2, "rank_mode": "rs_leader"},
+        "perturb_key": "max_stock_z3",
+        "perturb_vals": [-1.3, -1.5, -1.7],
+        "perturb_key_2": "min_rs60",
+        "perturb_vals_2": [1.0, 3.0, 5.0],
+    },
+    {
+        "id": "US50_G12_DECOUP_B45_Z3_16_RS5_H5",
+        "market": "US_50_1D",
+        "name": "美股50檔｜Gen-12脫鉤強勢領頭羊(不鎖SPX 20>50或>200MA) × SPX站50MA廣度≥45%且VIX≤23 × RS≥5%個股急殺≤-1.6σ × 過5日高出場",
+        "entry": "entry_g12_equity_1d",
+        "exit": "exit_high5",
+        "params": {"regime_mode": "decoupled", "trigger_mode": "volnorm_dip", "min_breadth50": 0.45, "max_vix": 23.0, "max_vix_spike": 1.15, "min_rs60": 5.0, "max_gap3_pct": 3.0, "max_stock_z3": -1.6, "exit_target_key": "high5", "limit_dip_atr": 0.0, "stop_loss_pct": 9.5, "max_hold": 15, "max_entries_per_day": 2, "rank_mode": "rs_leader"},
+        "perturb_key": "max_stock_z3",
+        "perturb_vals": [-1.4, -1.6, -1.8],
+        "perturb_key_2": "min_breadth50",
+        "perturb_vals_2": [0.40, 0.45, 0.50],
+    },
+    {
+        "id": "US50_G12_RFOOT_Z3_14_IBS55_RS_H5",
+        "market": "US_50_1D",
+        "name": "美股50檔｜Gen-12右腳止跌確認(防接飛刀) × SPX多頭VIX≤24 × 前日stock_z3≤-1.4σ＋當日收紅IBS≥0.55 × 領漲排序 × 過5日高出場",
+        "entry": "entry_g12_equity_1d",
+        "exit": "exit_high5",
+        "params": {"regime_mode": "bull", "trigger_mode": "right_foot", "max_vix": 24.0, "max_vix_spike": 1.20, "min_rs60": 2.0, "max_gap3_pct": 3.0, "prev_z3_max": -1.4, "min_rebound_ibs": 0.55, "exit_target_key": "high5", "limit_dip_atr": 0.0, "stop_loss_pct": 10.0, "max_hold": 15, "max_entries_per_day": 2, "rank_mode": "rs_leader"},
+        "perturb_key": "prev_z3_max",
+        "perturb_vals": [-1.2, -1.4, -1.6],
+        "perturb_key_2": "min_rebound_ibs",
+        "perturb_vals_2": [0.50, 0.55, 0.60],
+    },
+    {
+        "id": "US50_G12_DISP_VS_SPX_Z12_VIX24_S7",
+        "market": "US_50_1D",
+        "name": "美股50檔｜Gen-12個股相對大盤錯殺背離(stock_z3-SPX_z3≤-1.2σ) × 大盤穩盤VIX≤24 × RS≥3%防財報跳空 × 低波排序 × 7MA出場",
+        "entry": "entry_g12_equity_1d",
+        "exit": "exit_sma7",
+        "params": {"regime_mode": "bull", "trigger_mode": "dispersion", "min_bench_z3": -0.8, "max_vix": 24.0, "max_vix_spike": 1.15, "min_rs60": 3.0, "max_gap3_pct": 3.0, "max_disp_z3": -1.2, "exit_target_key": "sma7", "limit_dip_atr": 0.0, "stop_loss_pct": 10.0, "max_hold": 14, "max_entries_per_day": 2, "rank_mode": "low_vol"},
+        "perturb_key": "max_disp_z3",
+        "perturb_vals": [-1.0, -1.2, -1.4],
+        "perturb_key_2": "min_rs60",
+        "perturb_vals_2": [1.0, 3.0, 5.0],
+    },
+    {
+        "id": "US50_G12_VIXCOOL_R2_15_RS3_OPEN_H7",
+        "market": "US_50_1D",
+        "name": "美股50檔｜Gen-12恐慌降溫體制(VIX 3日回落≤0%且VIX≤26) × SPX站200MA × RS≥3%強勢股RSI2<15 × 領漲排序 × 過7日高出場",
+        "entry": "entry_g12_equity_1d",
+        "exit": "exit_high7",
+        "params": {"regime_mode": "vix_cool", "trigger_mode": "rsi2_dip", "max_vix": 26.0, "max_vix_spike": 1.05, "max_aux_ret3": 0.0, "min_rs60": 3.0, "max_gap3_pct": 3.0, "rsi2_max": 15.0, "exit_target_key": "high7", "limit_dip_atr": 0.0, "stop_loss_pct": 10.0, "max_hold": 15, "max_entries_per_day": 2, "rank_mode": "rs_leader"},
+        "perturb_key": "rsi2_max",
+        "perturb_vals": [12.0, 15.0, 18.0],
+        "perturb_key_2": "min_rs60",
+        "perturb_vals_2": [1.0, 3.0, 5.0],
+    },
+    {
+        "id": "US50_G12_WASHOUT_Z20_22_RF_S7",
+        "market": "US_50_1D",
+        "name": "美股50檔｜Gen-12全天候恐慌洗盤右腳反彈(不鎖SPX>200MA) × VIX≤35防崩盤 × 前日Z20≤-2.2＋強錘IBS≥0.60 × 單日限1筆 × 7MA出場",
+        "entry": "entry_g12_panic_washout",
+        "exit": "exit_sma7",
+        "params": {"asset_class": "us_1d", "max_vix": 35.0, "max_vix_spike": 1.35, "max_gap3_pct": 4.0, "prev_z20_max": -2.2, "min_rebound_ibs": 0.60, "exit_target_key": "sma7", "limit_dip_atr": 0.0, "stop_loss_pct": 8.5, "max_hold": 10, "max_entries_per_day": 1, "rank_mode": "low_vol"},
+        "perturb_key": "prev_z20_max",
+        "perturb_vals": [-2.0, -2.2, -2.4],
+        "perturb_key_2": "min_rebound_ibs",
+        "perturb_vals_2": [0.55, 0.60, 0.65],
+    },
+    # 12D. TW_50_1D (6): Scale-Invariant Stock Dip, Decoupled SOX Leader, Right-Foot Reclaim, Broad SOX-Spread + RS, TWII Dispersion, All-Weather Washout
+    {
+        "id": "TW50_G12_VN_DIP_Z3_15_SOX_OPEN_H10",
+        "market": "TW_50_1D",
+        "name": "台股50檔｜Gen-12純開盤零限價 × 大盤費半雙多 × 稅費波動下限≥1.5% × 個股無因次急殺≤-1.5σ × 低波排序 × 過10日高出場",
+        "entry": "entry_g12_equity_1d",
+        "exit": "exit_high10",
+        "params": {"regime_mode": "bull", "trigger_mode": "volnorm_dip", "require_aux_bull": True, "min_atr_pct": 0.015, "max_atr_pct": 0.050, "min_rs60": 2.0, "max_gap3_pct": 3.0, "max_stock_z3": -1.5, "exit_target_key": "high10", "limit_dip_atr": 0.0, "stop_loss_pct": 11.0, "max_hold": 20, "max_entries_per_day": 2, "rank_mode": "low_vol"},
+        "perturb_key": "max_stock_z3",
+        "perturb_vals": [-1.3, -1.5, -1.7],
+        "perturb_key_2": "min_rs60",
+        "perturb_vals_2": [0.0, 2.0, 4.0],
+    },
+    {
+        "id": "TW50_G12_DECOUP_SOX_B45_Z3_15_H10",
+        "market": "TW_50_1D",
+        "name": "台股50檔｜Gen-12脫鉤強勢領頭羊(不鎖大盤>200MA) × 大盤站50MA廣度≥45%＋費半站50MA × RS≥5%個股急殺≤-1.5σ × 過10日高出場",
+        "entry": "entry_g12_equity_1d",
+        "exit": "exit_high10",
+        "params": {"regime_mode": "decoupled", "trigger_mode": "volnorm_dip", "require_aux_50": True, "min_breadth50": 0.45, "min_atr_pct": 0.015, "max_atr_pct": 0.050, "min_rs60": 5.0, "max_gap3_pct": 3.0, "max_stock_z3": -1.5, "exit_target_key": "high10", "limit_dip_atr": 0.0, "stop_loss_pct": 10.5, "max_hold": 20, "max_entries_per_day": 2, "rank_mode": "rs_leader"},
+        "perturb_key": "max_stock_z3",
+        "perturb_vals": [-1.3, -1.5, -1.7],
+        "perturb_key_2": "min_breadth50",
+        "perturb_vals_2": [0.40, 0.45, 0.50],
+    },
+    {
+        "id": "TW50_G12_RFOOT_SOX_Z3_14_IBS55_H10",
+        "market": "TW_50_1D",
+        "name": "台股50檔｜Gen-12右腳止跌確認(純開盤) × 大盤費半雙多 × 前日stock_z3≤-1.4σ＋當日收紅IBS≥0.55 × 低波排序 × 過10日高出場",
+        "entry": "entry_g12_equity_1d",
+        "exit": "exit_high10",
+        "params": {"regime_mode": "bull", "trigger_mode": "right_foot", "require_aux_bull": True, "min_atr_pct": 0.015, "max_atr_pct": 0.050, "min_rs60": 0.0, "max_gap3_pct": 3.0, "prev_z3_max": -1.4, "min_rebound_ibs": 0.55, "exit_target_key": "high10", "limit_dip_atr": 0.0, "stop_loss_pct": 11.0, "max_hold": 20, "max_entries_per_day": 2, "rank_mode": "low_vol"},
+        "perturb_key": "prev_z3_max",
+        "perturb_vals": [-1.2, -1.4, -1.6],
+        "perturb_key_2": "min_rebound_ibs",
+        "perturb_vals_2": [0.50, 0.55, 0.60],
+    },
+    {
+        "id": "TW50_G12_SOX_DISP_Z08_RS3_OPEN_H7",
+        "market": "TW_50_1D",
+        "name": "台股50檔｜Gen-12費半領漲台股滯後擴頻版(TWII≤-0.5σ, SOX-TWII≥+0.8σ) × RS≥3%強勢股 × 領漲排序 × 過7日高出場",
+        "entry": "entry_g12_equity_1d",
+        "exit": "exit_high7",
+        "params": {"regime_mode": "bull", "trigger_mode": "sox_spread", "require_aux_bull": True, "bench_z3_max": -0.5, "zspread_min": 0.8, "min_rs60": 3.0, "exit_target_key": "sma10", "limit_dip_atr": 0.0, "stop_loss_pct": 12.0, "max_hold": 20, "max_entries_per_day": 2, "rank_mode": "rs_leader"},
+        "perturb_key": "bench_z3_max",
+        "perturb_vals": [-0.3, -0.5, -0.7],
+        "perturb_key_2": "zspread_min",
+        "perturb_vals_2": [0.6, 0.8, 1.0],
+    },
+    {
+        "id": "TW50_G12_DISP_VS_TWII_Z12_SOX_H7",
+        "market": "TW_50_1D",
+        "name": "台股50檔｜Gen-12個股相對加權錯殺背離(stock_z3-TWII_z3≤-1.2σ) × 大盤穩盤費半多頭 × RS≥3% × 低波排序 × 過7日高出場",
+        "entry": "entry_g12_equity_1d",
+        "exit": "exit_high7",
+        "params": {"regime_mode": "bull", "trigger_mode": "dispersion", "require_aux_bull": True, "min_bench_z3": -0.8, "min_atr_pct": 0.015, "max_atr_pct": 0.050, "min_rs60": 3.0, "max_gap3_pct": 3.0, "max_disp_z3": -1.2, "exit_target_key": "high7", "limit_dip_atr": 0.0, "stop_loss_pct": 11.0, "max_hold": 18, "max_entries_per_day": 2, "rank_mode": "low_vol"},
+        "perturb_key": "max_disp_z3",
+        "perturb_vals": [-1.0, -1.2, -1.4],
+        "perturb_key_2": "min_rs60",
+        "perturb_vals_2": [1.0, 3.0, 5.0],
+    },
+    {
+        "id": "TW50_G12_WASHOUT_Z20_22_RF_H10",
+        "market": "TW_50_1D",
+        "name": "台股50檔｜Gen-12全天候恐慌洗盤右腳反彈(不鎖大盤>200MA) × 費半未崩盤 × 前日Z20≤-2.2＋強錘IBS≥0.60 × 單日限1筆 × 過10日高出場",
+        "entry": "entry_g12_panic_washout",
+        "exit": "exit_high10",
+        "params": {"asset_class": "tw_1d", "min_aux_z3": -1.5, "min_atr_pct": 0.015, "max_atr_pct": 0.055, "max_gap3_pct": 4.0, "prev_z20_max": -2.2, "min_rebound_ibs": 0.60, "exit_target_key": "high10", "limit_dip_atr": 0.0, "stop_loss_pct": 10.0, "max_hold": 15, "max_entries_per_day": 1, "rank_mode": "low_vol"},
+        "perturb_key": "prev_z20_max",
+        "perturb_vals": [-2.0, -2.2, -2.4],
+        "perturb_key_2": "min_rebound_ibs",
+        "perturb_vals_2": [0.55, 0.60, 0.65],
+    },
 ]
 
 
@@ -2318,6 +2613,299 @@ def entry_g11_4h_lean_flush(i, bars, ind, bench, aux, p) -> bool:
     return (bars[i - 6].close - b.close) / datr >= p["dip_datr"]
 
 
+def _below_exit_target(i: int, bars: List[Bar], ind: Dict[str, List[Optional[float]]], p: dict) -> bool:
+    """PRO Audit #6 Gate 0 invariant: signal bar close must sit strictly below the exit target."""
+    key = p.get("exit_target_key")
+    if not key:
+        return True
+    arr = ind.get(key)
+    if not arr or i >= len(arr) or arr[i] is None:
+        return False
+    return bars[i].close < arr[i]
+
+
+def exit_sma24(k, bars, ind, p) -> bool:
+    s24 = ind["sma24"][k]
+    return s24 is not None and bars[k].close > s24
+
+
+def exit_high30(k, bars, ind, p) -> bool:
+    h30 = ind["high30"][k]
+    return h30 is not None and bars[k].close > h30
+
+
+def entry_g12_crypto_1d(i, bars, ind, bench, aux, p) -> bool:
+    """
+    Gen-12 Crypto 1D Pure-Open Orthogonal Families:
+    - regime_mode='bull': BTC > SMA200 & BTC > SMA50
+    - regime_mode='decoupled': BTC > SMA50 (no 200MA lock) + coin strict SMA50 > SMA200
+    - regime_mode='eth_lead': BTC > SMA200 & ETH > SMA50 & (ETH_z3 - BTC_z3) >= min_eth_spread
+    - trigger_mode='volnorm_dip' (default) or 'right_foot' (bar[i-1] z3 dip + bar[i] green IBS reclaim)
+    """
+    if i < 2:
+        return False
+    bi, ai = bench[i], aux[i]
+    rmode = p.get("regime_mode", "bull")
+    if bi["close"] is None or bi["sma50"] is None:
+        return False
+    if rmode == "bull":
+        if bi["sma200"] is None or bi["close"] <= bi["sma200"] or bi["close"] <= bi["sma50"]:
+            return False
+    elif rmode == "decoupled":
+        if bi["close"] <= bi["sma50"]:
+            return False
+    elif rmode == "eth_lead":
+        if bi["sma200"] is None or bi["close"] <= bi["sma200"]:
+            return False
+        if ai["close"] is None or ai["sma50"] is None or ai["close"] <= ai["sma50"]:
+            return False
+        bz3_e, az3_e = ind["bench_z3"][i], ind["aux_z3"][i]
+        if bz3_e is None or az3_e is None or (az3_e - bz3_e) < p["min_eth_spread"]:
+            return False
+    else:
+        return False
+
+    if ind["breadth50"][i] < p.get("min_breadth50", 0.40):
+        return False
+    bz3 = ind["bench_z3"][i]
+    if bz3 is None or bz3 < p.get("min_bench_z3", -1.2):
+        return False
+
+    s200, s50, atr = ind["sma200"][i], ind["sma50"][i], ind["atr14"][i]
+    if None in (s200, s50, atr) or atr <= 0:
+        return False
+    b = bars[i]
+    if b.close <= s200:
+        return False
+    if rmode == "decoupled" and s50 <= s200:
+        return False
+    atr_pct = atr / b.close
+    if atr_pct < p.get("min_atr_pct", 0.020) or atr_pct > p.get("max_atr_pct", 0.12):
+        return False
+    if not _below_exit_target(i, bars, ind, p):
+        return False
+
+    tmode = p.get("trigger_mode", "volnorm_dip")
+    if tmode == "right_foot":
+        pz3 = ind["stock_z3"][i - 1]
+        if pz3 is None or pz3 > p["prev_z3_max"]:
+            return False
+        return b.close > bars[i - 1].close and ind["ibs"][i] >= p["min_rebound_ibs"]
+    sz3 = ind["stock_z3"][i]
+    return sz3 is not None and sz3 <= p["max_stock_z3"]
+
+
+def entry_g12_crypto_4h(i, bars, ind, bench, aux, p) -> bool:
+    """
+    Gen-12 Crypto 4H Orthogonal Families:
+    - regime_mode='bull': BTC > SMA1200 (200d) & BTC > SMA300 (50d)
+    - regime_mode='decoupled': BTC > SMA300 & SMA120 > SMA300 (no 200d lock) + coin SMA300 > SMA1200
+    - regime_mode='eth_lead': BTC bull + ETH > SMA300 & ETH_z6 >= min_aux_z6
+    - trigger_mode='flush' (default) or 'right_foot' (bar[i-1] 24h flush + bar[i] stabilization)
+    """
+    if i < 7:
+        return False
+    bi, ai = bench[i], aux[i]
+    rmode = p.get("regime_mode", "bull")
+    if bi["close"] is None or bi["sma300"] is None:
+        return False
+    if rmode == "bull":
+        if bi["sma1200"] is None or bi["close"] <= bi["sma1200"] or bi["close"] <= bi["sma300"]:
+            return False
+    elif rmode == "decoupled":
+        if bi["sma120"] is None or bi["close"] <= bi["sma300"] or bi["sma120"] <= bi["sma300"]:
+            return False
+    elif rmode == "eth_lead":
+        if bi["sma1200"] is None or bi["close"] <= bi["sma1200"] or bi["close"] <= bi["sma300"]:
+            return False
+        if ai["close"] is None or ai["sma300"] is None or ai["close"] <= ai["sma300"]:
+            return False
+        az6 = ind["aux_z6"][i]
+        if az6 is None or az6 < p["min_aux_z6"]:
+            return False
+    else:
+        return False
+
+    if ind["breadth50"][i] < p.get("min_breadth50", 0.40):
+        return False
+    bz6 = bi.get("z6")
+    if bz6 is None or bz6 < p["min_bench_z6"]:
+        return False
+
+    s1200, s300, datr = ind["sma1200"][i], ind["sma300"][i], ind["datr14"][i]
+    if None in (s1200, s300, datr) or datr <= 0:
+        return False
+    b = bars[i]
+    if b.close <= s1200:
+        return False
+    if rmode == "decoupled" and s300 <= s1200:
+        return False
+    datr_pct = datr / b.close
+    if datr_pct < p.get("min_datr_pct", 0.020) or datr_pct > p.get("max_datr_pct", 0.12):
+        return False
+    if not _below_exit_target(i, bars, ind, p):
+        return False
+
+    tmode = p.get("trigger_mode", "flush")
+    if tmode == "right_foot":
+        pdatr = ind["datr14"][i - 1]
+        if pdatr is None or pdatr <= 0:
+            return False
+        if (bars[i - 7].close - bars[i - 1].close) / pdatr < p["dip_datr"]:
+            return False
+        return b.close > bars[i - 1].close and ind["ibs"][i] >= p["min_rebound_ibs"]
+    return (bars[i - 6].close - b.close) / datr >= p["dip_datr"]
+
+
+def entry_g12_equity_1d(i, bars, ind, bench, aux, p) -> bool:
+    """
+    Gen-12 US/TW Equity Pure-Open Orthogonal Families:
+    - regime_mode: 'bull' (bench > 200 & 50>200), 'decoupled' (bench > 50 & breadth50 >= min),
+                   'vix_cool' (bench > 200 & aux_ret3 <= max_aux_ret3)
+    - trigger_mode: 'volnorm_dip', 'right_foot', 'dispersion', 'rsi2_dip', 'sox_spread'
+    """
+    if i < 2:
+        return False
+    bi, ai = bench[i], aux[i]
+    rmode = p.get("regime_mode", "bull")
+    if bi["close"] is None or bi["sma50"] is None or bi["sma200"] is None:
+        return False
+    if rmode == "bull":
+        if bi["close"] <= bi["sma200"] or bi["sma50"] <= bi["sma200"]:
+            return False
+    elif rmode == "decoupled":
+        if bi["close"] <= bi["sma50"] or ind["breadth50"][i] < p.get("min_breadth50", 0.45):
+            return False
+    elif rmode == "vix_cool":
+        ar3 = ind["aux_ret3"][i]
+        if bi["close"] <= bi["sma200"] or ar3 is None or ar3 > p.get("max_aux_ret3", 0.0):
+            return False
+    else:
+        return False
+
+    if p.get("require_aux_bull") and not bench_bull(ai):
+        return False
+    if p.get("require_aux_50") and (ai["close"] is None or ai["sma50"] is None or ai["close"] <= ai["sma50"]):
+        return False
+    if p.get("max_vix") is not None and ai["close"] is not None and ai["close"] > p["max_vix"]:
+        return False
+    if p.get("max_vix_spike") is not None:
+        vc, vs = ai["close"], ind["aux_sma20"][i]
+        if vc is not None and vs is not None and vs > 0 and (vc / vs) > p["max_vix_spike"]:
+            return False
+    if p.get("min_bench_z3") is not None:
+        bz3_min = ind["bench_z3"][i]
+        if bz3_min is None or bz3_min < p["min_bench_z3"]:
+            return False
+
+    s200, s50, atr, r60 = ind["sma200"][i], ind["sma50"][i], ind["atr14"][i], ind["ret60d"][i]
+    br60 = bi.get("ret60d")
+    if None in (s200, s50, atr, r60, br60) or atr <= 0:
+        return False
+    b = bars[i]
+    if b.close <= s50 or s50 <= s200:
+        return False
+    atr_pct = atr / b.close
+    if p.get("min_atr_pct") is not None and atr_pct < p["min_atr_pct"]:
+        return False
+    if p.get("max_atr_pct") is not None and atr_pct > p["max_atr_pct"]:
+        return False
+    if p.get("min_rs60") is not None and (r60 - br60) < p["min_rs60"]:
+        return False
+    if p.get("max_gap3_pct") is not None and ind["max_gap3"][i] > p["max_gap3_pct"]:
+        return False
+    if not _below_exit_target(i, bars, ind, p):
+        return False
+
+    tmode = p.get("trigger_mode", "volnorm_dip")
+    if tmode == "volnorm_dip":
+        sz3 = ind["stock_z3"][i]
+        return sz3 is not None and sz3 <= p["max_stock_z3"]
+    if tmode == "right_foot":
+        pz3 = ind["stock_z3"][i - 1]
+        if pz3 is None or pz3 > p["prev_z3_max"]:
+            return False
+        return b.close > bars[i - 1].close and ind["ibs"][i] >= p["min_rebound_ibs"]
+    if tmode == "dispersion":
+        sz3, bz3 = ind["stock_z3"][i], ind["bench_z3"][i]
+        if sz3 is None or bz3 is None:
+            return False
+        return (sz3 - bz3) <= p["max_disp_z3"]
+    if tmode == "rsi2_dip":
+        r2 = ind["rsi2"][i]
+        return r2 is not None and r2 < p["rsi2_max"]
+    if tmode == "sox_spread":
+        bz3, az3 = ind["bench_z3"][i], ind["aux_z3"][i]
+        if bz3 is None or az3 is None:
+            return False
+        return bz3 <= p["bench_z3_max"] and (az3 - bz3) >= p["zspread_min"]
+    return False
+
+
+def entry_g12_panic_washout(i, bars, ind, bench, aux, p) -> bool:
+    """
+    Gen-12 All-Weather Capitulation Exhaustion + Right-Foot Hammer Reclaim (No 200MA bull lock):
+    Tests whether ultra-selective panic exhaustion + hammer stabilization can achieve >=70% WR
+    across bull/neutral/bear regimes while strictly capping 2022 Intraday-Low MTM MDD <= 12%.
+    """
+    if i < 2:
+        return False
+    ac = p.get("asset_class", "us_1d")
+    bi, ai = bench[i], aux[i]
+    b = bars[i]
+
+    if ac == "crypto_1d":
+        bz = ind["bench_z3"][i]
+        atr = ind["atr14"][i]
+        if bz is None or bz < p.get("min_bench_z", -1.5) or atr is None or atr <= 0:
+            return False
+        atr_pct = atr / b.close
+        if atr_pct < p.get("min_atr_pct", 0.025) or atr_pct > p.get("max_atr_pct", 0.12):
+            return False
+    elif ac == "crypto_4h":
+        if i < 7:
+            return False
+        bz = bi.get("z6")
+        datr = ind["datr14"][i]
+        pdatr = ind["datr14"][i - 1]
+        if bz is None or bz < p.get("min_bench_z", -1.5) or datr is None or datr <= 0 or pdatr is None or pdatr <= 0:
+            return False
+        datr_pct = datr / b.close
+        if datr_pct < p.get("min_datr_pct", 0.025) or datr_pct > p.get("max_datr_pct", 0.12):
+            return False
+        if p.get("dip_datr_prev") is not None:
+            if (bars[i - 7].close - bars[i - 1].close) / pdatr < p["dip_datr_prev"]:
+                return False
+    elif ac == "us_1d":
+        if p.get("max_vix") is not None and ai["close"] is not None and ai["close"] > p["max_vix"]:
+            return False
+        if p.get("max_vix_spike") is not None:
+            vc, vs = ai["close"], ind["aux_sma20"][i]
+            if vc is not None and vs is not None and vs > 0 and (vc / vs) > p["max_vix_spike"]:
+                return False
+        if p.get("max_gap3_pct") is not None and ind["max_gap3"][i] > p["max_gap3_pct"]:
+            return False
+    elif ac == "tw_1d":
+        az3 = ind["aux_z3"][i]
+        atr = ind["atr14"][i]
+        if az3 is None or az3 < p.get("min_aux_z3", -1.5) or atr is None or atr <= 0:
+            return False
+        atr_pct = atr / b.close
+        if atr_pct < p.get("min_atr_pct", 0.015) or atr_pct > p.get("max_atr_pct", 0.055):
+            return False
+        if p.get("max_gap3_pct") is not None and ind["max_gap3"][i] > p["max_gap3_pct"]:
+            return False
+    else:
+        return False
+
+    pz20 = ind["z20"][i - 1]
+    if pz20 is None or pz20 > p["prev_z20_max"]:
+        return False
+    if not _below_exit_target(i, bars, ind, p):
+        return False
+    return b.close > b.open and b.close > bars[i - 1].close and ind["ibs"][i] >= p["min_rebound_ibs"]
+
+
 FN_REGISTRY = {
     "entry_bb_reclaim": entry_bb_reclaim,
     "entry_rsi2_trend": entry_rsi2_trend,
@@ -2335,10 +2923,15 @@ FN_REGISTRY = {
     "entry_g9_volnorm_sox_lag": entry_g9_volnorm_sox_lag,
     "entry_g10_4h_volnorm_flush": entry_g10_4h_volnorm_flush,
     "entry_g11_4h_lean_flush": entry_g11_4h_lean_flush,
+    "entry_g12_crypto_1d": entry_g12_crypto_1d,
+    "entry_g12_crypto_4h": entry_g12_crypto_4h,
+    "entry_g12_equity_1d": entry_g12_equity_1d,
+    "entry_g12_panic_washout": entry_g12_panic_washout,
     "exit_sma5": exit_sma5,
     "exit_sma7": exit_sma7,
     "exit_sma10": exit_sma10,
     "exit_sma20": exit_sma20,
+    "exit_sma24": exit_sma24,
     "exit_sma36": exit_sma36,
     "exit_sma42": exit_sma42,
     "exit_prev_high": exit_prev_high,
@@ -2347,6 +2940,7 @@ FN_REGISTRY = {
     "exit_high7": exit_high7,
     "exit_high7c": exit_high7c,
     "exit_high10": exit_high10,
+    "exit_high30": exit_high30,
     "exit_rsi2_high": exit_rsi2_high,
 }
 
@@ -2677,13 +3271,26 @@ def load_market_universe(market_key: str) -> dict:
         ind["bench_z3"] = [x["z3"] for x in bench]
         ind["aux_z3"] = [x["z3"] for x in aux]
         max_gap3, min_dret3 = [0.0] * n, [0.0] * n
-        high7, high10 = [None] * n, [None] * n
+        high5, high7, high10 = [None] * n, [None] * n, [None] * n
+        stock_z3: List[Optional[float]] = [None] * n
         highs = [b.high for b in bars]
+        s_dret: List[Optional[float]] = [
+            ((closes[k] / closes[k - 1] - 1.0) * 100.0) if k >= 1 and closes[k - 1] > 0 else None
+            for k in range(n)
+        ]
+        sq3 = math.sqrt(3.0)
         for k in range(3, n):
+            if k >= 5:
+                high5[k] = max(highs[k - 5 : k])
             if k >= 7:
                 high7[k] = max(highs[k - 7 : k])
             if k >= 10:
                 high10[k] = max(highs[k - 10 : k])
+            if k >= 25 and ret3d[k] is not None:
+                w = [x for x in s_dret[k - 19 : k + 1] if x is not None]
+                if len(w) >= 15:
+                    vol = max(0.3, (sum(x * x for x in w) / len(w)) ** 0.5)
+                    stock_z3[k] = ret3d[k] / (vol * sq3)
             gaps, drets = [], []
             for j in range(k - 2, k + 1):
                 pc = bars[j - 1].close
@@ -2694,14 +3301,22 @@ def load_market_universe(market_key: str) -> dict:
                 max_gap3[k] = max(gaps)
             if drets:
                 min_dret3[k] = min(drets)
+        ind["high5"] = high5
         ind["high7"] = high7
         ind["high10"] = high10
+        ind["stock_z3"] = stock_z3
         ind["max_gap3"] = max_gap3
         ind["min_dret3"] = min_dret3
         if is_4h:
+            ind["sma24"] = calc_sma(closes, 24)
             ind["sma36"] = calc_sma(closes, 36)
             ind["sma42"] = calc_sma(closes, 42)
             ind["bench_z6"] = [x["z6"] for x in bench]
+            ind["aux_z6"] = [x["z6"] for x in aux]
+            high30: List[Optional[float]] = [None] * n
+            for k in range(30, n):
+                high30[k] = max(highs[k - 30 : k])
+            ind["high30"] = high30
             lows = [b.low for b in bars]
             tr6: List[Optional[float]] = [None] * n
             datr14: List[Optional[float]] = [None] * n
