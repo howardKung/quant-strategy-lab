@@ -93,7 +93,7 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-23 22:12:57",
+        "lastCheckedAt": "2026-12-23 22:33:03",
         "calendarDaysElapsed": 8,
         "latestRegime": {
           "asOfClosedBar": "2026-12-22",
@@ -392,15 +392,15 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-23 22:13:06",
+        "lastCheckedAt": "2026-12-23 22:33:10",
         "calendarDaysElapsed": 8,
         "latestRegime": {
-          "asOfClosedBar": "2026-12-21",
-          "spxClose": 7349.16,
-          "spxRsi2": 94.3,
+          "asOfClosedBar": "2026-12-23",
+          "spxClose": 7318.42,
+          "spxRsi2": 69.9,
           "spxBullAlign2050200": false,
-          "vixClose": 17.0,
-          "vixSpikeRatio": 0.758,
+          "vixClose": 17.36,
+          "vixSpikeRatio": 0.789,
           "regimeActiveForEntries": false,
           "regimeNote": "🛡️ SPX 未達多頭排列(20>50>200MA)，體制空手保護（0 曝險）"
         },
@@ -507,6 +507,18 @@
             "shadowLeanSignalsCount": 0,
             "openPositionsCount": 0,
             "closedCount": 0
+          },
+          {
+            "barDate": "2026-12-23",
+            "checkedAt": "2026-12-23 22:33:10",
+            "spxClose": 7318.42,
+            "spxRsi2": 69.9,
+            "vixClose": 17.36,
+            "regimeActive": false,
+            "newOrdersCount": 0,
+            "shadowLeanSignalsCount": 0,
+            "openPositionsCount": 0,
+            "closedCount": 0
           }
         ]
       },
@@ -601,6 +613,13 @@
           },
           {
             "barDate": "2026-12-21",
+            "equity": 30000.0,
+            "cash": 30000.0,
+            "marketValue": 0.0,
+            "returnPct": 0.0
+          },
+          {
+            "barDate": "2026-12-23",
             "equity": 30000.0,
             "cash": 30000.0,
             "marketValue": 0.0,
@@ -707,7 +726,7 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-23 22:13:16",
+        "lastCheckedAt": "2026-12-23 22:33:17",
         "calendarDaysElapsed": 7,
         "latestRegime": {
           "asOfClosedBar": "2026-12-23",
@@ -1104,7 +1123,7 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-23 22:13:35",
+        "lastCheckedAt": "2026-12-23 22:33:33",
         "calendarDaysElapsed": 7,
         "latestRegime": {
           "asOfClosedBar": "2026-12-23 16:00",
