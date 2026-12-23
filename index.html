@@ -195,6 +195,17 @@
     </div>
 
     <div class="section-head">
+      <h2>🩳 加密 1x 永續空單獨立研究賽道（非純現貨 · 嚴格 1x 零加槓桿 · 與多頭 100% 隔離）</h2>
+      <div class="nav-links">
+        <a href="./results/SHORT_BASELINE_REPORT.md" target="_blank">📄 空單誠實回測報告 ↗</a>
+        <a href="./results/SHORT_RESEARCH_LOG.md" target="_blank">📓 空單輪詢日誌 ↗</a>
+      </div>
+    </div>
+    <div class="card" id="short-research-box">
+      <div class="empty-state">載入 1x 永續空單獨立研究數據中...</div>
+    </div>
+
+    <div class="section-head">
       <h2>👥 第四事業部專職編制（5 人獨立研究團隊 · 三級腦力額度鐵律）</h2>
     </div>
     <div class="roster-grid" id="roster-grid"></div>
@@ -631,9 +642,74 @@
       renderTable();
     });
 
+    async function loadShortSection() {
+      const box = document.getElementById("short-research-box");
+      if (!box) return;
+      try {
+        const res = await fetch("./results/short_backtest_summary.json?t=" + Date.now());
+        if (!res.ok) throw new Error("尚未產出空單研究報告");
+        const data = await res.json();
+        const p = data.polling || {};
+        const items = (data.strategies || []).slice().sort((a, b) => {
+          const rank = v => v === "USABLE_VERIFIED_70" ? 3 : (v === "PENDING_OOS_SAMPLE" ? 2 : (v === "NEAR_TARGET_ITERATE" ? 1 : 0));
+          return rank(b.verdict) - rank(a.verdict) || (b.portfolio_5slot_ex26?.profit_factor || 0) - (a.portfolio_5slot_ex26?.profit_factor || 0);
+        });
+        const rowsHtml = items.map(s => {
+          const m = s.ex2026_blind_5yr || {};
+          const p5 = s.portfolio_5slot_ex26 || {};
+          const bs = s.bull_squeeze_stress || {};
+          const s2 = s.stress_2x_cost_funding || {};
+          const c14 = s.core14_ex26_2x || {};
+          const p26 = s.portfolio_5slot_2026_oos || {};
+          const p2d = s.plateau_2d_summary || {};
+          const mktTag = s.market === "CRYPTO_50_4H_SHORT" ? "⚡ 加密 4H 空(1x)" : "🪙 加密 1D 空(1x)";
+          return `<tr>
+            <td><div class="mono" style="font-weight:800;color:#fda4af;">${s.id}</div><div style="font-size:11.5px;color:var(--muted);margin-top:2px;">${s.name}</div></td>
+            <td class="mono">${mktTag}</td>
+            <td class="mono"><strong>${(m.win_rate_pct||0).toFixed(1)}%</strong> / ${(m.profit_factor||0).toFixed(2)}<br/><small style="color:var(--muted)">n=${m.trades||0} · Pay ${(m.payoff_ratio||0).toFixed(2)}</small></td>
+            <td class="mono"><strong>${(p5.win_rate_pct||0).toFixed(1)}%</strong> / ${(p5.profit_factor||0).toFixed(2)}<br/><small style="color:${(p5.max_drawdown_pct||0)>15?'var(--rose)':'var(--green)'}">HiMTM ${(p5.max_drawdown_pct||0).toFixed(1)}%</small></td>
+            <td class="mono" style="color:${(bs.max_drawdown_pct||0)>12?'var(--rose)':'var(--green)'}"><strong>${(bs.max_drawdown_pct||0).toFixed(1)}%</strong><br/><small style="color:var(--muted)">n=${bs.trades||0}</small></td>
+            <td class="mono">${(s2.profit_factor||0).toFixed(2)}<br/><small style="color:var(--muted)">C14 ${(c14.profit_factor||0).toFixed(2)}</small></td>
+            <td class="mono">${p2d.pass_count||0}/${p2d.total_cells||9}</td>
+            <td class="mono"><strong>${(p26.win_rate_pct||0).toFixed(1)}%</strong><br/><small style="color:var(--muted)">${p26.trades||0}筆 / ${p26.unique_entry_months||0}月</small></td>
+            <td>${verdictBadge(s.verdict)}<div style="font-size:11px;color:var(--muted);margin-top:4px;max-width:260px;">${s.verdict_note||""}</div></td>
+          </tr>`;
+        }).join("");
+        box.innerHTML = `
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; margin-bottom:12px; font-size:12.5px;">
+            <div>
+              <strong style="color:#fda4af;">🛡️ 嚴格 1x 永續空單（零加槓桿）</strong>｜
+              進度 <span class="mono" style="font-weight:800;color:var(--cyan);">${p.queueCompleted||0} / ${p.queueTotal||0}</span>（第 #${p.runCount||0} 輪）｜
+              <span style="color:var(--muted);">一般扣 0.25%＋0.02%/8h 負資費（絕不計正向資費紅利）；2x 壓力扣 0.60%＋0.05%/8h；全面採盤中最高價(Intraday-HIGH)軋空停損</span>
+            </div>
+            <div class="mono" style="color:var(--muted);">更新：${data.generatedAt||"—"} TWT</div>
+          </div>
+          ${items.length ? `<table>
+            <thead>
+              <tr>
+                <th>空單策略代號 &amp; 假說</th>
+                <th>週期</th>
+                <th>21-25盲測 WR/PF</th>
+                <th>Ex5 WR/PF/高點MTM</th>
+                <th>牛市軋空 MDD(≤12%)</th>
+                <th>2x+負資費 PF</th>
+                <th>3×3高原</th>
+                <th>2026 OOS</th>
+                <th>14 關誠實判定</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>` : `<div class="empty-state">空單研究假說佇列已建置完成，等待首輪輪詢執行...</div>`}
+        `;
+      } catch (e) {
+        box.innerHTML = `<div class="empty-state">1x 永續空單獨立研究尚未載入：${e.message}</div>`;
+      }
+    }
+
     init().catch(err => {
       document.getElementById("meta-updated").textContent = "載入失敗: " + err.message;
     });
+    loadShortSection();
   </script>
 </body>
 </html>
