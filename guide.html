@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>📘 第四事業部｜小白互動指南（Quant Strategy Lab）</title>
+  <style>
+    :root {
+      --bg: #050b16;
+      --panel: #0b1426;
+      --panel-2: #101d36;
+      --border: #1e3357;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --indigo: #818cf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, #0e2040 0%, var(--bg) 52%);
+      color: var(--text);
+      line-height: 1.6;
+      font-size: 14px;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 20px 16px 56px; }
+    .hero {
+      padding: 20px 22px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(14, 34, 68, 0.94), rgba(9, 20, 38, 0.96));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14); color: #bae6fd;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .pill.live {
+      background: rgba(52, 211, 153, 0.14); color: #6ee7b7;
+      border-color: rgba(52, 211, 153, 0.4);
+    }
+    .back-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      text-decoration: none; font-size: 13px; font-weight: 800;
+      color: #050b16; background: var(--cyan);
+      padding: 8px 14px; border-radius: 999px;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+    .back-btn:hover { opacity: 0.92; transform: translateY(-1px); }
+    h1 { margin: 0; font-size: 22px; letter-spacing: 0.2px; }
+    .subtitle { margin: 6px 0 0; font-size: 13.5px; color: var(--muted); max-width: 720px; }
+    .hero-stats {
+      display: grid; grid-template-columns: repeat(2, minmax(120px, 1fr));
+      gap: 10px; margin-top: 14px;
+    }
+    @media (min-width: 640px) {
+      .hero-stats { grid-template-columns: repeat(4, 1fr); }
+    }
+    .hstat {
+      background: rgba(15, 23, 42, 0.65); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 12px;
+    }
+    .hstat .k { font-size: 12px; color: var(--muted); }
+    .hstat .v { font-size: 16px; font-weight: 900; margin-top: 2px; }
+    .c-green { color: var(--green); }
+    .c-cyan { color: var(--cyan); }
+    .c-amber { color: var(--amber); }
+    .c-rose { color: var(--rose); }
+
+    .tabs {
+      display: flex; gap: 8px; overflow-x: auto; white-space: nowrap;
+      margin-top: 16px; padding-top: 14px;
+      border-top: 1px solid rgba(30, 51, 87, 0.8);
+      -webkit-overflow-scrolling: touch;
+    }
+    .tab-btn {
+      font-family: inherit; font-size: 13px; font-weight: 700;
+      padding: 9px 14px; border-radius: 12px; cursor: pointer;
+      background: var(--panel-2); color: var(--text);
+      border: 1px solid var(--border); transition: all 0.15s;
+    }
+    .tab-btn:hover { border-color: var(--cyan); }
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.2);
+      color: #e0f2fe;
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.4);
+    }
+
+    .panel { display: none; margin-top: 18px; animation: fadeIn 0.2s ease-out; }
+    .panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px; margin-bottom: 16px;
+    }
+    .card-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 14px;
+    }
+    .card h2 { margin: 0; font-size: 17px; }
+    .card p.lead { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+    .hint-badge {
+      font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      background: rgba(129, 140, 248, 0.15); color: #c7d2fe;
+      border: 1px solid rgba(129, 140, 248, 0.35);
+    }
+
+    .grid-5 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 640px) {
+      .grid-2 { grid-template-columns: repeat(2, 1fr); }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+      .grid-5 { grid-template-columns: repeat(5, 1fr); }
+    }
+    @media (min-width: 860px) {
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+      .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .step-btn {
+      text-align: left; font-family: inherit; cursor: pointer;
+      padding: 13px; border-radius: 12px;
+      background: var(--panel-2); color: var(--text);
+      border: 1px solid var(--border); transition: all 0.15s;
+    }
+    .step-btn:hover { border-color: var(--cyan); }
+    .step-btn.active {
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.14);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45);
+    }
+    .step-num { font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: var(--cyan); font-weight: 700; }
+    .step-title { font-size: 14px; font-weight: 800; margin-top: 4px; }
+    .step-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    .subcard {
+      background: rgba(15, 23, 42, 0.7); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px;
+    }
+    .subcard.highlight { border-color: rgba(56, 189, 248, 0.55); }
+    .subcard h3 { margin: 0 0 6px; font-size: 14.5px; }
+    .subcard p { margin: 0; font-size: 13px; color: var(--muted); }
+
+    .detail-box {
+      margin-top: 14px; padding: 16px; border-radius: 14px;
+      background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .detail-title { font-size: 15.5px; font-weight: 800; margin-bottom: 12px; }
+
+    /* Timeline */
+    .play-btn {
+      font-family: inherit; font-size: 12.5px; font-weight: 800;
+      padding: 8px 14px; border-radius: 10px; cursor: pointer;
+      background: var(--cyan); color: #050b16; border: none;
+    }
+    .play-btn:hover { opacity: 0.9; }
+    .timeline-strip {
+      display: flex; gap: 8px; overflow-x: auto; white-space: nowrap;
+      padding-bottom: 6px; -webkit-overflow-scrolling: touch;
+    }
+    .t-node {
+      font-family: inherit; text-align: left; cursor: pointer;
+      padding: 9px 12px; border-radius: 12px;
+      background: var(--panel-2); color: var(--text);
+      border: 1px solid var(--border); transition: all 0.15s;
+    }
+    .t-node.active {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--cyan);
+      color: #e0f2fe;
+    }
+    .t-time { font-family: ui-monospace, Menlo, monospace; font-weight: 800; font-size: 13px; }
+    .t-tag { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .t-node.active .t-tag { color: #bae6fd; }
+
+    /* Simulator */
+    .preset-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .preset-btn {
+      font-family: inherit; font-size: 12.5px; font-weight: 700;
+      padding: 8px 12px; border-radius: 10px; cursor: pointer;
+      background: var(--panel-2); color: var(--text);
+      border: 1px solid var(--border); transition: all 0.15s;
+    }
+    .preset-btn:hover { border-color: var(--cyan); background: rgba(56, 189, 248, 0.12); }
+
+    .gate-label {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+      padding: 14px; border-radius: 12px; cursor: pointer;
+      background: var(--panel-2); border: 1px solid var(--border);
+      transition: border-color 0.15s;
+    }
+    .gate-label:hover { border-color: rgba(56, 189, 248, 0.5); }
+    .gate-label input { width: 20px; height: 20px; accent-color: var(--cyan); margin-top: 2px; cursor: pointer; flex-shrink: 0; }
+    .gate-title { font-weight: 800; font-size: 14px; }
+    .gate-desc { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+
+    .sim-output {
+      margin-top: 14px; padding: 16px; border-radius: 14px;
+      background: rgba(15, 23, 42, 0.85); border: 1px solid var(--border);
+      transition: border-color 0.2s;
+    }
+    .sim-output-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .sim-output-title { font-size: 15.5px; font-weight: 800; }
+    .sim-badge { font-family: ui-monospace, Menlo, monospace; font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); }
+
+    /* Glossary */
+    .gloss-btn {
+      width: 100%; text-align: left; font-family: inherit; cursor: pointer;
+      padding: 14px; border-radius: 12px;
+      background: var(--panel-2); color: var(--text);
+      border: 1px solid var(--border); transition: all 0.15s;
+    }
+    .gloss-btn:hover { border-color: var(--cyan); }
+    .gloss-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .gloss-term { font-size: 14.5px; font-weight: 800; }
+    .gloss-toggle { font-size: 12px; color: var(--cyan); font-weight: 700; }
+    .gloss-short { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+    .gloss-detail {
+      display: none; margin-top: 10px; padding-top: 10px;
+      border-top: 1px solid rgba(30, 51, 87, 0.85);
+      font-size: 13px; color: #cbd5e1;
+    }
+    .gloss-btn.open .gloss-detail { display: block; }
+
+    /* Progress bar */
+    .pbar-wrap { width: 100%; height: 12px; border-radius: 999px; background: rgba(15, 23, 42, 0.9); border: 1px solid var(--border); overflow: hidden; margin-top: 8px; }
+    .pbar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--cyan), var(--green)); transition: width 0.4s ease; }
+
+    .mono { font-family: ui-monospace, Menlo, monospace; }
+    footer { margin-top: 28px; text-align: center; font-size: 12px; color: var(--muted); }
+    footer a { color: var(--cyan); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Hero -->
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="pill-row">
+            <span class="pill">🧪 Antigravity 第四事業部</span>
+            <span class="pill live" id="live-sync-pill">🟢 即時連線戰情數據中...</span>
+          </div>
+          <h1>📘 四部小白互動指南：一頁看懂「策略考駕照工廠」</h1>
+          <p class="subtitle">
+            不用懂任何金融公式！你可以把四部想像成一間 <strong>24 小時全自動的「交易策略駕訓班」</strong>：自己找點子、考 14 關魔鬼筆試、開教練車模擬上路，確認安全賺錢才跟大 Boss 報告。
+          </p>
+        </div>
+        <a class="back-btn" href="./index.html">← 返回即時戰情網</a>
+      </div>
+
+      <div class="hero-stats">
+        <div class="hstat">
+          <div class="k">真實風險資金</div>
+          <div class="v c-green">$0（純模擬）</div>
+        </div>
+        <div class="hstat">
+          <div class="k">排程 AI 額度</div>
+          <div class="v c-cyan">0%（純程式）</div>
+        </div>
+        <div class="hstat">
+          <div class="k">研究假說進度</div>
+          <div class="v c-amber mono" id="hero-queue">讀取中...</div>
+        </div>
+        <div class="hstat">
+          <div class="k">實習中冠軍策略</div>
+          <div class="v c-green" id="hero-active">4 市場全制霸</div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <nav class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="overview">🗺️ 1. 一眼看懂流程</button>
+        <button class="tab-btn" data-tab="schedule">🕒 2. 一天怎麼運作</button>
+        <button class="tab-btn" data-tab="simulator">🛡️ 3. 為什麼現在空手？(互動測試)</button>
+        <button class="tab-btn" data-tab="rules">🚫 4. 防作弊＆名詞翻譯</button>
+        <button class="tab-btn" data-tab="team">👥 5. 團隊與最新進度</button>
+      </nav>
+    </header>
+
+    <!-- ==================== TAB 1: OVERVIEW ==================== -->
+    <section id="panel-overview" class="panel active">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>🚗 用「考駕照」理解四部的 5 個步驟</h2>
+            <p class="lead">點一下任一關卡，看白話解釋與四部現在的真實進度</p>
+          </div>
+          <span class="hint-badge">點選卡片互動 👆</span>
+        </div>
+
+        <div class="grid-5" id="pipeline-steps">
+          <button class="step-btn active" data-step="0">
+            <div class="step-num">STEP 1</div>
+            <div class="step-title">💡 提出點子</div>
+            <div class="step-sub">寫成明確買賣規則</div>
+          </button>
+          <button class="step-btn" data-step="1">
+            <div class="step-num">STEP 2</div>
+            <div class="step-title">🧪 14 關筆試</div>
+            <div class="step-sub">用過去真行情考試</div>
+          </button>
+          <button class="step-btn" data-step="2">
+            <div class="step-num">STEP 3</div>
+            <div class="step-title">😈 毒舌終審</div>
+            <div class="step-sub">專找漏洞直接退件</div>
+          </button>
+          <button class="step-btn" data-step="3">
+            <div class="step-num">STEP 4</div>
+            <div class="step-title">🎮 虛擬實習</div>
+            <div class="step-sub">用假錢跑真實行情</div>
+          </button>
+          <button class="step-btn" data-step="4">
+            <div class="step-num">STEP 5</div>
+            <div class="step-title">📣 戰報通知</div>
+            <div class="step-sub">Discord + 網頁公開</div>
+          </button>
+        </div>
+
+        <div class="detail-box" id="step-detail"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>🧱 為什麼四部要跟二部、三部「100% 隔離」？</h2>
+            <p class="lead">實驗室跟實戰室徹底分開，絕不混帳、互不干擾</p>
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="subcard">
+            <h3>📈 二部＆三部（前線實戰室）</h3>
+            <p>負責看題材、盯盤與波段操盤決策，擁有獨立的戰情網站與實盤帳本。</p>
+          </div>
+          <div class="subcard highlight">
+            <h3 class="c-cyan">🧪 第四事業部（獨立研發實驗室）</h3>
+            <p>只做<strong>純現貨、零槓桿、目標勝率 ≥ 70%</strong> 的冷酷數學策略驗證。獨立倉庫、獨立虛擬帳本、獨立 Discord 頻道。</p>
+          </div>
+          <div class="subcard">
+            <h3 class="c-green">✅ 這樣做的好處</h3>
+            <p>實驗室測壞 70 個點子完全不會影響前線；只有真正通過魔鬼考試的冠軍策略，才會浮上檯面！</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: SCHEDULE ==================== -->
+    <section id="panel-schedule" class="panel">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>⚙️ 幕後三個零件怎麼接力？（你完全不用手動按！）</h2>
+            <p class="lead">鬧鐘叫起床 ➔ 免費工廠算數字 ➔ 手機看通知</p>
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="subcard">
+            <h3>⏰ 1. Contabo VPS（準點鬧鐘）</h3>
+            <p>每天準點發一個訊號給 GitHub，就像秘書定鬧鐘喊：「時間到了，開工！」完全不吃 AI 額度。</p>
+          </div>
+          <div class="subcard">
+            <h3>🏭 2. GitHub Actions（全自動工廠）</h3>
+            <p>收到鬧鐘後自動去抓 Yahoo / Binance 免費公開股價與幣價，跑 Python 程式算策略、記帳，0% AI 額度。</p>
+          </div>
+          <div class="subcard">
+            <h3>📱 3. Discord ＋ 網頁（通知＆看板）</h3>
+            <p>算完自動更新戰情網頁；每天早上發晨報，<strong>只有真要掛單、成交或停損時，才會立刻發通知吵你！</strong></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>🕒 四部 24 小時作息表（台灣時間）</h2>
+            <p class="lead">點擊時間點，或按「模擬一天自動走一遍」看四部整天都在忙什麼</p>
+          </div>
+          <button class="play-btn" id="play-day-btn">▶ 模擬一天自動走一遍</button>
+        </div>
+        <div class="timeline-strip" id="timeline-strip"></div>
+        <div class="detail-box" id="timeline-detail"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>📅 小白最常問：為什麼「今天收盤檢查，明天開盤才買賣」？</h2>
+            <p class="lead">這叫做「零偷看未來（Zero Look-Ahead）」，保證模擬盤跟真實下單一模一樣</p>
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="subcard">
+            <h3 class="c-cyan">① 今天收盤後（T 日）</h3>
+            <p>市場關門了，今天的開盤、最高、最低、收盤價全部確定。機器人這時候才計算：「有沒有出現好買點？」</p>
+          </div>
+          <div class="subcard">
+            <h3 class="c-amber">② 開盤前（預掛單）</h3>
+            <p>如果有訊號，就先記在「明日待成交掛單」，同時發 Discord 通知讓大 Boss 提前知道。</p>
+          </div>
+          <div class="subcard">
+            <h3 class="c-green">③ 隔天開盤（T+1 日）</h3>
+            <p>用<strong>隔天真實開盤價</strong>買進！絕不會像假回測那樣「看著收盤價穿越時空買在今天」，100% 誠實。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: SIMULATOR ==================== -->
+    <section id="panel-simulator" class="panel">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>🛡️ 為什麼四部現在都空手？親手玩一次「安檢門模擬器」！</h2>
+            <p class="lead">空手不是程式壞掉，而是<strong>安全氣囊正在保護本金</strong>。試著切換下方市場情境看看！</p>
+          </div>
+        </div>
+
+        <div class="preset-row">
+          <button class="preset-btn" data-preset="today">📍 套用現在真實市場</button>
+          <button class="preset-btn" data-preset="bear2022">🌪️ 套用 2022 熊市大崩盤</button>
+          <button class="preset-btn" data-preset="golden">🚀 套用多頭急殺黃金買點</button>
+        </div>
+
+        <div class="grid-2">
+          <label class="gate-label">
+            <div>
+              <div class="gate-title">1️⃣ 大盤體質（在長期均線上嗎？）</div>
+              <div class="gate-desc">例如：BTC 站穩年線、美股 20&gt;50&gt;200MA、台股與費半走多</div>
+            </div>
+            <input type="checkbox" id="gate-trend" />
+          </label>
+          <label class="gate-label">
+            <div>
+              <div class="gate-title">2️⃣ 市場廣度 / 恐慌冷靜</div>
+              <div class="gate-desc">例如：超過 40% 幣種走多，或美股 VIX 恐慌指數 ≤ 24</div>
+            </div>
+            <input type="checkbox" id="gate-breadth" />
+          </label>
+          <label class="gate-label">
+            <div>
+              <div class="gate-title">3️⃣ 強勢好股/好幣突然急殺</div>
+              <div class="gate-desc">趨勢原本很強，但短線 1～3 天被錯殺超跌（撿便宜甜區）</div>
+            </div>
+            <input type="checkbox" id="gate-dip" />
+          </label>
+          <label class="gate-label">
+            <div>
+              <div class="gate-title">4️⃣ 避開地雷＆還有空位</div>
+              <div class="gate-desc">排除財報跳空暴雷、死低波幣，且 5 個倉位還有空位</div>
+            </div>
+            <input type="checkbox" id="gate-safe" />
+          </label>
+        </div>
+
+        <div class="sim-output" id="sim-result"></div>
+
+        <div style="margin-top: 18px; padding-top: 16px; border-top: 1px solid rgba(30, 51, 87, 0.85);">
+          <div style="font-size: 13px; font-weight: 800; color: #bae6fd; margin-bottom: 10px;" id="live-accounts-title">
+            📊 四大虛擬帳戶即時現況（自動同步最新帳本）：
+          </div>
+          <div class="grid-4" id="live-accounts-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: ANTI-CHEAT & GLOSSARY ==================== -->
+    <section id="panel-rules" class="panel">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>🚫 為什麼四部這麼嚴格？（14 關反作弊鐵律白話版）</h2>
+            <p class="lead">外面很多號稱「勝率 90%」的策略其實都在作弊。四部把常見作弊漏洞全部封死：</p>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="subcard">
+            <h3>1. 不能只挑大漲年＆飆股來考</h3>
+            <p>強制考 <strong>50 檔跨產業名單</strong>（故意包含冷門股，不能只挑台積電或輝達），而且要考<strong>不連續的 3 年（2021 / 2023 / 2025）＋ 2022 大熊市 ＋ 2024 防跳年 ＋ 2026 最新樣本外</strong>。</p>
+          </div>
+          <div class="subcard">
+            <h3>2. 不能忘記算手續費＆搶不到單</h3>
+            <p>強制扣<strong>正常＋2 倍超嚴苛手續費與滑價</strong>；模擬真實資金<strong>最多同時買 5 檔（每檔 20%）</strong>、每天最多進 2 檔，連盤中最慘跌到哪裡（Intraday MTM）都照實扣分。</p>
+          </div>
+          <div class="subcard">
+            <h3>3. 要贏過「猴子閉眼亂買」</h3>
+            <p>多頭年隨便買都有 55% 勝率！四部會請程式隨機抽 600 次當對照組，策略必須<strong>比隨機亂買高出 +5% 以上</strong>，且微調參數 9 宮格（3×3 高原）至少 7 格過關，才不是猜中樂透。</p>
+          </div>
+          <div class="subcard">
+            <h3>4. 嚴禁「小賺就跑、賠錢凹單」</h3>
+            <p>永遠禁止「沒賺錢就不出場」的假高勝率招數！強制設硬停損與盈虧比下限，並嚴守 <strong>5 小時額度 ≥ 5% / 週額度 ≥ 10%</strong> 安全開關。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>📖 小白名詞小字典（點擊即可展開白話翻譯）</h2>
+            <p class="lead">包含「Gen 是什麼？」等所有戰報常見英文縮寫，一看就懂</p>
+          </div>
+        </div>
+        <div class="grid-3" id="glossary-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: TEAM & PROGRESS ==================== -->
+    <section id="panel-team" class="panel">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>👥 四部 5 人獨立研發小隊</h2>
+            <p class="lead">各司其職，彼此制衡，專門把爛策略擋在門外</p>
+          </div>
+        </div>
+        <div class="grid-5">
+          <div class="subcard">
+            <h3>🧠 策略架構師</h3>
+            <p>設計新假說（像最新 Gen-12 脫鉤復甦與右腳止跌策略）。</p>
+          </div>
+          <div class="subcard">
+            <h3>🔬 微結構分析師</h3>
+            <p>研究漲跌停、手續費、VIX 與各市場脾氣差異。</p>
+          </div>
+          <div class="subcard">
+            <h3>🛰️ 數據工程師</h3>
+            <p>合法抓取 Yahoo / Binance 免費 50 檔公開歷史行情。</p>
+          </div>
+          <div class="subcard">
+            <h3>😈 毒舌審計長</h3>
+            <p>獨立挑毛病！抓到漏洞直接 REJECT 退回重做。</p>
+          </div>
+          <div class="subcard">
+            <h3>🧪 前瞻驗證官</h3>
+            <p>管理 $0 虛擬帳本、盯緊衰退紅線與 Discord 戰報。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>🚀 四部最新進度總覽（自動同步最新資料）</h2>
+            <p class="lead" id="progress-updated">資料更新時間讀取中...</p>
+          </div>
+          <span class="pill mono" id="progress-poll-pill">Poll Run #—</span>
+        </div>
+
+        <div style="margin-bottom: 16px;">
+          <div style="display:flex; justify-content:space-between; font-size:13px; flex-wrap:wrap; gap:6px;">
+            <span style="color:var(--muted);">研發佇列完成度（自動輪詢 0% AI 額度）</span>
+            <span class="mono" style="font-weight:800;" id="progress-text">讀取中...</span>
+          </div>
+          <div class="pbar-wrap"><div class="pbar-fill" id="progress-fill" style="width: 79%;"></div></div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 14px;">
+          <div class="subcard">
+            <h3 class="c-green">✅ 1 號賽道：4 大市場冠軍實習中</h3>
+            <p>台股 1D、美股 1D、加密 1D、加密 4H 全數都有通過毒舌審計的冠軍策略正在跑虛擬本金實習。市場轉好出現訊號時，會自動掛單並即時推播 Discord。</p>
+          </div>
+          <div class="subcard">
+            <h3 class="c-cyan">🔭 2 號賽道：Gen-12 持續挖新寶藏</h3>
+            <p>剛擴充 24 組 Gen-12 新假說，專門探索「震盪市 / 復甦期也能安全賺錢」的新方法。每天 06:30 / 14:30 / 22:30 自動跑（0% AI 額度），有新冠軍就會主動報喜！</p>
+          </div>
+        </div>
+
+        <div class="subcard highlight">
+          <h3>🎓 什麼時候才會考慮從「假錢實習」轉成真錢？</h3>
+          <div class="grid-3" style="margin-top: 10px;">
+            <div class="subcard">
+              <strong style="color:var(--text);">① 實戰樣本夠多</strong>
+              <p style="margin-top:4px;">在未來真實行情累積足夠成交筆數與觀察天數，不是運氣好猜中一兩次。</p>
+            </div>
+            <div class="subcard">
+              <strong style="color:var(--text);">② 沒觸發衰退紅線</strong>
+              <p style="margin-top:4px;">實習勝率與回撤都在預期內，沒有觸發 Kill-Switch 緊急煞車。</p>
+            </div>
+            <div class="subcard">
+              <strong style="color:var(--text);">③ 大 Boss 親自拍板</strong>
+              <p style="margin-top:4px;">系統永遠不會自己動真錢！一定由總管整理完整實習成績單，由您決定。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Antigravity 第四事業部（Quant Strategy Lab）· 100% 獨立隔離 · 純現貨零槓桿 ·
+      <a href="./index.html">返回即時戰情網</a>
+    </footer>
+  </div>
+
+  <script>
+    // ---------- Tabs ----------
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const panels = document.querySelectorAll('.panel');
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        tabBtns.forEach(b => b.classList.toggle('active', b === btn));
+        panels.forEach(p => p.classList.toggle('active', p.id === 'panel-' + target));
+      });
+    });
+
+    // ---------- Tab 1: 5-Step Pipeline ----------
+    const stepsData = [
+      {
+        title: 'STEP 1｜💡 提出點子（研究假說佇列）',
+        analogy: '就像駕訓班老師先設計一套「安全轉彎 SOP」：什麼天氣才出門、什麼時候踩油門、遇到危險立刻煞車。',
+        why: '拒絕憑感覺喊多喊空！每個點子都寫成明確的數學規則，100% 純現貨、零槓桿。',
+        now: '目前累積 95 組假說（含最新 Gen-12 的 24 組新點子），正由排程自動測試中。'
+      },
+      {
+        title: 'STEP 2｜🧪 14 關魔鬼筆試（純程式回測引擎）',
+        analogy: '把這套開車方法放進「過去 6～10 年的真實路況模擬器」（晴天、雨天、2022 暴風雪大熊市）全部考一遍。',
+        why: '用 Yahoo 與 Binance 免費公開歷史價，純 Python 自動運算（消耗 0% AI 額度），沒考過 14 關就直接淘汰，絕不護航！',
+        now: '每天 3 輪自動輪詢，大部份點子都會被誠實退件（Reject），只留真材實料。'
+      },
+      {
+        title: 'STEP 3｜😈 毒舌考官終審（PRO Devil Auditor）',
+        analogy: '筆試過關還不算！還要交給一位「專門挑刺的魔鬼考官」，檢查是不是靠運氣、有沒有靠單一飆股灌水、手續費加倍會不會死。',
+        why: '例如加密 4H 的 Gen-10 雖然筆試高分，卻被毒舌考官抓出「會洗短單」而直接退件，重做成 Gen-11 才過關！',
+        now: '至今已完成 7 次 PRO 獨立審計，台股 / 美股 / 加密 1D / 加密 4H 四市場全部誕生合格冠軍。'
+      },
+      {
+        title: 'STEP 4｜🎮 虛擬本金實習（$0 真實資金模擬盤）',
+        analogy: '拿到實習駕照後，先開「不花真錢的教練車」上真實馬路跑幾個月，看實際路況跟筆試成績一不一樣。',
+        why: '四個市場各自有獨立假錢帳戶（台股 NT$100萬、美股 US$3萬、加密 1D & 4H 各 US$1.5萬），完全不承擔真實虧損。',
+        now: '四大冠軍全數服役中！市場體制偏弱時會自動空手保護本金，零虧損待機。'
+      },
+      {
+        title: 'STEP 5｜📣 Discord 戰報＆公開戰情網',
+        analogy: '教練車裝了全自動行車記錄器：平安沒事時每天早上報一次平安；真要出手買賣或停損時，立刻傳訊息通知大 Boss！',
+        why: '分成兩個專屬頻道（#四部-股市模擬、#四部-加密模擬），外加這個公開網站，讓你打開手機 3 秒掌握狀況。',
+        now: '雙頻道每日晨報正常送達，Contabo VPS 與 GitHub Actions 排程全自動運作中。'
+      }
+    ];
+
+    const stepDetailEl = document.getElementById('step-detail');
+    const stepBtns = document.querySelectorAll('.step-btn');
+    function renderStep(idx) {
+      const s = stepsData[idx];
+      stepBtns.forEach((b, i) => b.classList.toggle('active', i === idx));
+      stepDetailEl.innerHTML = `
+        <div class="detail-title">${s.title}</div>
+        <div class="grid-3">
+          <div class="subcard">
+            <h3 class="c-cyan">💬 白話比喻</h3>
+            <p>${s.analogy}</p>
+          </div>
+          <div class="subcard">
+            <h3 class="c-amber">❓ 為什麼要這一步</h3>
+            <p>${s.why}</p>
+          </div>
+          <div class="subcard">
+            <h3 class="c-green">📍 四部現在狀況</h3>
+            <p>${s.now}</p>
+          </div>
+        </div>
+      `;
+    }
+    stepBtns.forEach(b => b.addEventListener('click', () => renderStep(Number(b.dataset.step))));
+    renderStep(0);
+
+    // ---------- Tab 2: 24H Timeline ----------
+    const timelineEvents = [
+      { time: '00:05', tag: '加密 4H', title: '⚡ 加密 4H 巡檢（凌晨盤）', desc: '檢查剛剛收完的 4H K 線：有沒有觸發硬停損、該不該平倉、或出現新的 24h 急殺買點。有交易才發 Discord。' },
+      { time: '04:05', tag: '加密 4H', title: '⚡ 加密 4H 巡檢（清晨盤）', desc: '全天候 24/7 盯盤，確認 50 檔加密幣最新狀態與 BTC 穩盤指標，記錄到虛擬帳本。' },
+      { time: '06:30', tag: '美股＋研發＋晨報', title: '🇺🇸 美股收盤結算 ＋ 研發輪詢 ＋ 每日晨報', desc: '美股剛收盤！① 幫美股虛擬帳戶結算並檢查明天要不要買賣；② 跑 4 組 Gen-12 新假說回測；③ 發送「#四部-股市模擬」與「#四部-加密模擬」每日晨報！' },
+      { time: '08:05', tag: '加密 1D+4H', title: '🪙 加密日線換日結算（最關鍵！）', desc: '幣安 UTC 00:00 剛好是台灣早上 8 點！同步結算「加密 1D 日線」與「加密 4H」兩套虛擬帳戶。' },
+      { time: '12:05', tag: '加密 4H', title: '⚡ 加密 4H 巡檢（午間盤）', desc: '午休時間自動巡檢 4H K 線，更新戰情網頁上的最新淨值與檢查紀錄。' },
+      { time: '14:30', tag: '台股＋研發', title: '🇹🇼 台股收盤結算 ＋ 午間研發輪詢', desc: '台股 13:30 收盤且資料穩定！① 幫台股 100 萬虛擬帳戶結算，檢查台股與費半背離訊號；② 再跑 4 組 Gen-12 研發假說。' },
+      { time: '16:05', tag: '加密 4H', title: '⚡ 加密 4H 巡檢（下午盤）', desc: '檢查 4H 急殺與出場訊號，全程由 GitHub Actions 純 Python 免費自動執行。' },
+      { time: '20:05', tag: '加密 4H', title: '⚡ 加密 4H 巡檢（晚間盤）', desc: '晚間 4H 收棒巡檢，同步刷新公開戰情看板。' },
+      { time: '22:30', tag: '晚間研發', title: '🧪 晚間研發輪詢（每日第 3 輪）', desc: '再測試 4 組 Gen-12 新假說（一天共測 12 組），檢查額度安全閘門，完全不消耗 AI 額度！' }
+    ];
+
+    const timelineStrip = document.getElementById('timeline-strip');
+    const timelineDetail = document.getElementById('timeline-detail');
+    let activeTimeIdx = 2;
+    let playTimer = null;
+
+    timelineEvents.forEach((ev, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 't-node';
+      btn.innerHTML = `<div class="t-time">${ev.time}</div><div class="t-tag">${ev.tag}</div>`;
+      btn.addEventListener('click', () => { stopPlay(); renderTimeline(idx); });
+      timelineStrip.appendChild(btn);
+    });
+
+    function renderTimeline(idx) {
+      activeTimeIdx = idx;
+      const ev = timelineEvents[idx];
+      document.querySelectorAll('.t-node').forEach((n, i) => n.classList.toggle('active', i === idx));
+      timelineDetail.innerHTML = `
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+          <div style="font-size:15.5px; font-weight:800;">${ev.title}</div>
+          <span class="pill mono">台灣時間 ${ev.time}</span>
+        </div>
+        <p style="margin:0; color:#cbd5e1; font-size:13.5px;">${ev.desc}</p>
+      `;
+    }
+
+    const playBtn = document.getElementById('play-day-btn');
+    function stopPlay() {
+      if (playTimer) { clearInterval(playTimer); playTimer = null; playBtn.textContent = '▶ 模擬一天自動走一遍'; }
+    }
+    playBtn.addEventListener('click', () => {
+      if (playTimer) { stopPlay(); return; }
+      playBtn.textContent = '⏹ 停止播放';
+      renderTimeline(0);
+      playTimer = setInterval(() => {
+        if (activeTimeIdx + 1 >= timelineEvents.length) stopPlay();
+        else renderTimeline(activeTimeIdx + 1);
+      }, 1700);
+    });
+    renderTimeline(2);
+
+    // ---------- Tab 3: Interactive Simulator ----------
+    const gTrend = document.getElementById('gate-trend');
+    const gBreadth = document.getElementById('gate-breadth');
+    const gDip = document.getElementById('gate-dip');
+    const gSafe = document.getElementById('gate-safe');
+    const simResult = document.getElementById('sim-result');
+
+    function updateSim() {
+      const passed = [gTrend.checked, gBreadth.checked, gDip.checked, gSafe.checked].filter(Boolean).length;
+      if (passed === 4) {
+        simResult.style.borderColor = 'var(--green)';
+        simResult.innerHTML = `
+          <div class="sim-output-head">
+            <div class="sim-output-title c-green">🟢 四道安檢門全過！啟動「隔日開盤買進」</div>
+            <span class="sim-badge c-green" style="border-color:var(--green);">4 / 4 綠燈</span>
+          </div>
+          <p style="margin:0; font-size:13px; color:#cbd5e1;">
+            大盤安全 ＋ 市場健康 ＋ 好標的突然被錯殺 ＋ 沒踩雷！四部立刻分配 <strong>20% 虛擬倉位</strong>（最多同時 5 檔），排入明天開盤買單，並<strong>立刻推播 Discord 即時交易卡</strong>通知大 Boss！
+          </p>`;
+      } else if (!gTrend.checked || !gBreadth.checked) {
+        simResult.style.borderColor = 'var(--amber)';
+        simResult.innerHTML = `
+          <div class="sim-output-head">
+            <div class="sim-output-title c-amber">🛡️ 保護模式啟動：強制空手（不買單、保本金）</div>
+            <span class="sim-badge c-amber" style="border-color:var(--amber);">${passed} / 4 過關</span>
+          </div>
+          <p style="margin:0; font-size:13px; color:#cbd5e1;">
+            就像颱風天不開船出海！當「大盤趨勢」或「市場廣度 / VIX」還沒亮綠燈，就算看到跌很深的股票/幣也<strong>絕不接刀</strong>。這就是為什麼弱勢行情時，四部能穩穩守住 100% 虛擬本金、0 虧損！
+          </p>`;
+      } else {
+        simResult.style.borderColor = 'var(--cyan)';
+        simResult.innerHTML = `
+          <div class="sim-output-head">
+            <div class="sim-output-title c-cyan">⏳ 待機瞄準中：環境安全，但還沒等到好買點</div>
+            <span class="sim-badge c-cyan" style="border-color:var(--cyan);">${passed} / 4 過關</span>
+          </div>
+          <p style="margin:0; font-size:13px; color:#cbd5e1;">
+            天氣很好，但目前沒有好股票/幣突然被錯殺（或倉位已滿 / 有跳空地雷）。四部寧可耐心等待高勝率甜區，絕不手癢亂追高！
+          </p>`;
+      }
+    }
+
+    [gTrend, gBreadth, gDip, gSafe].forEach(el => el.addEventListener('change', updateSim));
+    function applyPreset(name) {
+      if (name === 'today') { gTrend.checked = false; gBreadth.checked = false; gDip.checked = true; gSafe.checked = true; }
+      else if (name === 'bear2022') { gTrend.checked = false; gBreadth.checked = false; gDip.checked = false; gSafe.checked = false; }
+      else if (name === 'golden') { gTrend.checked = true; gBreadth.checked = true; gDip.checked = true; gSafe.checked = true; }
+      updateSim();
+    }
+    document.querySelectorAll('.preset-btn').forEach(b => b.addEventListener('click', () => applyPreset(b.dataset.preset)));
+    applyPreset('today');
+
+    // ---------- Tab 4: Glossary (includes Gen!) ----------
+    const glossary = [
+      { term: 'Gen（常看成 gem）', short: '第幾代策略版本（像 iPhone 12）', detail: '英文 Generation（世代）的縮寫。Gen-1～5 是早期淘汰版本；Gen-6 / 7R / 9 / 11 是目前的 4 套實習冠軍；Gen-12 是剛擴充的第 12 代新點子佇列！' },
+      { term: '勝率 (WR)', short: '10 次買賣裡賺幾次', detail: '四部目標是扣完真實手續費後仍有 ≥ 70% 勝率（每出手 10 次至少賺 7 次）。' },
+      { term: '獲利因子 (PF)', short: '總賺的錢 ÷ 總賠的錢', detail: 'PF = 2.0 代表「每賠 1 塊錢，能賺回 2 塊錢」。四部要求 ≥ 1.60 才算健康。' },
+      { term: '最大回撤 (MDD)', short: '從最高點最多跌掉多少', detail: '衡量最痛的時候會賠幾 %。四部連盤中最低點都算進去，2022 熊市必須壓在 ≤ 12%。' },
+      { term: 'OOS（樣本外）', short: '沒看過的真實新考題', detail: '設計策略時不偷看 2026 年答案，做完再拿 2026 年真實行情來考，檢驗是不是死背考古題。' },
+      { term: 'Kill-Switch', short: '策略失效緊急煞車', detail: '如果實習中連賠超標或回撤失控，系統自動按下紅燈停機並發 Discord 通報，絕不讓壞策略繼續跑。' }
+    ];
+    const glossaryGrid = document.getElementById('glossary-grid');
+    glossary.forEach((item, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'gloss-btn' + (idx === 0 ? ' open' : '');
+      btn.innerHTML = `
+        <div class="gloss-top">
+          <span class="gloss-term">${item.term}</span>
+          <span class="gloss-toggle">${idx === 0 ? '收合' : '展開'}</span>
+        </div>
+        <div class="gloss-short">${item.short}</div>
+        <div class="gloss-detail">${item.detail}</div>
+      `;
+      btn.addEventListener('click', () => {
+        const isOpen = btn.classList.toggle('open');
+        btn.querySelector('.gloss-toggle').textContent = isOpen ? '收合' : '展開';
+      });
+      glossaryGrid.appendChild(btn);
+    });
+
+    // ---------- Live Data Auto-Sync (never goes stale!) ----------
+    const fallbackAccounts = [
+      { label: '🇹🇼 台股 1D', eq: 'NT$1,000,000', ret: '+0.00%', status: '🛡️ 空手保護中' },
+      { label: '🇺🇸 美股 1D', eq: 'US$30,000.00', ret: '+0.00%', status: '🛡️ 空手保護中' },
+      { label: '🪙 加密 1D', eq: 'US$15,000.00', ret: '+0.00%', status: '🛡️ 空手保護中' },
+      { label: '⚡ 加密 4H', eq: 'US$15,000.00', ret: '+0.00%', status: '🛡️ 空手保護中' }
+    ];
+
+    function renderAccounts(list) {
+      const grid = document.getElementById('live-accounts-grid');
+      grid.innerHTML = list.map(a => `
+        <div class="subcard">
+          <div style="font-weight:800; font-size:13.5px;">${a.label}</div>
+          <div class="mono c-green" style="font-weight:800; font-size:14px; margin-top:4px;">${a.eq} (${a.ret})</div>
+          <div style="font-size:12px; color:var(--muted); margin-top:4px;">${a.status}</div>
+        </div>
+      `).join('');
+    }
+    renderAccounts(fallbackAccounts);
+
+    async function syncLive() {
+      try {
+        const [sumRes, ledRes] = await Promise.all([
+          fetch('./results/backtest_summary.json?t=' + Date.now()),
+          fetch('./forward_sandbox/ledger.json?t=' + Date.now())
+        ]);
+        if (sumRes.ok) {
+          const sum = await sumRes.json();
+          const p = sum.polling || {};
+          const done = p.queueCompleted ?? 75;
+          const total = p.queueTotal ?? 95;
+          const rem = Math.max(0, total - done);
+          const pct = total > 0 ? Math.min(100, (done / total) * 100).toFixed(1) : '0.0';
+          document.getElementById('hero-queue').textContent = `${done} / ${total}`;
+          document.getElementById('progress-poll-pill').textContent = `Poll Run #${p.runCount ?? '—'} · ${done}/${total}`;
+          document.getElementById('progress-text').textContent = `${done} / ${total}（剩餘 ${rem} 組自動輪詢中）`;
+          document.getElementById('progress-fill').style.width = pct + '%';
+          document.getElementById('progress-updated').textContent = `即時同步時間：${sum.generatedAt || '最新'}（台灣時間）`;
+          document.getElementById('live-sync-pill').textContent = `🟢 已同步最新戰情 (${sum.generatedAt || 'LIVE'})`;
+        }
+        if (ledRes.ok) {
+          const led = await ledRes.json();
+          const labelMap = { TW_50_1D: '🇹🇼 台股 1D', US_50_1D: '🇺🇸 美股 1D', CRYPTO_50_1D: '🪙 加密 1D', CRYPTO_50_4H: '⚡ 加密 4H' };
+          const items = (led.activeProbationStrategies || []).map(s => {
+            const pa = s.paperAccount || {};
+            const lp = s.liveProgress || {};
+            const cur = pa.currency === 'TWD' ? 'NT$' : 'US$';
+            const eq = pa.totalEquity != null ? cur + Number(pa.totalEquity).toLocaleString('en-US', { maximumFractionDigits: pa.currency === 'TWD' ? 0 : 2 }) : '—';
+            const retVal = Number(pa.totalReturnPct || 0);
+            const ret = (retVal >= 0 ? '+' : '') + retVal.toFixed(2) + '%';
+            const openCnt = (lp.openPositions || []).length;
+            const pendCnt = (lp.pendingOrders || []).length;
+            const logs = lp.dailyCheckLog || lp.logs || [];
+            const last = logs[logs.length - 1] || {};
+            let status = `🛡️ 空手保護（已巡檢 ${logs.length} 次）`;
+            if (openCnt > 0) status = `🟢 持倉中：${openCnt} 檔（掛單 ${pendCnt}）`;
+            else if (pendCnt > 0) status = `🟡 明日待成交掛單：${pendCnt} 筆`;
+            else if (last.barDate) status = `🛡️ 空手保護（最新 ${last.barDate}）`;
+            return { label: labelMap[s.market] || s.market, eq, ret, status };
+          });
+          if (items.length) {
+            renderAccounts(items);
+            document.getElementById('hero-active').textContent = `${items.length} 市場全制霸`;
+          }
+        }
+      } catch (e) {
+        document.getElementById('live-sync-pill').textContent = '🟢 離線預設檢視（最新快照）';
+        document.getElementById('hero-queue').textContent = '79 / 95';
+        document.getElementById('progress-text').textContent = '79 / 95（自動輪詢中）';
+      }
+    }
+    syncLive();
+  </script>
+</body>
+</html>
