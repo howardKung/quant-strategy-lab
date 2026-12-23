@@ -93,7 +93,7 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-24 04:05:01",
+        "lastCheckedAt": "2026-12-24 06:34:34",
         "calendarDaysElapsed": 8,
         "latestRegime": {
           "asOfClosedBar": "2026-12-22",
@@ -394,15 +394,15 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-24 04:05:09",
+        "lastCheckedAt": "2026-12-24 06:34:49",
         "calendarDaysElapsed": 8,
         "latestRegime": {
           "asOfClosedBar": "2026-12-23",
-          "spxClose": 7360.81,
-          "spxRsi2": 95.0,
+          "spxClose": 7378.44,
+          "spxRsi2": 95.7,
           "spxBullAlign2050200": false,
-          "vixClose": 15.86,
-          "vixSpikeRatio": 0.724,
+          "vixClose": 15.68,
+          "vixSpikeRatio": 0.716,
           "regimeActiveForEntries": false,
           "regimeNote": "🛡️ SPX 未達多頭排列(20>50>200MA)，體制空手保護（0 曝險）"
         },
@@ -730,10 +730,10 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-24 04:05:18",
+        "lastCheckedAt": "2026-12-24 06:35:01",
         "calendarDaysElapsed": 8,
         "latestRegime": {
-          "asOfClosedBar": "2026-12-22",
+          "asOfClosedBar": "2026-12-23",
           "twiiClose": 39520.69,
           "twiiZ3": 1.22,
           "soxClose": 10125.62,
@@ -992,6 +992,13 @@
             "cash": 1000000.0,
             "marketValue": 0.0,
             "returnPct": 0.0
+          },
+          {
+            "barDate": "2026-12-23",
+            "equity": 1000000.0,
+            "cash": 1000000.0,
+            "marketValue": 0.0,
+            "returnPct": 0.0
           }
         ]
       },
@@ -1136,7 +1143,7 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-24 04:05:32",
+        "lastCheckedAt": "2026-12-24 06:35:21",
         "calendarDaysElapsed": 7,
         "latestRegime": {
           "asOfClosedBar": "2026-12-24 00:00",
@@ -2082,8 +2089,8 @@
   ],
   "discordState": {
     "lastDailyDigestDate": {
-      "stock": "2026-12-23",
-      "crypto": "2026-12-23"
+      "stock": "2026-12-24",
+      "crypto": "2026-12-24"
     }
   }
 }
