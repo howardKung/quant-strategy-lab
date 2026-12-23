@@ -1104,15 +1104,15 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-23 10:49:38",
-        "calendarDaysElapsed": 6,
+        "lastCheckedAt": "2026-12-23 12:05:45",
+        "calendarDaysElapsed": 7,
         "latestRegime": {
-          "asOfClosedBar": "2026-12-23 04:00",
-          "btcClose": 48033.77,
-          "btcSma1200": 68732.59,
-          "btcSma300": 58672.41,
-          "btcZ6": 1.368,
-          "breadth50Pct": 2.0,
+          "asOfClosedBar": "2026-12-23 08:00",
+          "btcClose": 47043.86,
+          "btcSma1200": 68721.22,
+          "btcSma300": 58572.77,
+          "btcZ6": 0.533,
+          "breadth50Pct": 4.1,
           "btcBull": false,
           "regimeActiveForEntries": false,
           "regimeNote": "🛡️ 體制保護空手待命（BTC 4H未站穩50/200日線、z6<-1.2σ或廣度<40%，0 曝險）"
@@ -1611,6 +1611,17 @@
             "newOrdersCount": 0,
             "openPositionsCount": 0,
             "closedCount": 0
+          },
+          {
+            "barDate": "2026-12-23 08:00",
+            "checkedAt": "2026-12-23 12:05:45",
+            "btcClose": 47043.86,
+            "btcZ6": 0.533,
+            "breadth50Pct": 4.1,
+            "regimeActive": false,
+            "newOrdersCount": 0,
+            "openPositionsCount": 0,
+            "closedCount": 0
           }
         ]
       },
@@ -1894,6 +1905,13 @@
           },
           {
             "barDate": "2026-12-23 04:00",
+            "equity": 15000.0,
+            "cash": 15000.0,
+            "marketValue": 0.0,
+            "returnPct": 0.0
+          },
+          {
+            "barDate": "2026-12-23 08:00",
             "equity": 15000.0,
             "cash": 15000.0,
             "marketValue": 0.0,
