@@ -93,7 +93,7 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-23 22:33:03",
+        "lastCheckedAt": "2026-12-24 04:05:01",
         "calendarDaysElapsed": 8,
         "latestRegime": {
           "asOfClosedBar": "2026-12-22",
@@ -394,15 +394,15 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-23 22:33:10",
+        "lastCheckedAt": "2026-12-24 04:05:09",
         "calendarDaysElapsed": 8,
         "latestRegime": {
           "asOfClosedBar": "2026-12-23",
-          "spxClose": 7318.42,
-          "spxRsi2": 69.9,
+          "spxClose": 7360.81,
+          "spxRsi2": 95.0,
           "spxBullAlign2050200": false,
-          "vixClose": 17.36,
-          "vixSpikeRatio": 0.789,
+          "vixClose": 15.86,
+          "vixSpikeRatio": 0.724,
           "regimeActiveForEntries": false,
           "regimeNote": "🛡️ SPX 未達多頭排列(20>50>200MA)，體制空手保護（0 曝險）"
         },
@@ -730,15 +730,15 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-23 22:33:17",
-        "calendarDaysElapsed": 7,
+        "lastCheckedAt": "2026-12-24 04:05:18",
+        "calendarDaysElapsed": 8,
         "latestRegime": {
-          "asOfClosedBar": "2026-12-23",
-          "twiiClose": 37271.13,
-          "twiiZ3": -0.496,
+          "asOfClosedBar": "2026-12-22",
+          "twiiClose": 39520.69,
+          "twiiZ3": 1.22,
           "soxClose": 10125.62,
           "soxZ3": 0.879,
-          "zSpread": 1.374,
+          "zSpread": -0.341,
           "twBull50Gt200": false,
           "soxBullGt200": false,
           "regimeActiveForEntries": false,
@@ -985,6 +985,13 @@
             "cash": 1000000.0,
             "marketValue": 0.0,
             "returnPct": 0.0
+          },
+          {
+            "barDate": "2026-12-22",
+            "equity": 1000000.0,
+            "cash": 1000000.0,
+            "marketValue": 0.0,
+            "returnPct": 0.0
           }
         ]
       },
@@ -1129,14 +1136,14 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-24 02:55:15",
+        "lastCheckedAt": "2026-12-24 04:05:32",
         "calendarDaysElapsed": 7,
         "latestRegime": {
-          "asOfClosedBar": "2026-12-23 20:00",
-          "btcClose": 46677.58,
-          "btcSma1200": 68686.85,
-          "btcSma300": 58271.84,
-          "btcZ6": 0.557,
+          "asOfClosedBar": "2026-12-24 00:00",
+          "btcClose": 47087.08,
+          "btcSma1200": 68675.59,
+          "btcSma300": 58170.1,
+          "btcZ6": 0.864,
           "breadth50Pct": 2.0,
           "btcBull": false,
           "regimeActiveForEntries": false,
@@ -1680,6 +1687,17 @@
             "newOrdersCount": 0,
             "openPositionsCount": 0,
             "closedCount": 0
+          },
+          {
+            "barDate": "2026-12-24 00:00",
+            "checkedAt": "2026-12-24 04:05:32",
+            "btcClose": 47087.08,
+            "btcZ6": 0.864,
+            "breadth50Pct": 2.0,
+            "regimeActive": false,
+            "newOrdersCount": 0,
+            "openPositionsCount": 0,
+            "closedCount": 0
           }
         ]
       },
@@ -1991,6 +2009,13 @@
           },
           {
             "barDate": "2026-12-23 20:00",
+            "equity": 15000.0,
+            "cash": 15000.0,
+            "marketValue": 0.0,
+            "returnPct": 0.0
+          },
+          {
+            "barDate": "2026-12-24 00:00",
             "equity": 15000.0,
             "cash": 15000.0,
             "marketValue": 0.0,
