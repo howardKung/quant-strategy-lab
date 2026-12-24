@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24 22:12:59",
+  "generatedAt": "2026-12-24 22:31:12",
   "timezone": "Asia/Taipei",
   "engineVersion": "v3.4-short1x",
   "division": "第四事業部：加密 1x 永續空單獨立研究賽道（與純現貨 0x 多頭 100% 隔離）",
@@ -24,7 +24,7 @@
       "CRYPTO_50_4H_SHORT": []
     },
     "quotaGuard": {
-      "checkedAt": "2026-12-24 22:12:59",
+      "checkedAt": "2026-12-24 22:31:12",
       "source": "github_raw_rpg_state",
       "reserve5hPct": 5.0,
       "reserveWeeklyPct": 10.0,
