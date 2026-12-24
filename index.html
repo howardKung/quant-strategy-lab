@@ -164,6 +164,47 @@
     <div class="card" id="sandbox-box"></div>
 
     <div class="section-head">
+      <h2>📋 即時追蹤標的清單（230 檔 · 含納入時間、最新報價、技術體制與監控狀態）</h2>
+      <div class="tabs" id="wl-market-tabs">
+        <button class="tab active" data-wlmkt="ALL">全部 (230)</button>
+        <button class="tab" data-wlmkt="TW_50_1D">🇹🇼 台股 (80)</button>
+        <button class="tab" data-wlmkt="US_50_1D">🇺🇸 美股 (100)</button>
+        <button class="tab" data-wlmkt="CRYPTO_50_1D">🪙 加密 (50)</button>
+      </div>
+    </div>
+    <div class="card" id="watchlist-box">
+      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; margin-bottom:12px;">
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <input id="wl-search" type="text" placeholder="搜尋代號或名稱（如 2330、台積電、NVDA、BTC）..." style="background:rgba(15,23,42,0.9); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:7px 12px; font-size:12.5px; min-width:240px;" />
+          <select id="wl-filter" style="background:rgba(15,23,42,0.9); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:7px 10px; font-size:12.5px;">
+            <option value="ALL">全部狀態</option>
+            <option value="ACTIVE_POS">🟢 持倉或掛單中</option>
+            <option value="BULL_ALIGN">🟢 多頭排列 (收&gt;50&gt;200MA)</option>
+            <option value="ABOVE_200">🟡 年線之上 (收&gt;200MA)</option>
+            <option value="BEAR_BELOW_200">🔴 空頭弱勢 (收&lt;200MA)</option>
+            <option value="NEW_1223">✨ 2026-12-23 新擴編標的</option>
+          </select>
+        </div>
+        <div id="wl-summary-pill" class="mono" style="font-size:12px; color:var(--muted);">載入追蹤清單中...</div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>標的代號 &amp; 名稱</th>
+            <th>市場 / 梯隊</th>
+            <th>納入追蹤時間</th>
+            <th>最新收盤價 &amp; 漲跌</th>
+            <th>技術體制 &amp; 短線指標</th>
+            <th>目前追蹤狀態</th>
+            <th>最後檢查時間 (TWT)</th>
+          </tr>
+        </thead>
+        <tbody id="wl-tbody"></tbody>
+      </table>
+      <div id="wl-footer-ctrl" style="margin-top:12px; text-align:center;"></div>
+    </div>
+
+    <div class="section-head">
       <h2>📊 分級大池（美100 / 台80 / 幣50）× 不連續 3 年（2021 / 2023 / 2025）＋ 2026 Live OOS 誠實成績單</h2>
       <div class="tabs" id="market-tabs">
         <button class="tab active" data-market="ALL">全部市場</button>
@@ -636,11 +677,103 @@
     document.getElementById("market-tabs").addEventListener("click", (e) => {
       const btn = e.target.closest(".tab");
       if (!btn) return;
-      document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll("#market-tabs .tab").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       ACTIVE_MARKET = btn.dataset.market;
       renderTable();
     });
+
+    // ---------- Tracked Watchlist (230 assets with addedAt, quote, regime, live status) ----------
+    let WATCHLIST_DATA = null;
+    let WL_MARKET = "ALL";
+    let WL_SHOW_ALL = false;
+
+    function renderWatchlistTable() {
+      const tbody = document.getElementById("wl-tbody");
+      const ctrl = document.getElementById("wl-footer-ctrl");
+      const pill = document.getElementById("wl-summary-pill");
+      if (!tbody || !WATCHLIST_DATA) return;
+      const q = (document.getElementById("wl-search")?.value || "").trim().toLowerCase();
+      const flt = document.getElementById("wl-filter")?.value || "ALL";
+
+      const filtered = (WATCHLIST_DATA.items || []).filter(item => {
+        if (WL_MARKET !== "ALL" && item.market !== WL_MARKET) return false;
+        if (flt === "ACTIVE_POS" && item.trackCode !== "OPEN" && item.trackCode !== "PENDING") return false;
+        if (flt === "BULL_ALIGN" && item.trendCode !== "BULL_ALIGN") return false;
+        if (flt === "ABOVE_200" && item.trendCode !== "ABOVE_200") return false;
+        if (flt === "BEAR_BELOW_200" && item.trendCode !== "BEAR_BELOW_200") return false;
+        if (flt === "NEW_1223" && item.addedAt !== "2026-12-23") return false;
+        if (q) {
+          const hay = `${item.symbol} ${item.name} ${item.tier} ${item.marketLabel}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const c = WATCHLIST_DATA.counts || {};
+      pill.textContent = `顯示 ${filtered.length} / ${c.total || 230} 檔 · 多頭排列 ${c.bullAlign ?? 0} 檔 · 持倉/掛單 ${c.openOrPending ?? 0} 檔 · 更新 ${WATCHLIST_DATA.updatedAt || "—"} TWT`;
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:16px;">找不到符合條件的追蹤標的。</td></tr>`;
+        ctrl.innerHTML = "";
+        return;
+      }
+
+      const limit = WL_SHOW_ALL ? filtered.length : 25;
+      const slice = filtered.slice(0, limit);
+      tbody.innerHTML = slice.map(it => {
+        const chg = it.dayChgPct != null ? `${it.dayChgPct >= 0 ? "+" : ""}${Number(it.dayChgPct).toFixed(2)}%` : "—";
+        const chgCls = it.dayChgPct == null ? "" : (it.dayChgPct >= 0 ? "pos" : "neg");
+        const pxStr = it.lastClose != null ? Number(it.lastClose).toLocaleString("en-US", { maximumFractionDigits: it.lastClose < 10 ? 4 : 2 }) : "—";
+        const rsiStr = it.rsi2 != null ? `RSI2 ${it.rsi2}` : "RSI2 —";
+        const rsStr = it.rs60 != null ? `RS60 ${it.rs60 >= 0 ? "+" : ""}${it.rs60}%` : "RS60 —";
+        const posBadge = it.trackCode === "OPEN" ? "b-pass" : (it.trackCode === "PENDING" ? "b-near" : "");
+        const addedBadge = it.addedAt === "2026-12-23" ? `<span class="badge b-pass" style="margin-left:4px;">新擴編</span>` : "";
+        return `<tr>
+          <td><div class="mono" style="font-weight:800;color:#e0f2fe;">${it.symbol}</div><div style="font-size:12px;color:var(--muted);">${it.name !== it.symbol ? it.name : ""}</div></td>
+          <td><div>${it.marketLabel}</div><div style="font-size:11px;color:var(--muted);">${it.tier}</div></td>
+          <td class="mono">${it.addedAt || "—"}${addedBadge}</td>
+          <td class="mono"><strong>${pxStr}</strong> <span class="${chgCls}">${chg}</span><div style="font-size:11px;color:var(--muted);">${it.lastBarDate || "—"}</div></td>
+          <td><div>${it.trendState || "—"}</div><div class="mono" style="font-size:11px;color:var(--muted);margin-top:2px;">${rsiStr} · ${rsStr}</div></td>
+          <td>${posBadge ? `<span class="badge ${posBadge}">${it.trackStatus}</span>` : `<span style="font-size:12px;">${it.trackStatus || "—"}</span>`}</td>
+          <td class="mono" style="font-size:11.5px;color:var(--muted);">${it.lastCheckedAt || "—"}</td>
+        </tr>`;
+      }).join("");
+
+      if (filtered.length > 25) {
+        ctrl.innerHTML = `<button class="tab active" id="wl-toggle-all" style="padding:7px 16px;">${WL_SHOW_ALL ? "收合只看前 25 筆" : `展開全部 ${filtered.length} 檔標的 ▾`}</button>`;
+        document.getElementById("wl-toggle-all").addEventListener("click", () => {
+          WL_SHOW_ALL = !WL_SHOW_ALL;
+          renderWatchlistTable();
+        });
+      } else {
+        ctrl.innerHTML = "";
+      }
+    }
+
+    async function loadTrackedWatchlist() {
+      const pill = document.getElementById("wl-summary-pill");
+      try {
+        const res = await fetch("./results/tracked_watchlist.json?t=" + Date.now());
+        if (!res.ok) throw new Error("尚未產出追蹤清單快照");
+        WATCHLIST_DATA = await res.json();
+        renderWatchlistTable();
+      } catch (e) {
+        if (pill) pill.textContent = "追蹤清單載入失敗：" + e.message;
+      }
+    }
+
+    document.getElementById("wl-market-tabs")?.addEventListener("click", (e) => {
+      const btn = e.target.closest(".tab");
+      if (!btn) return;
+      document.querySelectorAll("#wl-market-tabs .tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      WL_MARKET = btn.dataset.wlmkt;
+      WL_SHOW_ALL = false;
+      renderWatchlistTable();
+    });
+    document.getElementById("wl-search")?.addEventListener("input", () => { WL_SHOW_ALL = false; renderWatchlistTable(); });
+    document.getElementById("wl-filter")?.addEventListener("change", () => { WL_SHOW_ALL = false; renderWatchlistTable(); });
 
     async function loadShortSection() {
       const box = document.getElementById("short-research-box");
@@ -709,6 +842,7 @@
     init().catch(err => {
       document.getElementById("meta-updated").textContent = "載入失敗: " + err.message;
     });
+    loadTrackedWatchlist();
     loadShortSection();
   </script>
 </body>

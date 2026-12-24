@@ -1396,6 +1396,189 @@ def main() -> None:
 
     LEDGER_PATH.write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print("[PROBATION] Updated forward_sandbox/ledger.json ($0 real capital, 0% AI quota).")
+    export_tracked_watchlist_snapshot(ledger, universes)
+
+
+TRACKED_WATCHLIST_PATH = ROOT / "results" / "tracked_watchlist.json"
+
+TW_STOCK_NAMES = {
+    "0050.TW": "元大台灣50", "2330.TW": "台積電", "2317.TW": "鴻海", "2454.TW": "聯發科", "2308.TW": "台達電",
+    "2382.TW": "廣達", "2881.TW": "富邦金", "2882.TW": "國泰金", "2891.TW": "中信金", "3711.TW": "日月光投控",
+    "2412.TW": "中華電", "2303.TW": "聯電", "2886.TW": "兆豐金", "2884.TW": "玉山金", "2885.TW": "元大金",
+    "1216.TW": "統一", "2357.TW": "華碩", "3231.TW": "緯創", "2345.TW": "智邦", "2301.TW": "光寶科",
+    "3034.TW": "聯詠", "2379.TW": "瑞昱", "2327.TW": "國巨", "3008.TW": "大立光", "2395.TW": "研華",
+    "2892.TW": "第一金", "5880.TW": "合庫金", "2880.TW": "華南金", "2883.TW": "凱基金", "2887.TW": "台新金",
+    "2890.TW": "永豐金", "5871.TW": "中租-KY", "1301.TW": "台塑", "1303.TW": "南亞", "1326.TW": "台化",
+    "2002.TW": "中鋼", "1101.TW": "台泥", "2207.TW": "和泰車", "2912.TW": "統一超", "3045.TW": "台灣大",
+    "4904.TW": "遠傳", "2603.TW": "長榮", "2609.TW": "陽明", "2615.TW": "萬海", "2618.TW": "長榮航",
+    "2610.TW": "華航", "3037.TW": "欣興", "3017.TW": "奇鋐", "2360.TW": "致茂", "2408.TW": "南亞科",
+    "2376.TW": "技嘉", "2356.TW": "英業達", "2324.TW": "仁寶", "2353.TW": "宏碁", "2383.TW": "台光電",
+    "2377.TW": "微星", "2344.TW": "華邦電", "2337.TW": "旺宏", "3005.TW": "神基", "2449.TW": "京元電子",
+    "6239.TW": "力成", "4938.TW": "和碩", "1504.TW": "東元", "1513.TW": "中興電", "1519.TW": "華城",
+    "2049.TW": "上銀", "1590.TW": "亞德客-KY", "2371.TW": "大同", "1605.TW": "華新", "1402.TW": "遠東新",
+    "1476.TW": "儒鴻", "9910.TW": "豐泰", "2105.TW": "正新", "2542.TW": "興富發", "1102.TW": "亞泥",
+    "2801.TW": "彰銀", "2812.TW": "台中銀", "9904.TW": "寶成", "9921.TW": "巨大", "1795.TW": "美時",
+}
+
+
+def export_tracked_watchlist_snapshot(ledger: dict, universes: dict) -> None:
+    """
+    Export live per-asset tracked watchlist telemetry (results/tracked_watchlist.json) covering all
+    230 monitored assets (US-100 / TW-80 / Crypto-50) with onboarding date, tier, live quote,
+    trend regime, RSI2, RS60, and live position/order status. Preserves unloaded markets on partial runs.
+    """
+    from universes_50 import (
+        TW_CORE_50_SYMBOLS, TW_80_SYMBOLS,
+        US_CORE_50_SYMBOLS, US_100_SYMBOLS,
+        CRYPTO_50_SYMBOLS, CRYPTO_CORE_15,
+    )
+
+    now_twt = datetime.now(TWT).strftime("%Y-%m-%d %H:%M:%S")
+    existing_by_key = {}
+    if TRACKED_WATCHLIST_PATH.exists():
+        try:
+            old = json.loads(TRACKED_WATCHLIST_PATH.read_text(encoding="utf-8"))
+            for item in old.get("items", []):
+                existing_by_key[(item.get("market"), item.get("symbol"))] = item
+        except Exception:
+            pass
+
+    strats_by_mkt = {s["market"]: s for s in ledger.get("activeProbationStrategies", [])}
+    tw_core_set = set(TW_CORE_50_SYMBOLS)
+    us_core_set = set(US_CORE_50_SYMBOLS)
+    c14_set = CRYPTO_CORE_15 - {"PAXGUSDT"}
+
+    market_specs = [
+        ("TW_50_1D", "🇹🇼 台股 80", TW_80_SYMBOLS),
+        ("US_50_1D", "🇺🇸 美股 100", US_100_SYMBOLS),
+        ("CRYPTO_50_1D", "🪙 加密 50", CRYPTO_50_SYMBOLS),
+    ]
+
+    items = []
+    for mkey, mlabel, sym_list in market_specs:
+        strat = strats_by_mkt.get(mkey, {})
+        prog = strat.get("liveProgress", {})
+        regime_active = bool(prog.get("latestRegime", {}).get("regimeActiveForEntries", False))
+        open_map = {p["symbol"]: p for p in prog.get("openPositions", []) if p.get("symbol")}
+        pend_map = {o["symbol"]: o for o in prog.get("pendingOrders", []) if o.get("symbol")}
+        # For crypto, also surface 4H open/pending status on the same 50-coin watchlist
+        if mkey == "CRYPTO_50_1D":
+            s4 = strats_by_mkt.get("CRYPTO_50_4H", {})
+            p4 = s4.get("liveProgress", {})
+            regime_active = regime_active or bool(p4.get("latestRegime", {}).get("regimeActiveForEntries", False))
+            for p in p4.get("openPositions", []):
+                open_map.setdefault(p["symbol"], p)
+            for o in p4.get("pendingOrders", []):
+                pend_map.setdefault(o["symbol"], o)
+
+        u = universes.get(mkey)
+        # If only CRYPTO_50_4H ran, fall back to 4H universe bars for fresh crypto quotes
+        if u is None and mkey == "CRYPTO_50_1D" and "CRYPTO_50_4H" in universes:
+            u = universes["CRYPTO_50_4H"]
+
+        for sym in sym_list:
+            if mkey == "TW_50_1D":
+                is_core = sym in tw_core_set
+                added_at = "2026-12-15" if is_core else "2026-12-23"
+                tier = "台灣50核心" if is_core else "中型30擴編"
+                name = TW_STOCK_NAMES.get(sym, sym.replace(".TW", ""))
+            elif mkey == "US_50_1D":
+                is_core = sym in us_core_set
+                added_at = "2026-12-15" if is_core else "2026-12-23"
+                tier = "美股核心50" if is_core else "S&P100擴編"
+                name = sym
+            else:
+                added_at = "2026-12-15"
+                tier = "Core-14老幣" if sym in c14_set else ("黃金穩定幣" if sym == "PAXGUSDT" else "前50主流幣")
+                name = sym.replace("USDT", "")
+
+            prev = existing_by_key.get((mkey, sym), {})
+            sdata = (u.get("data") or {}).get(sym) if u else None
+            if sdata and sdata.get("bars"):
+                bars = sdata["bars"]
+                ind = sdata["ind"]
+                idx = len(bars) - 1
+                b = bars[idx]
+                prev_c = bars[idx - 1].close if idx >= 1 else b.close
+                day_chg = round((b.close / prev_c - 1.0) * 100.0, 2) if prev_c > 0 else 0.0
+                s50 = ind.get("sma300", [None])[idx] if u.get("market") == "CRYPTO_50_4H" else ind.get("sma50", [None])[idx]
+                s200 = ind.get("sma1200", [None])[idx] if u.get("market") == "CRYPTO_50_4H" else ind.get("sma200", [None])[idx]
+                if s50 is not None and s200 is not None:
+                    if b.close > s50 and s50 > s200:
+                        trend_code, trend_state = "BULL_ALIGN", "🟢 多頭排列 (收>50>200MA)"
+                    elif b.close > s200:
+                        trend_code, trend_state = "ABOVE_200", "🟡 年線之上 (收>200MA)"
+                    else:
+                        trend_code, trend_state = "BEAR_BELOW_200", "🔴 空頭弱勢 (收<200MA)"
+                else:
+                    trend_code, trend_state = "WARMUP", "⚪ 指標計算中"
+                rsi2 = ind.get("rsi2", [None])[idx]
+                r60 = ind.get("ret60d", [None])[idx]
+                b_r60 = (sdata.get("bench", [{}])[idx] or {}).get("ret60d")
+                rs60 = round(r60 - b_r60, 1) if (r60 is not None and b_r60 is not None) else None
+                last_close = round(b.close, 4 if b.close < 10 else 2)
+                last_bar = b.dt
+                last_checked = now_twt
+            else:
+                last_close = prev.get("lastClose")
+                day_chg = prev.get("dayChgPct")
+                last_bar = prev.get("lastBarDate")
+                trend_code = prev.get("trendCode", "NO_DATA")
+                trend_state = prev.get("trendState", "⚪ 待下輪掃描")
+                rsi2 = prev.get("rsi2")
+                rs60 = prev.get("rs60")
+                last_checked = prev.get("lastCheckedAt")
+
+            if sym in open_map:
+                pos = open_map[sym]
+                track_code = "OPEN"
+                track_status = f"🟢 持有中（進場 {pos.get('entryPrice')}）"
+            elif sym in pend_map:
+                ord_i = pend_map[sym]
+                track_code = "PENDING"
+                track_status = f"🟡 待成交掛單（{ord_i.get('orderType', 'OPEN')}）"
+            elif regime_active:
+                track_code = "WATCH_READY"
+                track_status = "👀 瞄準監控（大盤綠燈）"
+            else:
+                track_code = "WATCH_DEFEND"
+                track_status = "🛡️ 正常監控（空手保護）"
+
+            items.append({
+                "market": mkey,
+                "marketLabel": mlabel,
+                "symbol": sym,
+                "name": name,
+                "tier": tier,
+                "addedAt": added_at,
+                "lastBarDate": last_bar,
+                "lastClose": last_close,
+                "dayChgPct": day_chg,
+                "trendCode": trend_code,
+                "trendState": trend_state,
+                "rsi2": round(rsi2, 1) if rsi2 is not None else None,
+                "rs60": rs60,
+                "trackCode": track_code,
+                "trackStatus": track_status,
+                "lastCheckedAt": last_checked,
+            })
+
+    counts = {
+        "total": len(items),
+        "TW_50_1D": sum(1 for x in items if x["market"] == "TW_50_1D"),
+        "US_50_1D": sum(1 for x in items if x["market"] == "US_50_1D"),
+        "CRYPTO_50_1D": sum(1 for x in items if x["market"] == "CRYPTO_50_1D"),
+        "bullAlign": sum(1 for x in items if x["trendCode"] == "BULL_ALIGN"),
+        "openOrPending": sum(1 for x in items if x["trackCode"] in ("OPEN", "PENDING")),
+    }
+    payload = {
+        "updatedAt": now_twt,
+        "timezone": "Asia/Taipei",
+        "counts": counts,
+        "items": items,
+    }
+    TRACKED_WATCHLIST_PATH.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"[WATCHLIST] Exported {counts['total']} tracked assets -> results/tracked_watchlist.json (BullAlign={counts['bullAlign']}, Open/Pending={counts['openOrPending']}).")
 
 
 if __name__ == "__main__":
