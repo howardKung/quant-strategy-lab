@@ -6,8 +6,8 @@
     "全額扣除真實稅費滑價（台股 0.635% / ETF 0.435% / 美股 0.15% / 加密 0.25%）",
     "額度安全鐵律：5 小時額度保留 >= 5%，週額度保留 >= 10%"
   ],
-  "pollRunCount": 81,
-  "lastPollAt": "2026-12-25 22:31:24",
+  "pollRunCount": 82,
+  "lastPollAt": "2026-12-26 03:59:23",
   "status": "NEEDS_NEXT_GEN_HYPOTHESIS_EXPANSION (v3.3 · 待解鎖: TW_50_1D, US_50_1D, CRYPTO_50_1D, CRYPTO_50_4H)",
   "usableStrategiesByMarket": {
     "TW_50_1D": [],
@@ -1577,7 +1577,7 @@
         "avg_bars_held": 3.7,
         "max_consec_losses": 15,
         "max_drawdown_pct": 22.32,
-        "compounded_pct": 62.4,
+        "compounded_pct": 62.31,
         "p_value_vs_50": 0.0
       },
       "portfolio_5slot_3yr": {
@@ -1615,7 +1615,7 @@
         "avg_bars_held": 3.7,
         "max_consec_losses": 17,
         "max_drawdown_pct": 27.43,
-        "compounded_pct": 5.13,
+        "compounded_pct": 5.07,
         "p_value_vs_50": 0.0
       },
       "bear_2022_stress": {
@@ -1642,57 +1642,57 @@
         "trade_signature": "20:5fc9b1f5d532"
       },
       "cal_2024_slice": {
-        "trades": 516,
+        "trades": 515,
         "symbols_active": 97,
-        "win_rate_pct": 59.5,
+        "win_rate_pct": 59.61,
         "profit_factor": 0.92,
-        "expectancy_pct": -0.088,
+        "expectancy_pct": -0.08,
         "avg_win_pct": 1.6,
-        "avg_loss_pct": -2.57,
-        "payoff_ratio": 0.62,
+        "avg_loss_pct": -2.56,
+        "payoff_ratio": 0.63,
         "avg_bars_held": 3.8,
         "max_consec_losses": 14,
-        "max_drawdown_pct": 18.14,
-        "compounded_pct": -7.01,
+        "max_drawdown_pct": 17.61,
+        "compounded_pct": -6.41,
         "p_value_vs_50": 1e-05
       },
       "full_history_10yr": {
-        "trades": 2976,
+        "trades": 2975,
         "symbols_active": 100,
-        "win_rate_pct": 60.85,
+        "win_rate_pct": 60.87,
         "profit_factor": 0.97,
-        "expectancy_pct": -0.03,
+        "expectancy_pct": -0.029,
         "avg_win_pct": 1.81,
         "avg_loss_pct": -2.89,
         "payoff_ratio": 0.63,
         "avg_bars_held": 3.6,
         "max_consec_losses": 35,
-        "max_drawdown_pct": 48.84,
-        "compounded_pct": -15.25,
+        "max_drawdown_pct": 48.87,
+        "compounded_pct": -14.81,
         "p_value_vs_50": 0.0
       },
       "portfolio_5slot_full": {
-        "trades": 1180,
+        "trades": 1179,
         "symbols_active": 100,
-        "win_rate_pct": 61.53,
+        "win_rate_pct": 61.58,
         "profit_factor": 1.03,
-        "expectancy_pct": 0.031,
+        "expectancy_pct": 0.036,
         "avg_win_pct": 1.77,
-        "avg_loss_pct": -2.75,
-        "payoff_ratio": 0.64,
+        "avg_loss_pct": -2.74,
+        "payoff_ratio": 0.65,
         "avg_bars_held": 3.8,
         "max_consec_losses": 8,
-        "max_drawdown_pct": 20.04,
-        "compounded_pct": 5.23,
+        "max_drawdown_pct": 19.12,
+        "compounded_pct": 6.44,
         "p_value_vs_50": 0.0,
-        "closed_mdd_pct": 18.8,
-        "mtm_mdd_pct": 19.13,
-        "intraday_mdd_pct": 20.04,
-        "orders_placed": 1180,
+        "closed_mdd_pct": 17.91,
+        "mtm_mdd_pct": 18.2,
+        "intraday_mdd_pct": 19.12,
+        "orders_placed": 1179,
         "fill_rate_pct": 100.0,
-        "unique_entry_days": 822,
+        "unique_entry_days": 821,
         "unique_entry_months": 89,
-        "trade_signature": "1180:34c4128c8bd3"
+        "trade_signature": "1179:a7f357ce043d"
       },
       "portfolio_5slot_2026_oos": {
         "trades": 161,
@@ -1732,15 +1732,15 @@
           "trades": 517,
           "symbols_active": 99,
           "win_rate_pct": 66.34,
-          "profit_factor": 1.33,
-          "expectancy_pct": 0.303,
+          "profit_factor": 1.32,
+          "expectancy_pct": 0.302,
           "avg_win_pct": 1.86,
           "avg_loss_pct": -2.77,
           "payoff_ratio": 0.67,
           "avg_bars_held": 3.7,
-          "max_consec_losses": 9,
+          "max_consec_losses": 10,
           "max_drawdown_pct": 10.23,
-          "compounded_pct": 25.88,
+          "compounded_pct": 25.81,
           "p_value_vs_50": 0.0
         },
         "Y2023": {
@@ -1755,7 +1755,7 @@
           "avg_bars_held": 3.7,
           "max_consec_losses": 15,
           "max_drawdown_pct": 18.28,
-          "compounded_pct": 9.47,
+          "compounded_pct": 9.48,
           "p_value_vs_50": 6e-05
         },
         "Y2025": {
@@ -1873,8 +1873,8 @@
         "min_pf": 1.08
       },
       "verdict": "REJECT_CONTINUE_SEARCH",
-      "verdict_note": "3年全訊號勝率 64.48% (<70%)；3年 PF=1.31 (<1.60) / Exp=0.285%；Ex-Ante 5檔組合不達標 (WR 63.3%, PF 1.19, Intraday MTM MDD 16.64%)；2x嚴苛滑價壓力失敗 (PF 1.03, Exp 0.035%)；2022大熊市濾網失靈 (Intraday MTM MDD 14.1% > 12%)；僅 0/3 年 ≥68% 勝率；2024跳年防禦失敗 (WR 59.5%, PF 0.92, n=516)；全歷史長週期不達標 (n=2976, WR 60.85%, PF 0.97, Intraday MTM MDD 20.04%)；Ex-Ante 2026 OOS 崩退 (WR 56.52%, PF 0.96, n=161)；真Ex-Ante 3×3高原不穩 (0/9 格達68%/1.60，最低 WR 61.92%, PF 1.08)",
-      "testedAt": "2026-12-25 22:30:32"
+      "verdict_note": "3年全訊號勝率 64.48% (<70%)；3年 PF=1.31 (<1.60) / Exp=0.285%；Ex-Ante 5檔組合不達標 (WR 63.3%, PF 1.19, Intraday MTM MDD 16.64%)；2x嚴苛滑價壓力失敗 (PF 1.03, Exp 0.035%)；2022大熊市濾網失靈 (Intraday MTM MDD 14.1% > 12%)；僅 0/3 年 ≥68% 勝率；2024跳年防禦失敗 (WR 59.61%, PF 0.92, n=515)；全歷史長週期不達標 (n=2975, WR 60.87%, PF 0.97, Intraday MTM MDD 19.12%)；Ex-Ante 2026 OOS 崩退 (WR 56.52%, PF 0.96, n=161)；真Ex-Ante 3×3高原不穩 (0/9 格達68%/1.60，最低 WR 61.92%, PF 1.08)",
+      "testedAt": "2026-12-26 03:58:34"
     },
     "TW50_G2_DUAL_OVERSOLD_SOX": {
       "id": "TW50_G2_DUAL_OVERSOLD_SOX",
@@ -1903,18 +1903,18 @@
         "HIST_PRE2021": 80
       },
       "non_contiguous_3yr": {
-        "trades": 779,
+        "trades": 781,
         "symbols_active": 80,
-        "win_rate_pct": 61.49,
+        "win_rate_pct": 61.72,
         "profit_factor": 1.06,
-        "expectancy_pct": 0.082,
-        "avg_win_pct": 2.52,
-        "avg_loss_pct": -3.81,
+        "expectancy_pct": 0.085,
+        "avg_win_pct": 2.51,
+        "avg_loss_pct": -3.83,
         "payoff_ratio": 0.66,
         "avg_bars_held": 5.9,
         "max_consec_losses": 13,
-        "max_drawdown_pct": 26.77,
-        "compounded_pct": 8.44,
+        "max_drawdown_pct": 26.6,
+        "compounded_pct": 8.84,
         "p_value_vs_50": 0.0
       },
       "portfolio_5slot_3yr": {
@@ -1922,38 +1922,38 @@
         "symbols_active": 78,
         "win_rate_pct": 56.19,
         "profit_factor": 0.91,
-        "expectancy_pct": -0.13,
+        "expectancy_pct": -0.129,
         "avg_win_pct": 2.3,
         "avg_loss_pct": -3.25,
         "payoff_ratio": 0.71,
         "avg_bars_held": 6.5,
         "max_consec_losses": 8,
-        "max_drawdown_pct": 17.73,
-        "compounded_pct": -8.37,
+        "max_drawdown_pct": 17.68,
+        "compounded_pct": -8.31,
         "p_value_vs_50": 0.01867,
-        "closed_mdd_pct": 16.11,
-        "mtm_mdd_pct": 15.58,
-        "intraday_mdd_pct": 17.73,
+        "closed_mdd_pct": 16.05,
+        "mtm_mdd_pct": 15.53,
+        "intraday_mdd_pct": 17.68,
         "orders_placed": 299,
         "fill_rate_pct": 100.0,
         "unique_entry_days": 224,
         "unique_entry_months": 32,
-        "trade_signature": "299:080eb72c5262"
+        "trade_signature": "299:28b7284e7cc6"
       },
       "stress_2x_cost_3yr": {
-        "trades": 779,
+        "trades": 781,
         "symbols_active": 80,
-        "win_rate_pct": 53.53,
+        "win_rate_pct": 53.78,
         "profit_factor": 0.83,
-        "expectancy_pct": -0.28,
-        "avg_win_pct": 2.5,
-        "avg_loss_pct": -3.48,
-        "payoff_ratio": 0.72,
+        "expectancy_pct": -0.278,
+        "avg_win_pct": 2.49,
+        "avg_loss_pct": -3.5,
+        "payoff_ratio": 0.71,
         "avg_bars_held": 5.9,
         "max_consec_losses": 13,
-        "max_drawdown_pct": 38.19,
-        "compounded_pct": -29.05,
-        "p_value_vs_50": 0.02651
+        "max_drawdown_pct": 38.03,
+        "compounded_pct": -28.86,
+        "p_value_vs_50": 0.01897
       },
       "bear_2022_stress": {
         "trades": 18,
@@ -1981,55 +1981,55 @@
       "cal_2024_slice": {
         "trades": 288,
         "symbols_active": 71,
-        "win_rate_pct": 57.64,
-        "profit_factor": 0.77,
-        "expectancy_pct": -0.426,
-        "avg_win_pct": 2.53,
-        "avg_loss_pct": -4.45,
-        "payoff_ratio": 0.57,
+        "win_rate_pct": 57.99,
+        "profit_factor": 0.79,
+        "expectancy_pct": -0.381,
+        "avg_win_pct": 2.54,
+        "avg_loss_pct": -4.41,
+        "payoff_ratio": 0.58,
         "avg_bars_held": 6.1,
         "max_consec_losses": 16,
-        "max_drawdown_pct": 34.67,
-        "compounded_pct": -17.38,
-        "p_value_vs_50": 0.00564
+        "max_drawdown_pct": 33.38,
+        "compounded_pct": -15.74,
+        "p_value_vs_50": 0.004
       },
       "full_history_10yr": {
-        "trades": 2019,
+        "trades": 2022,
         "symbols_active": 80,
-        "win_rate_pct": 58.59,
-        "profit_factor": 0.9,
-        "expectancy_pct": -0.156,
+        "win_rate_pct": 58.75,
+        "profit_factor": 0.91,
+        "expectancy_pct": -0.145,
         "avg_win_pct": 2.53,
         "avg_loss_pct": -3.96,
         "payoff_ratio": 0.64,
         "avg_bars_held": 6.0,
         "max_consec_losses": 21,
-        "max_drawdown_pct": 49.28,
-        "compounded_pct": -40.24,
+        "max_drawdown_pct": 48.24,
+        "compounded_pct": -38.23,
         "p_value_vs_50": 0.0
       },
       "portfolio_5slot_full": {
-        "trades": 816,
+        "trades": 817,
         "symbols_active": 80,
-        "win_rate_pct": 56.0,
+        "win_rate_pct": 56.3,
         "profit_factor": 0.84,
-        "expectancy_pct": -0.278,
-        "avg_win_pct": 2.55,
+        "expectancy_pct": -0.263,
+        "avg_win_pct": 2.54,
         "avg_loss_pct": -3.88,
         "payoff_ratio": 0.66,
         "avg_bars_held": 6.2,
         "max_consec_losses": 13,
-        "max_drawdown_pct": 45.84,
-        "compounded_pct": -38.55,
-        "p_value_vs_50": 0.00034,
-        "closed_mdd_pct": 44.33,
-        "mtm_mdd_pct": 45.44,
-        "intraday_mdd_pct": 45.84,
-        "orders_placed": 816,
+        "max_drawdown_pct": 44.51,
+        "compounded_pct": -37.03,
+        "p_value_vs_50": 0.00018,
+        "closed_mdd_pct": 42.96,
+        "mtm_mdd_pct": 44.1,
+        "intraday_mdd_pct": 44.51,
+        "orders_placed": 817,
         "fill_rate_pct": 100.0,
-        "unique_entry_days": 618,
+        "unique_entry_days": 619,
         "unique_entry_months": 88,
-        "trade_signature": "816:e96435ca3250"
+        "trade_signature": "817:30b8d05327ab"
       },
       "portfolio_5slot_2026_oos": {
         "trades": 95,
@@ -2060,39 +2060,39 @@
         "baseline_wr_pct": 47.33,
         "baseline_exp_pct": 0.189
       },
-      "signal_alpha_wr_pct": 14.16,
+      "signal_alpha_wr_pct": 14.39,
       "crypto_core15_3yr": null,
       "core14_3yr_2x": null,
       "core14_full_2x": null,
       "per_year_slices": {
         "Y2021": {
-          "trades": 327,
+          "trades": 329,
           "symbols_active": 74,
-          "win_rate_pct": 59.02,
+          "win_rate_pct": 59.27,
           "profit_factor": 0.9,
-          "expectancy_pct": -0.178,
-          "avg_win_pct": 2.66,
-          "avg_loss_pct": -4.26,
+          "expectancy_pct": -0.172,
+          "avg_win_pct": 2.65,
+          "avg_loss_pct": -4.27,
           "payoff_ratio": 0.62,
-          "avg_bars_held": 5.9,
+          "avg_bars_held": 5.8,
           "max_consec_losses": 13,
-          "max_drawdown_pct": 26.77,
-          "compounded_pct": -9.06,
-          "p_value_vs_50": 0.00067
+          "max_drawdown_pct": 26.6,
+          "compounded_pct": -8.82,
+          "p_value_vs_50": 0.00047
         },
         "Y2023": {
           "trades": 276,
           "symbols_active": 73,
-          "win_rate_pct": 65.94,
+          "win_rate_pct": 66.3,
           "profit_factor": 1.23,
-          "expectancy_pct": 0.271,
-          "avg_win_pct": 2.18,
-          "avg_loss_pct": -3.42,
-          "payoff_ratio": 0.64,
+          "expectancy_pct": 0.273,
+          "avg_win_pct": 2.17,
+          "avg_loss_pct": -3.46,
+          "payoff_ratio": 0.63,
           "avg_bars_held": 6.0,
           "max_consec_losses": 6,
           "max_drawdown_pct": 13.07,
-          "compounded_pct": 11.4,
+          "compounded_pct": 11.51,
           "p_value_vs_50": 0.0
         },
         "Y2025": {
@@ -2116,23 +2116,23 @@
         "symbols_active": 62,
         "win_rate_pct": 60.34,
         "profit_factor": 1.1,
-        "expectancy_pct": 0.164,
+        "expectancy_pct": 0.169,
         "avg_win_pct": 3.0,
-        "avg_loss_pct": -4.15,
-        "payoff_ratio": 0.72,
+        "avg_loss_pct": -4.14,
+        "payoff_ratio": 0.73,
         "avg_bars_held": 6.3,
         "max_consec_losses": 9,
         "max_drawdown_pct": 15.56,
-        "compounded_pct": 4.05,
+        "compounded_pct": 4.22,
         "p_value_vs_50": 0.00356
       },
       "parameter_plateau_3yr": [
         {
           "param": "rsi2_thresh=8.0,max_atr_pct=0.0382",
           "trades_3yr": 268,
-          "wr_3yr": 54.48,
+          "wr_3yr": 54.85,
           "pf_3yr": 0.83,
-          "mdd_3yr": 14.67,
+          "mdd_3yr": 14.63,
           "passed": false
         },
         {
@@ -2156,7 +2156,7 @@
           "trades_3yr": 288,
           "wr_3yr": 53.47,
           "pf_3yr": 0.74,
-          "mdd_3yr": 23.33,
+          "mdd_3yr": 23.29,
           "passed": false
         },
         {
@@ -2164,7 +2164,7 @@
           "trades_3yr": 299,
           "wr_3yr": 56.19,
           "pf_3yr": 0.91,
-          "mdd_3yr": 17.73,
+          "mdd_3yr": 17.68,
           "passed": false
         },
         {
@@ -2172,7 +2172,7 @@
           "trades_3yr": 306,
           "wr_3yr": 56.86,
           "pf_3yr": 1.05,
-          "mdd_3yr": 18.69,
+          "mdd_3yr": 18.64,
           "passed": false
         },
         {
@@ -2180,7 +2180,7 @@
           "trades_3yr": 310,
           "wr_3yr": 55.16,
           "pf_3yr": 0.79,
-          "mdd_3yr": 20.08,
+          "mdd_3yr": 20.03,
           "passed": false
         },
         {
@@ -2188,7 +2188,7 @@
           "trades_3yr": 320,
           "wr_3yr": 56.88,
           "pf_3yr": 1.0,
-          "mdd_3yr": 15.73,
+          "mdd_3yr": 15.68,
           "passed": false
         },
         {
@@ -2196,7 +2196,7 @@
           "trades_3yr": 324,
           "wr_3yr": 56.48,
           "pf_3yr": 1.09,
-          "mdd_3yr": 13.64,
+          "mdd_3yr": 13.59,
           "passed": false
         }
       ],
@@ -2210,8 +2210,8 @@
         "min_pf": 0.74
       },
       "verdict": "REJECT_CONTINUE_SEARCH",
-      "verdict_note": "3年全訊號勝率 61.49% (<70%)；3年 PF=1.06 (<1.60) / Exp=0.082%；Ex-Ante 5檔組合不達標 (WR 56.19%, PF 0.91, Intraday MTM MDD 17.73%)；2x嚴苛滑價壓力失敗 (PF 0.83, Exp -0.28%)；單一年度最低勝率 59.02% (<60%)；單一年度盈虧崩壞 (最低 PF 0.9 < 1.15 / Exp -0.178%)；僅 0/3 年 ≥68% 勝率；2024跳年防禦失敗 (WR 57.64%, PF 0.77, n=288)；全歷史長週期不達標 (n=2019, WR 58.59%, PF 0.9, Intraday MTM MDD 45.84%)；Ex-Ante 2026 OOS 崩退 (WR 56.84%, PF 0.94, n=95)；真Ex-Ante 3×3高原不穩 (0/9 格達68%/1.60，最低 WR 53.47%, PF 0.74)",
-      "testedAt": "2026-12-25 22:30:47"
+      "verdict_note": "3年全訊號勝率 61.72% (<70%)；3年 PF=1.06 (<1.60) / Exp=0.085%；Ex-Ante 5檔組合不達標 (WR 56.19%, PF 0.91, Intraday MTM MDD 17.68%)；2x嚴苛滑價壓力失敗 (PF 0.83, Exp -0.278%)；單一年度最低勝率 59.09% (<60%)；單一年度盈虧崩壞 (最低 PF 0.9 < 1.15 / Exp -0.172%)；僅 0/3 年 ≥68% 勝率；2024跳年防禦失敗 (WR 57.99%, PF 0.79, n=288)；全歷史長週期不達標 (n=2022, WR 58.75%, PF 0.91, Intraday MTM MDD 44.51%)；Ex-Ante 2026 OOS 崩退 (WR 56.84%, PF 0.94, n=95)；真Ex-Ante 3×3高原不穩 (0/9 格達68%/1.60，最低 WR 53.47%, PF 0.74)",
+      "testedAt": "2026-12-26 03:58:49"
     },
     "CRYPTO50_G2_DUAL_ATR_WIDE": {
       "id": "CRYPTO50_G2_DUAL_ATR_WIDE",
@@ -2588,7 +2588,7 @@
       },
       "verdict": "REJECT_CONTINUE_SEARCH",
       "verdict_note": "3年全訊號勝率 69.67% (<70%)；3年 PF=1.36 (<1.60) / Exp=0.676%；Ex-Ante 5檔組合不達標 (WR 62.07%, PF 0.94, Intraday MTM MDD 27.78%)；2x嚴苛滑價壓力失敗 (PF 1.16, Exp 0.326%)；單一年度最低勝率 50.0% (<60%)；單一年度盈虧崩壞 (最低 PF 0.31 < 1.15 / Exp -4.197%)；僅 1/3 年 ≥68% 勝率；2024跳年防禦失敗 (WR 61.04%, PF 0.81, n=77)；全歷史長週期不達標 (n=267, WR 66.29%, PF 1.2, Intraday MTM MDD 40.27%)；真Ex-Ante 3×3高原不穩 (0/9 格達68%/1.60，最低 WR 55.29%, PF 0.74)；Core-14 主流老幣 2x滑價未達標 (3yr n=60 PF=1.02, Full PF=0.82 < 1.30)",
-      "testedAt": "2026-12-25 22:31:21"
+      "testedAt": "2026-12-26 03:59:20"
     },
     "US50_G2_CONSEC3_ATR_VIX": {
       "id": "US50_G2_CONSEC3_ATR_VIX",
@@ -2619,14 +2619,14 @@
         "symbols_active": 100,
         "win_rate_pct": 65.53,
         "profit_factor": 1.28,
-        "expectancy_pct": 0.245,
+        "expectancy_pct": 0.246,
         "avg_win_pct": 1.71,
         "avg_loss_pct": -2.55,
         "payoff_ratio": 0.67,
         "avg_bars_held": 3.4,
         "max_consec_losses": 20,
         "max_drawdown_pct": 22.01,
-        "compounded_pct": 74.69,
+        "compounded_pct": 75.1,
         "p_value_vs_50": 0.0
       },
       "portfolio_5slot_3yr": {
@@ -2656,15 +2656,15 @@
         "trades": 1558,
         "symbols_active": 100,
         "win_rate_pct": 60.65,
-        "profit_factor": 0.99,
-        "expectancy_pct": -0.005,
+        "profit_factor": 1.0,
+        "expectancy_pct": -0.004,
         "avg_win_pct": 1.59,
         "avg_loss_pct": -2.47,
         "payoff_ratio": 0.65,
         "avg_bars_held": 3.4,
         "max_consec_losses": 20,
         "max_drawdown_pct": 28.25,
-        "compounded_pct": -2.6,
+        "compounded_pct": -2.37,
         "p_value_vs_50": 0.0
       },
       "bear_2022_stress": {
@@ -2717,31 +2717,31 @@
         "avg_bars_held": 3.3,
         "max_consec_losses": 20,
         "max_drawdown_pct": 47.84,
-        "compounded_pct": 22.39,
+        "compounded_pct": 22.58,
         "p_value_vs_50": 0.0
       },
       "portfolio_5slot_full": {
         "trades": 1414,
         "symbols_active": 100,
-        "win_rate_pct": 61.46,
+        "win_rate_pct": 61.53,
         "profit_factor": 1.09,
-        "expectancy_pct": 0.094,
-        "avg_win_pct": 1.85,
+        "expectancy_pct": 0.095,
+        "avg_win_pct": 1.84,
         "avg_loss_pct": -2.7,
         "payoff_ratio": 0.68,
         "avg_bars_held": 3.5,
         "max_consec_losses": 10,
         "max_drawdown_pct": 18.61,
-        "compounded_pct": 27.06,
+        "compounded_pct": 27.37,
         "p_value_vs_50": 0.0,
         "closed_mdd_pct": 17.02,
         "mtm_mdd_pct": 17.25,
         "intraday_mdd_pct": 18.61,
         "orders_placed": 1414,
         "fill_rate_pct": 100.0,
-        "unique_entry_days": 959,
+        "unique_entry_days": 960,
         "unique_entry_months": 92,
-        "trade_signature": "1414:6ff57cfb4d9c"
+        "trade_signature": "1414:24c6ec7e6d89"
       },
       "portfolio_5slot_2026_oos": {
         "trades": 188,
@@ -2782,14 +2782,14 @@
           "symbols_active": 100,
           "win_rate_pct": 64.86,
           "profit_factor": 1.2,
-          "expectancy_pct": 0.176,
+          "expectancy_pct": 0.175,
           "avg_win_pct": 1.6,
           "avg_loss_pct": -2.46,
           "payoff_ratio": 0.65,
           "avg_bars_held": 3.3,
           "max_consec_losses": 11,
           "max_drawdown_pct": 11.97,
-          "compounded_pct": 18.5,
+          "compounded_pct": 18.44,
           "p_value_vs_50": 0.0
         },
         "Y2023": {
@@ -2811,15 +2811,15 @@
           "trades": 443,
           "symbols_active": 92,
           "win_rate_pct": 68.85,
-          "profit_factor": 1.6,
-          "expectancy_pct": 0.447,
-          "avg_win_pct": 1.72,
+          "profit_factor": 1.61,
+          "expectancy_pct": 0.451,
+          "avg_win_pct": 1.73,
           "avg_loss_pct": -2.37,
           "payoff_ratio": 0.73,
           "avg_bars_held": 3.5,
           "max_consec_losses": 9,
           "max_drawdown_pct": 9.09,
-          "compounded_pct": 34.1,
+          "compounded_pct": 34.49,
           "p_value_vs_50": 0.0
         }
       },
@@ -2922,8 +2922,8 @@
         "min_pf": 1.07
       },
       "verdict": "REJECT_CONTINUE_SEARCH",
-      "verdict_note": "3年全訊號勝率 65.53% (<70%)；3年 PF=1.28 (<1.60) / Exp=0.245%；Ex-Ante 5檔組合不達標 (WR 61.88%, PF 1.11, Intraday MTM MDD 21.06%)；2x嚴苛滑價壓力失敗 (PF 0.99, Exp -0.005%)；單一年度盈虧崩壞 (最低 PF 1.14 < 1.15 / Exp 0.147%)；僅 1/3 年 ≥68% 勝率；2024跳年防禦失敗 (WR 58.07%, PF 1.08, n=725)；全歷史長週期不達標 (n=4084, WR 61.8%, PF 1.04, Intraday MTM MDD 18.61%)；Ex-Ante 2026 OOS 崩退 (WR 57.98%, PF 1.03, n=188)；真Ex-Ante 3×3高原不穩 (0/9 格達68%/1.60，最低 WR 61.05%, PF 1.07)",
-      "testedAt": "2026-12-25 22:31:24"
+      "verdict_note": "3年全訊號勝率 65.53% (<70%)；3年 PF=1.28 (<1.60) / Exp=0.246%；Ex-Ante 5檔組合不達標 (WR 61.88%, PF 1.11, Intraday MTM MDD 21.06%)；2x嚴苛滑價壓力失敗 (PF 1.0, Exp -0.004%)；單一年度盈虧崩壞 (最低 PF 1.14 < 1.15 / Exp 0.147%)；僅 1/3 年 ≥68% 勝率；2024跳年防禦失敗 (WR 58.07%, PF 1.08, n=725)；全歷史長週期不達標 (n=4084, WR 61.8%, PF 1.04, Intraday MTM MDD 18.61%)；Ex-Ante 2026 OOS 崩退 (WR 57.98%, PF 1.03, n=188)；真Ex-Ante 3×3高原不穩 (0/9 格達68%/1.60，最低 WR 61.05%, PF 1.07)",
+      "testedAt": "2026-12-26 03:59:23"
     },
     "US50_G7_SYS_BR2_15_RS5_VSP12_OPEN_H5": {
       "id": "US50_G7_SYS_BR2_15_RS5_VSP12_OPEN_H5",
@@ -34758,6 +34758,19 @@
     {
       "run": 81,
       "time": "2026-12-25 22:31:24",
+      "quotaStatus": "QUOTA_HEALTHY",
+      "testedIds": [
+        "US50_G2_DUAL_OVERSOLD_ATR",
+        "TW50_G2_DUAL_OVERSOLD_SOX",
+        "CRYPTO50_G2_DUAL_ATR_WIDE",
+        "US50_G2_CONSEC3_ATR_VIX"
+      ],
+      "newUsableCount": 0,
+      "usableSummary": "TW1D:0 / US1D:0 / CRYPTO1D:0 / CRYPTO4H:0"
+    },
+    {
+      "run": 82,
+      "time": "2026-12-26 03:59:23",
       "quotaStatus": "QUOTA_HEALTHY",
       "testedIds": [
         "US50_G2_DUAL_OVERSOLD_ATR",
