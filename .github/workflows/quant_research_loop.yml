@@ -2,11 +2,8 @@ name: Division 4 Quant Strategy Research Polling Loop
 
 on:
   schedule:
-    # Daily 3x polling in Asia/Taipei (UTC+8):
-    # 06:30 TWT (22:30 UTC), 14:30 TWT (06:30 UTC), 22:30 TWT (14:30 UTC)
-    - cron: '30 22 * * *'
-    - cron: '30 6 * * *'
-    - cron: '30 14 * * *'
+    # Single daily safety-net backup cron (07:45 TWT / 23:45 UTC); Contabo VPS drives precision 06:30/14:30/22:30 TWT dispatch
+    - cron: '45 23 * * *'
   workflow_dispatch:
     inputs:
       batch_size:
@@ -33,7 +30,7 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Run 0-Quota 50-Asset 14-Gate Research Loop & Forward Probation Runner
+      - name: Run 0-Quota 14-Gate Research Loop, 1x Short Research & Forward Probation Runner
         env:
           DISCORD_WEBHOOK_DIV4_STOCK: ${{ secrets.DISCORD_WEBHOOK_DIV4_STOCK }}
           DISCORD_WEBHOOK_DIV4_CRYPTO: ${{ secrets.DISCORD_WEBHOOK_DIV4_CRYPTO }}
@@ -47,7 +44,7 @@ jobs:
         run: |
           git config user.name "Quant Lab Bot (Division 4)"
           git config user.email "quant-lab-bot@users.noreply.github.com"
-          git add results/research_state.json results/backtest_summary.json results/universes.json results/tracked_watchlist.json results/BASELINE_REPORT.md results/RESEARCH_LOG.md results/short_research_state.json results/short_backtest_summary.json results/SHORT_BASELINE_REPORT.md results/SHORT_RESEARCH_LOG.md forward_sandbox/ledger.json
+          git add results/research_state.json results/backtest_summary.json results/universes.json results/tracked_watchlist.json results/portfolio_analytics.json results/BASELINE_REPORT.md results/RESEARCH_LOG.md results/short_research_state.json results/short_backtest_summary.json results/SHORT_BASELINE_REPORT.md results/SHORT_RESEARCH_LOG.md forward_sandbox/ledger.json
           if ! git diff --cached --quiet; then
             git commit -m "chore(poll): update v3.3 14-gate research telemetry & USD0 forward probation ledger"
             git pull --rebase origin main

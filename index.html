@@ -127,6 +127,42 @@
     .pos { color: var(--green); font-weight: 800; }
     .neg { color: var(--rose); font-weight: 800; }
     .warn { color: var(--amber); font-weight: 700; }
+    .dist-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px; margin-top: 8px;
+    }
+    .dist-item {
+      background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(30, 51, 87, 0.9);
+      border-radius: 8px; padding: 7px 10px; font-size: 11.5px;
+    }
+    .dist-item.met { border-color: rgba(52, 211, 153, 0.5); background: rgba(16, 185, 129, 0.08); }
+    .dist-head { display: flex; justify-content: space-between; gap: 6px; font-weight: 700; }
+    .prog-track {
+      height: 6px; border-radius: 999px; background: rgba(148, 163, 184, 0.16);
+      overflow: hidden; margin-top: 5px;
+    }
+    .prog-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+    .grad-strip {
+      margin-top: 9px; padding: 9px 11px; border-radius: 9px;
+      background: rgba(30, 41, 59, 0.52); border: 1px solid rgba(129, 140, 248, 0.35);
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; align-items: center;
+      font-size: 11.5px;
+    }
+    .radar-wrap {
+      margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+    }
+    .radar-chip {
+      font-size: 11.5px; padding: 4px 8px; border-radius: 8px;
+      background: rgba(15, 23, 42, 0.85); border: 1px solid var(--border); color: #e2e8f0;
+    }
+    .radar-chip.ready { border-color: rgba(52, 211, 153, 0.65); background: rgba(16, 185, 129, 0.14); }
+    .analytics-grid {
+      display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; margin-top: 12px;
+    }
+    @media (max-width: 960px) { .analytics-grid { grid-template-columns: 1fr; } }
+    .corr-table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 0; }
+    .corr-table th, .corr-table td { padding: 8px 6px; text-align: center; border: 1px solid rgba(30, 51, 87, 0.7); }
+    .corr-table th:first-child, .corr-table td:first-child { text-align: left; }
     footer { margin-top: 32px; font-size: 12px; color: var(--muted); text-align: center; }
   </style>
 </head>
@@ -159,9 +195,16 @@
     <div class="kpi-grid" id="kpi-grid"></div>
 
     <div class="section-head">
-      <h2>🧪 $0 無實金獨立虛擬本金模擬實況（四大賽道即時買賣、持倉與排程）</h2>
+      <h2>🧪 $0 無實金獨立虛擬本金模擬實況（四大賽道即時買賣、解禁進度、畢業考與 Top 5 雷達）</h2>
     </div>
     <div class="card" id="sandbox-box"></div>
+
+    <div class="section-head">
+      <h2>📈 四市場聯合資金曲線與 4×4 相關性矩陣（2021–2026 Ex-Ante 等權實測）</h2>
+    </div>
+    <div class="card" id="portfolio-analytics-box">
+      <div class="empty-state">載入四市場聯合資金曲線與相關性矩陣中...</div>
+    </div>
 
     <div class="section-head">
       <h2>📋 即時追蹤標的清單（230 檔 · 含納入時間、最新報價、技術體制與監控狀態）</h2>
@@ -486,6 +529,75 @@
                 </div>
               `;
             }
+            const gp = prog.graduationProgress || {};
+            const daysEl = gp.daysElapsed ?? prog.calendarDaysElapsed ?? 0;
+            const daysPct = gp.daysPct ?? Math.min(100, Math.round((daysEl / Math.max(1, minCalDays)) * 100));
+            const closedCnt = gp.closedTrades ?? lstat.closedCount ?? 0;
+            const tradesPct = gp.tradesPct ?? Math.min(100, Math.round((closedCnt / Math.max(1, minTrades)) * 100));
+
+            const distList = reg.distanceToTrigger || [];
+            const distHtml = distList.length ? `
+              <div style="font-size:11.5px; font-weight:700; color:#bae6fd; margin-top:9px;">🎯 距離開倉解禁進度（目前離大盤轉綠燈還差多少）</div>
+              <div class="dist-grid">
+                ${distList.map(d => {
+                  const pct = Math.max(0, Math.min(100, Number(d.progressPct || 0)));
+                  const barColor = d.met ? "#34d399" : (pct >= 70 ? "#fbbf24" : "#38bdf8");
+                  return `
+                    <div class="dist-item ${d.met ? "met" : ""}">
+                      <div class="dist-head">
+                        <span>${d.met ? "✅" : "⏳"} ${d.label}</span>
+                        <span class="mono" style="color:${d.met ? "#6ee7b7" : "#fde68a"};">${d.gapText || ""}</span>
+                      </div>
+                      <div class="mono" style="font-size:11px; color:var(--muted); margin-top:2px;">現值 ${d.current} ｜ 目標 ${d.target}</div>
+                      <div class="prog-track"><div class="prog-fill" style="width:${pct}%; background:${barColor};"></div></div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            ` : "";
+
+            const gradHtml = `
+              <div class="grad-strip">
+                <div>
+                  <div style="display:flex; justify-content:space-between;"><span>🎓 畢業考天數</span><span class="mono" style="color:#c7d2fe;">${daysEl} / ${minCalDays} 天 (${daysPct}%)</span></div>
+                  <div class="prog-track"><div class="prog-fill" style="width:${daysPct}%; background:#818cf8;"></div></div>
+                </div>
+                <div>
+                  <div style="display:flex; justify-content:space-between;"><span>📊 實測成交數</span><span class="mono" style="color:#bae6fd;">${closedCnt} / ${minTrades} 筆 (${tradesPct}%)</span></div>
+                  <div class="prog-track"><div class="prog-fill" style="width:${tradesPct}%; background:#38bdf8;"></div></div>
+                </div>
+                <div class="mono" style="color:var(--muted);">
+                  獨立日 ${lstat.uniqueEntryDays ?? 0}/${minDays} · 勝率 ${lstat.winRatePct ?? 0}% · MTM ${lstat.intradayMtmMddPct ?? 0}%
+                </div>
+                <div style="text-align:right;">
+                  ${lstat.killSwitchTriggered
+                    ? `<span class="badge b-rej">🚨 熔斷停機</span>`
+                    : (gp.readyForGraduation ? `<span class="badge b-pass">🎉 達標待二審</span>` : `<span class="badge b-pass">🛡️ 熔斷安全 · 掛單 ${(prog.pendingOrders || []).length} · 持倉 ${(prog.openPositions || []).length}</span>`)}
+                </div>
+              </div>
+            `;
+
+            const radarList = reg.topCandidates || [];
+            const radarHtml = radarList.length ? `
+              <div class="radar-wrap">
+                <span style="font-size:11.5px; font-weight:700; color:#a7f3d0;">📡 Top 5 準買點雷達：</span>
+                ${radarList.map(c => `
+                  <span class="radar-chip ${c.readyNow ? "ready" : ""} mono">
+                    <strong>${c.symbol}${c.name && c.name !== c.symbol ? " " + c.name : ""}</strong>
+                    <span style="color:#93c5fd;">@${c.close}</span>
+                    <span style="color:var(--muted); font-size:10.5px;">(${c.metricLabel})</span>
+                  </span>
+                `).join("")}
+              </div>
+            ` : "";
+
+            const gapAnoms = reg.gapAnomalies || [];
+            const gapHtml = gapAnoms.length ? `
+              <div class="mono" style="margin-top:8px; padding:6px 10px; border-radius:8px; background:rgba(251,113,133,0.12); border:1px solid rgba(251,113,133,0.4); font-size:11.5px; color:#fecdd3;">
+                ⚠️ 除權息/異常跳空攔截警示（>12%）：${gapAnoms.map(gItem => `${gItem.symbol}(${gItem.gapPct > 0 ? "+" : ""}${gItem.gapPct}%)`).join("、")}
+              </div>
+            ` : "";
+
             return `
               <div style="margin-top:12px; padding:12px 14px; border-radius:10px; background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.35);">
                 <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; align-items:center;">
@@ -500,9 +612,10 @@
                 <div style="font-size:12px; color:#fde68a; margin-top:6px;">
                   ${regLine}
                 </div>
-                <div class="mono" style="font-size:11.5px; color:var(--muted); margin-top:6px;">
-                  前向進度：已運行 ${prog.calendarDaysElapsed ?? 0}/${minCalDays} 天 · 已平倉 ${lstat.closedCount ?? 0}/${minTrades} 筆 (${lstat.uniqueEntryDays ?? 0}/${minDays} 獨立日) · 掛單中 ${(prog.pendingOrders || []).length} · 持倉中 ${(prog.openPositions || []).length} · 熔斷：${lstat.killSwitchTriggered ? "🚨觸發" : "✅正常"}
-                </div>
+                ${distHtml}
+                ${gradHtml}
+                ${radarHtml}
+                ${gapHtml}
               </div>
             `;
           }).join("")
@@ -813,7 +926,7 @@
             <div>
               <strong style="color:#fda4af;">🛡️ 嚴格 1x 永續空單（零加槓桿）</strong>｜
               進度 <span class="mono" style="font-weight:800;color:var(--cyan);">${p.queueCompleted||0} / ${p.queueTotal||0}</span>（第 #${p.runCount||0} 輪）｜
-              <span style="color:var(--muted);">一般扣 0.25%＋0.02%/8h 負資費（絕不計正向資費紅利）；2x 壓力扣 0.60%＋0.05%/8h；全面採盤中最高價(Intraday-HIGH)軋空停損</span>
+              <span style="color:var(--muted);">一般扣 0.25%＋<strong>Binance Vision Core-14 真實歷史 USD-M 資金費率</strong>（負資費全扣、絕不計正資費紅利，缺日 0.02%/8h）；2x 壓力扣 0.60%＋max(2x負資費, 0.05%/8h)；全面採盤中最高價(Intraday-HIGH)軋空停損</span>
             </div>
             <div class="mono" style="color:var(--muted);">更新：${data.generatedAt||"—"} TWT</div>
           </div>
@@ -839,9 +952,154 @@
       }
     }
 
+    async function loadPortfolioAnalytics() {
+      const box = document.getElementById("portfolio-analytics-box");
+      if (!box) return;
+      try {
+        const res = await fetch("./results/portfolio_analytics.json?t=" + Date.now());
+        if (!res.ok) throw new Error("尚未產出四市場聯合分析");
+        const data = await res.json();
+        const comb = data.combined || {};
+        const mkts = data.markets || [];
+        const series = data.series || {};
+        const dates = series.dates || [];
+        const combVals = series.combined || [];
+        const mktVals = series.markets || {};
+        if (!dates.length || !combVals.length) throw new Error("資金曲線資料不足");
+
+        // Compute SVG bounds across combined + all 4 markets
+        let minV = 95, maxV = 110;
+        const allNums = [...combVals];
+        for (const m of mkts) {
+          for (const v of (mktVals[m.market] || [])) allNums.push(v);
+        }
+        minV = Math.min(...allNums, 95);
+        maxV = Math.max(...allNums, 110);
+        const padV = Math.max(4, (maxV - minV) * 0.08);
+        minV -= padV; maxV += padV;
+
+        const W = 720, H = 260, pL = 46, pR = 16, pT = 16, pB = 28;
+        const plotW = W - pL - pR, plotH = H - pT - pB;
+        const xOf = idx => pL + (idx / Math.max(1, dates.length - 1)) * plotW;
+        const yOf = val => pT + (1 - (val - minV) / Math.max(1e-6, maxV - minV)) * plotH;
+        const toPath = arr => arr.map((v, i) => `${i === 0 ? "M" : "L"}${xOf(i).toFixed(1)},${yOf(v).toFixed(1)}`).join(" ");
+
+        // Horizontal Y grid ticks (4 levels)
+        const yTicks = [0, 0.33, 0.66, 1].map(t => minV + t * (maxV - minV));
+        const yGridSvg = yTicks.map(v => `
+          <line x1="${pL}" y1="${yOf(v).toFixed(1)}" x2="${W - pR}" y2="${yOf(v).toFixed(1)}" stroke="rgba(148,163,184,0.14)" stroke-dasharray="3,3" />
+          <text x="${pL - 6}" y="${(yOf(v) + 4).toFixed(1)}" fill="#94a3b8" font-size="10" text-anchor="end" font-family="ui-monospace,monospace">${v.toFixed(0)}</text>
+        `).join("");
+
+        // Year boundary labels along X axis
+        const seenYrs = new Set();
+        const xLabelsSvg = dates.map((d, i) => {
+          const yr = d.slice(0, 4);
+          if (seenYrs.has(yr)) return "";
+          seenYrs.add(yr);
+          const x = xOf(i).toFixed(1);
+          return `
+            <line x1="${x}" y1="${pT}" x2="${x}" y2="${H - pB}" stroke="rgba(148,163,184,0.10)" />
+            <text x="${x}" y="${H - 8}" fill="#94a3b8" font-size="10" text-anchor="middle" font-family="ui-monospace,monospace">${yr}</text>
+          `;
+        }).join("");
+
+        const base100Y = yOf(100).toFixed(1);
+        const mktPathsSvg = mkts.map(m => {
+          const arr = mktVals[m.market] || [];
+          return arr.length ? `<path d="${toPath(arr)}" fill="none" stroke="${m.color}" stroke-width="1.6" stroke-opacity="0.78" />` : "";
+        }).join("");
+        const combPathSvg = `<path d="${toPath(combVals)}" fill="none" stroke="#f8fafc" stroke-width="2.8" />`;
+
+        // 4x4 Correlation matrix table
+        const cm = data.correlationMatrix || {};
+        const order = cm.order || [];
+        const shortLbl = { TW_50_1D: "🇹🇼台股", US_50_1D: "🇺🇸美股", CRYPTO_50_1D: "🪙幣1D", CRYPTO_50_4H: "⚡幣4H" };
+        const corrRows = order.map(r => {
+          const cells = order.map(c => {
+            const val = Number(cm.values?.[r]?.[c] ?? 0);
+            const isDiag = r === c;
+            const bg = isDiag
+              ? "rgba(148,163,184,0.16)"
+              : (Math.abs(val) < 0.15 ? "rgba(16,185,129,0.22)" : (Math.abs(val) < 0.35 ? "rgba(251,191,36,0.18)" : "rgba(251,113,133,0.22)"));
+            const txtColor = isDiag ? "#cbd5e1" : (Math.abs(val) < 0.15 ? "#6ee7b7" : (Math.abs(val) < 0.35 ? "#fde68a" : "#fda4af"));
+            return `<td class="mono" style="background:${bg}; color:${txtColor}; font-weight:${isDiag ? 700 : 800};">${val >= 0 && !isDiag ? "+" : ""}${val.toFixed(2)}</td>`;
+          }).join("");
+          return `<tr><th class="mono" style="color:#e2e8f0;">${shortLbl[r] || r}</th>${cells}</tr>`;
+        }).join("");
+
+        const yrPills = Object.entries(comb.yearlyReturnsPct || {}).map(([yr, v]) => `
+          <span class="p-chip"><strong style="color:#e2e8f0;">${yr}</strong> <span class="${v >= 0 ? "pos" : "neg"}">${v >= 0 ? "+" : ""}${v.toFixed(1)}%</span></span>
+        `).join("");
+
+        box.innerHTML = `
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; font-size:12.5px;">
+            <div><strong>權重配置</strong>：${data.weighting || "四市場等權 25%"}（基期 100 · ${data.window?.start || "2021-01-01"} ～ ${data.window?.end || "—"}）</div>
+            <div class="mono" style="color:var(--muted);">更新：${data.generatedAt || "—"} TWT</div>
+          </div>
+
+          <div class="kpi-grid" style="margin-top:12px;">
+            <div class="kpi"><div class="label">四市場聯合總報酬</div><div class="val" style="color:var(--green);">${comb.totalReturnPct >= 0 ? "+" : ""}${comb.totalReturnPct}%</div><div class="sub">年化 CAGR ${comb.cagrPct >= 0 ? "+" : ""}${comb.cagrPct}%</div></div>
+            <div class="kpi"><div class="label">聯合最大回撤 (Close MTM)</div><div class="val" style="color:var(--cyan);">${comb.maxDrawdownPct}%</div><div class="sub">Calmar 比率 ${comb.calmar}（大幅低於單市場）</div></div>
+            <div class="kpi"><div class="label">聯合年化夏普比率 (Sharpe)</div><div class="val" style="color:var(--amber);">${comb.sharpe}</div><div class="sub">實際資金運作天數比例 ${comb.activeDaysPct}%</div></div>
+            <div class="kpi"><div class="label">四市場平均日報酬相關係數</div><div class="val" style="color:var(--indigo);">${comb.avgPairwiseCorrelation >= 0 ? "+" : ""}${comb.avgPairwiseCorrelation}</div><div class="sub">越接近 0 代表跨市場分散護城河越強</div></div>
+          </div>
+
+          <div class="analytics-grid">
+            <div class="sub-box" style="margin-top:0;">
+              <h3><span>📈 四市場等權聯合淨值 vs 各市場單跑（2021–2026，起點 = 100）</span></h3>
+              <svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; display:block; background:rgba(5,11,22,0.55); border-radius:10px;">
+                ${yGridSvg}
+                ${xLabelsSvg}
+                <line x1="${pL}" y1="${base100Y}" x2="${W - pR}" y2="${base100Y}" stroke="rgba(226,232,240,0.28)" stroke-dasharray="4,4" />
+                ${mktPathsSvg}
+                ${combPathSvg}
+              </svg>
+              <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:8px; font-size:11.5px; align-items:center;">
+                <span><strong style="color:#f8fafc;">━━ 四市場聯合 (25%×4)</strong></span>
+                ${mkts.map(m => `<span><strong style="color:${m.color};">━━ ${m.label}</strong> (${m.totalReturnPct >= 0 ? "+" : ""}${m.totalReturnPct}% / MDD ${m.maxDrawdownPct}%)</span>`).join("")}
+              </div>
+              <div class="plateau-list" style="margin-top:8px;">
+                <span style="font-size:11.5px; color:var(--muted); margin-right:4px;">聯合逐年報酬：</span>${yrPills}
+              </div>
+            </div>
+
+            <div class="sub-box" style="margin-top:0;">
+              <h3><span>🧮 4×4 日報酬相關性矩陣 (Pearson r)</span></h3>
+              <table class="corr-table" style="margin-top:6px;">
+                <thead>
+                  <tr><th>市場</th>${order.map(k => `<th class="mono">${shortLbl[k] || k}</th>`).join("")}</tr>
+                </thead>
+                <tbody>${corrRows}</tbody>
+              </table>
+              <div style="font-size:11.5px; color:var(--muted); margin-top:10px; line-height:1.5;">
+                🟢 <strong>|r| &lt; 0.15（極低相關）</strong>：不同市場輪流提供正期望交易，顯著壓低整體淨值回撤。<br/>
+                🟡 <strong>0.15–0.35（中度相關）</strong>｜🔴 <strong>&gt; 0.35（高度聯動）</strong>：同資產族不同週期（如加密 1D vs 4H）自然較高，其餘跨市場接近零相關。
+              </div>
+              <table class="corr-table" style="margin-top:10px;">
+                <thead><tr><th>單市場冠軍</th><th>筆數</th><th>勝率 / PF</th><th>Sharpe</th><th>MDD</th></tr></thead>
+                <tbody>
+                  ${mkts.map(m => `<tr>
+                    <td style="font-weight:700; color:${m.color};">${shortLbl[m.market] || m.market}</td>
+                    <td class="mono">${m.trades}</td>
+                    <td class="mono">${m.winRatePct}% / ${m.profitFactor}</td>
+                    <td class="mono">${m.sharpe}</td>
+                    <td class="mono">${m.maxDrawdownPct}%</td>
+                  </tr>`).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } catch (e) {
+        box.innerHTML = `<div class="empty-state">四市場聯合分析尚未載入：${e.message}</div>`;
+      }
+    }
+
     init().catch(err => {
       document.getElementById("meta-updated").textContent = "載入失敗: " + err.message;
     });
+    loadPortfolioAnalytics();
     loadTrackedWatchlist();
     loadShortSection();
   </script>

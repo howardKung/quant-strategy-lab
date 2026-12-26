@@ -93,7 +93,7 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-26 14:31:31",
+        "lastCheckedAt": "2026-12-26 15:45:33",
         "calendarDaysElapsed": 11,
         "latestRegime": {
           "asOfClosedBar": "2026-12-25",
@@ -103,7 +103,75 @@
           "breadth50Pct": 6.1,
           "btcStrongBull": false,
           "regimeActiveForEntries": false,
-          "regimeNote": "🛡️ 體制保護空手待命（BTC未站穩強多或50幣廣度<50%，0 曝險）"
+          "regimeNote": "🛡️ 體制保護空手待命（BTC未站穩強多或50幣廣度<50%，0 曝險）",
+          "distanceToTrigger": [
+            {
+              "label": "BTC 站穩年線 (200MA)",
+              "current": "$49,907",
+              "target": "> $68,503",
+              "met": false,
+              "gapText": "尚差 27.1%",
+              "progressPct": 46
+            },
+            {
+              "label": "BTC 強多趨勢 (>0.985×50MA)",
+              "current": "$49,907",
+              "target": "> $55,823",
+              "met": false,
+              "gapText": "尚差 10.6%",
+              "progressPct": 68
+            },
+            {
+              "label": "50幣多頭廣度 (≥50%)",
+              "current": "6.1%",
+              "target": "≥ 50%",
+              "met": false,
+              "gapText": "尚差 43.9%",
+              "progressPct": 12
+            }
+          ],
+          "topCandidates": [
+            {
+              "symbol": "ALGOUSDT",
+              "name": "ALGO",
+              "close": 0.1089,
+              "metricLabel": "RSI2 45.4 · RS60 +40.8% · ATR 9.5%",
+              "trendOk": true,
+              "readyNow": false
+            },
+            {
+              "symbol": "MANAUSDT",
+              "name": "MANA",
+              "close": 0.0468,
+              "metricLabel": "RSI2 34.7 · RS60 -3.0% · ATR 5.8%",
+              "trendOk": false,
+              "readyNow": false
+            },
+            {
+              "symbol": "GRTUSDT",
+              "name": "GRT",
+              "close": 0.014,
+              "metricLabel": "RSI2 38.6 · RS60 +0.7% · ATR 6.6%",
+              "trendOk": false,
+              "readyNow": false
+            },
+            {
+              "symbol": "LTCUSDT",
+              "name": "LTC",
+              "close": 42.25,
+              "metricLabel": "RSI2 35.9 · RS60 +12.1% · ATR 5.6%",
+              "trendOk": false,
+              "readyNow": false
+            },
+            {
+              "symbol": "DOTUSDT",
+              "name": "DOT",
+              "close": 0.561,
+              "metricLabel": "RSI2 53.0 · RS60 -6.8% · ATR 7.2%",
+              "trendOk": false,
+              "readyNow": false
+            }
+          ]
         },
         "openPositions": [],
         "pendingOrders": [],
@@ -244,7 +312,26 @@
             "openPositionsCount": 0,
             "closedCount": 0
           }
-        ]
+        ],
+        "graduationProgress": {
+          "daysElapsed": 11,
+          "minDays": 30,
+          "daysPct": 37,
+          "closedTrades": 0,
+          "minTrades": 15,
+          "tradesPct": 0,
+          "uniqueDays": 0,
+          "minUniqueDays": 10,
+          "winRatePct": 0.0,
+          "minWinRatePct": 65.0,
+          "profitFactor": 0.0,
+          "minProfitFactor": 1.35,
+          "intradayMtmMddPct": 0.0,
+          "maxMtmMddPct": 12.0,
+          "killSwitchTriggered": false,
+          "killSwitchReason": null,
+          "readyForGraduation": false
+        }
       },
       "paperAccount": {
         "currency": "USD",
@@ -445,8 +532,8 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-26 14:31:44",
-        "calendarDaysElapsed": 10,
+        "lastCheckedAt": "2026-12-26 15:46:01",
+        "calendarDaysElapsed": 11,
         "latestRegime": {
           "asOfClosedBar": "2026-12-24",
           "spxClose": 7430.93,
@@ -455,7 +542,76 @@
           "vixClose": 14.82,
           "vixSpikeRatio": 0.714,
           "regimeActiveForEntries": false,
-          "regimeNote": "🛡️ SPX 未達多頭排列(20>50>200MA)，體制空手保護（0 曝險）"
+          "regimeNote": "🛡️ SPX 未達多頭排列(20>50>200MA)，體制空手保護（0 曝險）",
+          "distanceToTrigger": [
+            {
+              "label": "SPX 多頭排列 (20>50>200MA)",
+              "current": "7,431",
+              "target": ">200MA (7,391)",
+              "met": false,
+              "gapText": "均線未多排 (距年線 +0.5%)",
+              "progressPct": 62
+            },
+            {
+              "label": "VIX 受控 (≤24 & 突波≤1.2x)",
+              "current": "14.8 (0.71x)",
+              "target": "≤24 / ≤1.2x",
+              "met": true,
+              "gapText": "恐慌受控",
+              "progressPct": 100
+            },
+            {
+              "label": "SPX 短線急跌觸發 (RSI2 < 15)",
+              "current": "92.0",
+              "target": "< 15",
+              "met": false,
+              "gapText": "尚高出 77.0 點",
+              "progressPct": 9
+            }
+          ],
+          "topCandidates": [
+            {
+              "symbol": "TGT",
+              "name": "TGT",
+              "close": 157.95,
+              "metricLabel": "RS60 +4.4% · RSI2 15.9",
+              "trendOk": true,
+              "readyNow": false
+            },
+            {
+              "symbol": "TXN",
+              "name": "TXN",
+              "close": 293.69,
+              "metricLabel": "RS60 +8.3% · RSI2 53.1",
+              "trendOk": true,
+              "readyNow": false
+            },
+            {
+              "symbol": "IBM",
+              "name": "IBM",
+              "close": 284.53,
+              "metricLabel": "RS60 +33.2% · RSI2 90.5",
+              "trendOk": true,
+              "readyNow": false
+            },
+            {
+              "symbol": "ACN",
+              "name": "ACN",
+              "close": 225.76,
+              "metricLabel": "RS60 +27.0% · RSI2 81.7",
+              "trendOk": true,
+              "readyNow": false
+            },
+            {
+              "symbol": "HD",
+              "name": "HD",
+              "close": 332.4,
+              "metricLabel": "RS60 +20.5% · RSI2 76.9",
+              "trendOk": true,
+              "readyNow": false
+            }
+          ],
+          "gapAnomalies": []
         },
         "openPositions": [],
         "pendingOrders": [],
@@ -585,7 +741,26 @@
             "openPositionsCount": 0,
             "closedCount": 0
           }
-        ]
+        ],
+        "graduationProgress": {
+          "daysElapsed": 11,
+          "minDays": 30,
+          "daysPct": 37,
+          "closedTrades": 0,
+          "minTrades": 15,
+          "tradesPct": 0,
+          "uniqueDays": 0,
+          "minUniqueDays": 10,
+          "winRatePct": 0.0,
+          "minWinRatePct": 65.0,
+          "profitFactor": 0.0,
+          "minProfitFactor": 1.35,
+          "intradayMtmMddPct": 0.0,
+          "maxMtmMddPct": 12.0,
+          "killSwitchTriggered": false,
+          "killSwitchReason": null,
+          "readyForGraduation": false
+        }
       },
       "paperAccount": {
         "currency": "USD",
@@ -800,7 +975,7 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-26 14:31:54",
+        "lastCheckedAt": "2026-12-26 15:46:28",
         "calendarDaysElapsed": 10,
         "latestRegime": {
           "asOfClosedBar": "2026-12-24",
@@ -812,7 +987,84 @@
           "twBull50Gt200": false,
           "soxBullGt200": false,
           "regimeActiveForEntries": false,
-          "regimeNote": "🛡️ 台股或美費半未站穩 200MA 多頭體制，空手保護（0 曝險）"
+          "regimeNote": "🛡️ 台股或美費半未站穩 200MA 多頭體制，空手保護（0 曝險）",
+          "distanceToTrigger": [
+            {
+              "label": "台股大盤多頭 (TWII>200MA & 50>200)",
+              "current": "38,040",
+              "target": "> 42,238",
+              "met": false,
+              "gapText": "距年線 -9.9%",
+              "progressPct": 30
+            },
+            {
+              "label": "美費半多頭 (SOX > 200MA)",
+              "current": "9,831",
+              "target": "> 11,067",
+              "met": false,
+              "gapText": "距年線 -11.2%",
+              "progressPct": 27
+            },
+            {
+              "label": "TWII 3日急跌 (z3 ≤ -0.8σ)",
+              "current": "-0.81σ",
+              "target": "≤ -0.8σ",
+              "met": true,
+              "gapText": "已觸發急跌！",
+              "progressPct": 100
+            },
+            {
+              "label": "費半背離抗跌 (SOX-TWII ≥ +1.0σ)",
+              "current": "+0.30σ",
+              "target": "≥ +1.0σ",
+              "met": false,
+              "gapText": "尚差 0.70σ",
+              "progressPct": 65
+            }
+          ],
+          "topCandidates": [
+            {
+              "symbol": "4904.TW",
+              "name": "遠傳",
+              "close": 101.0,
+              "metricLabel": "RSI2 2.7 · IBS 0.00 · ATR 2.6%",
+              "trendOk": true,
+              "readyNow": true
+            },
+            {
+              "symbol": "3045.TW",
+              "name": "台灣大",
+              "close": 125.5,
+              "metricLabel": "RSI2 10.5 · IBS 0.33 · ATR 2.5%",
+              "trendOk": true,
+              "readyNow": true
+            },
+            {
+              "symbol": "2610.TW",
+              "name": "華航",
+              "close": 20.95,
+              "metricLabel": "RSI2 15.7 · IBS 0.27 · ATR 3.8%",
+              "trendOk": true,
+              "readyNow": true
+            },
+            {
+              "symbol": "2881.TW",
+              "name": "富邦金",
+              "close": 124.5,
+              "metricLabel": "RSI2 14.2 · IBS 0.38 · ATR 4.6%",
+              "trendOk": true,
+              "readyNow": true
+            },
+            {
+              "symbol": "1476.TW",
+              "name": "儒鴻",
+              "close": 386.5,
+              "metricLabel": "RSI2 26.4 · IBS 0.19 · ATR 3.9%",
+              "trendOk": true,
+              "readyNow": true
+            }
+          ],
+          "gapAnomalies": []
         },
         "openPositions": [],
         "pendingOrders": [],
@@ -950,7 +1202,26 @@
             "openTechCount": 0,
             "closedCount": 0
           }
-        ]
+        ],
+        "graduationProgress": {
+          "daysElapsed": 10,
+          "minDays": 30,
+          "daysPct": 33,
+          "closedTrades": 0,
+          "minTrades": 20,
+          "tradesPct": 0,
+          "uniqueDays": 0,
+          "minUniqueDays": 10,
+          "winRatePct": 0.0,
+          "minWinRatePct": 65.0,
+          "profitFactor": 0.0,
+          "minProfitFactor": 1.4,
+          "intradayMtmMddPct": 0.0,
+          "maxMtmMddPct": 15.0,
+          "killSwitchTriggered": false,
+          "killSwitchReason": null,
+          "readyForGraduation": false
+        }
       },
       "paperAccount": {
         "currency": "TWD",
@@ -1247,7 +1518,7 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-26 14:32:14",
+        "lastCheckedAt": "2026-12-26 15:46:50",
         "calendarDaysElapsed": 10,
         "latestRegime": {
           "asOfClosedBar": "2026-12-26 08:00",
@@ -1258,7 +1529,75 @@
           "breadth50Pct": 4.1,
           "btcBull": false,
           "regimeActiveForEntries": false,
-          "regimeNote": "🛡️ 體制保護空手待命（BTC 4H未站穩50/200日線、z6<-1.2σ或廣度<40%，0 曝險）"
+          "regimeNote": "🛡️ 體制保護空手待命（BTC 4H未站穩50/200日線、z6<-1.2σ或廣度<40%，0 曝險）",
+          "distanceToTrigger": [
+            {
+              "label": "BTC 4H 站穩 50/200日均線",
+              "current": "$49,024",
+              "target": "> $68,515",
+              "met": false,
+              "gapText": "距200日線 -28.4%",
+              "progressPct": 43
+            },
+            {
+              "label": "BTC 24h 穩盤防崩 (z6 ≥ -1.2σ)",
+              "current": "-0.20σ",
+              "target": "≥ -1.2σ",
+              "met": true,
+              "gapText": "短線穩盤",
+              "progressPct": 100
+            },
+            {
+              "label": "50幣 4H 廣度 (≥40%)",
+              "current": "4.1%",
+              "target": "≥ 40%",
+              "met": false,
+              "gapText": "尚差 35.9%",
+              "progressPct": 10
+            }
+          ],
+          "topCandidates": [
+            {
+              "symbol": "QNTUSDT",
+              "name": "QNT",
+              "close": 119.63,
+              "metricLabel": "24h急跌 +0.07ATR · RS60 -4.4% · dATR 6.8%",
+              "trendOk": true,
+              "readyNow": false
+            },
+            {
+              "symbol": "XLMUSDT",
+              "name": "XLM",
+              "close": 0.1162,
+              "metricLabel": "24h急跌 +0.63ATR · RS60 -9.9% · dATR 5.1%",
+              "trendOk": false,
+              "readyNow": false
+            },
+            {
+              "symbol": "ZECUSDT",
+              "name": "ZEC",
+              "close": 800.1,
+              "metricLabel": "24h急跌 +0.25ATR · RS60 +18.0% · dATR 9.3%",
+              "trendOk": false,
+              "readyNow": false
+            },
+            {
+              "symbol": "UNIUSDT",
+              "name": "UNI",
+              "close": 4.4,
+              "metricLabel": "24h急跌 +0.41ATR · RS60 +4.4% · dATR 6.2%",
+              "trendOk": false,
+              "readyNow": false
+            },
+            {
+              "symbol": "XTZUSDT",
+              "name": "XTZ",
+              "close": 0.1919,
+              "metricLabel": "24h急跌 +0.46ATR · RS60 -0.3% · dATR 6.0%",
+              "trendOk": false,
+              "readyNow": false
+            }
+          ]
         },
         "openPositions": [],
         "pendingOrders": [],
@@ -1964,7 +2303,26 @@
             "openPositionsCount": 0,
             "closedCount": 0
           }
-        ]
+        ],
+        "graduationProgress": {
+          "daysElapsed": 10,
+          "minDays": 60,
+          "daysPct": 17,
+          "closedTrades": 0,
+          "minTrades": 20,
+          "tradesPct": 0,
+          "uniqueDays": 0,
+          "minUniqueDays": 12,
+          "winRatePct": 0.0,
+          "minWinRatePct": 70.0,
+          "profitFactor": 0.0,
+          "minProfitFactor": 1.6,
+          "intradayMtmMddPct": 0.0,
+          "maxMtmMddPct": 15.0,
+          "killSwitchTriggered": false,
+          "killSwitchReason": null,
+          "readyForGraduation": false
+        }
       },
       "paperAccount": {
         "currency": "USD",

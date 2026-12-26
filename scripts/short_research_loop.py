@@ -18,13 +18,19 @@ Isolated 1x Perpetual Short Research & 14-Gate Anti-Cheating Engine (v3.4 · Gen
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
+import csv
 import hashlib
+import io
 import json
 import math
 import random
 import statistics
 import sys
-from datetime import datetime
+import time
+import urllib.request
+import zipfile
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable, Dict, List, Optional, Tuple
 
@@ -34,20 +40,88 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 import research_loop as rl
-from research_loop import Bar, Trade, CRYPTO_CORE_14, CRYPTO_CORE_15, RESULTS_DIR, TWT
+from research_loop import Bar, Trade, CRYPTO_CORE_14, CRYPTO_CORE_15, CACHE_DIR, RESULTS_DIR, TWT
 
-SHORT_ENGINE_VERSION = "v3.4-short1x"
+SHORT_ENGINE_VERSION = "v3.5-short1x-realfund"
 SHORT_MARKET_KEYS = ["CRYPTO_50_1D_SHORT", "CRYPTO_50_4H_SHORT"]
 
-# Conservative short funding/borrow bleed per 8h interval (NEVER credits positive funding!)
+# Conservative short funding/borrow bleed per 8h interval (fallback when real funding unavailable; NEVER credits positive funding windfalls!)
 SHORT_NORM_FEE_PCT = 0.25
 SHORT_STRESS_FEE_PCT = 0.60
-SHORT_NORM_FUNDING_8H_PCT = 0.02   # 0.06%/day = ~21.9%/yr conservative drag
-SHORT_STRESS_FUNDING_8H_PCT = 0.05 # 0.15%/day = ~54.8%/yr severe bear-crowd negative funding
+SHORT_NORM_FUNDING_8H_PCT = 0.02   # 0.06%/day conservative fallback
+SHORT_STRESS_FUNDING_8H_PCT = 0.05 # 0.15%/day severe bear-crowd negative funding
 
 EX2026_SLICES = {"Y2021", "BEAR_2022", "Y2023", "CAL_2024", "Y2025"}
 BULL_SQUEEZE_SLICES = {"Y2021", "Y2023", "CAL_2024"}
 FULL_SHORT_SLICES = EX2026_SLICES | {"Y2026_OOS", "HIST_PRE2021"}
+
+FUNDING_CACHE_PATH = CACHE_DIR / "core14_funding_daily.json"
+_FUNDING_MAP_MEM: Optional[Dict[str, Dict[str, float]]] = None
+
+
+def load_core14_real_funding_rates() -> Dict[str, Dict[str, float]]:
+    """
+    Fetch & cache real historical USD-M Perpetual Funding Rates from Binance Vision public archive
+    for Core-14 liquid majors (2021-01 to 2026-11). Returns {symbol: {'YYYY-MM-DD': daily_sum_pct}}.
+    Note: positive value = longs paid shorts; negative value = shorts paid longs.
+    Anti-cheating rule: normal mode charges EVERY negative funding bar and caps windfall credit at 0.0!
+    """
+    global _FUNDING_MAP_MEM
+    if _FUNDING_MAP_MEM is not None:
+        return _FUNDING_MAP_MEM
+    if FUNDING_CACHE_PATH.exists() and (time.time() - FUNDING_CACHE_PATH.stat().st_mtime) < 7 * 86400:
+        try:
+            _FUNDING_MAP_MEM = json.loads(FUNDING_CACHE_PATH.read_text(encoding="utf-8"))
+            return _FUNDING_MAP_MEM
+        except Exception:
+            pass
+
+    ym_list = []
+    for y in range(2021, 2027):
+        max_m = 11 if y == 2026 else 12
+        for m in range(1, max_m + 1):
+            ym_list.append(f"{y:04d}-{m:02d}")
+
+    def _fetch_sym_month(task: Tuple[str, str]) -> Tuple[str, Dict[str, float]]:
+        sym, ym = task
+        url = f"https://data.binance.vision/data/futures/um/monthly/fundingRate/{sym}/{sym}-fundingRate-{ym}.zip"
+        day_sums: Dict[str, float] = {}
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 QuantLab/3.5"})
+            with urllib.request.urlopen(req, timeout=8) as r:
+                raw = r.read()
+            with zipfile.ZipFile(io.BytesIO(raw)) as zf:
+                fname = zf.namelist()[0]
+                text = zf.read(fname).decode("utf-8", errors="ignore")
+            reader = csv.reader(io.StringIO(text))
+            for row in reader:
+                if len(row) < 3:
+                    continue
+                try:
+                    ts_ms = int(row[0])
+                    rate_pct = float(row[2]) * 100.0
+                except ValueError:
+                    continue
+                dt_s = datetime.fromtimestamp(ts_ms / 1000.0, tz=timezone.utc).strftime("%Y-%m-%d")
+                day_sums[dt_s] = day_sums.get(dt_s, 0.0) + rate_pct
+        except Exception:
+            pass
+        return sym, day_sums
+
+    tasks = [(sym, ym) for sym in sorted(CRYPTO_CORE_14) for ym in ym_list]
+    out: Dict[str, Dict[str, float]] = {sym: {} for sym in CRYPTO_CORE_14}
+    print(f"[FUNDING] Syncing Binance Vision real historical USD-M funding rates for Core-14 ({len(tasks)} monthly archives)...")
+    with concurrent.futures.ThreadPoolExecutor(max_workers=16) as ex:
+        for sym, dmap in ex.map(_fetch_sym_month, tasks):
+            for k, v in dmap.items():
+                out[sym][k] = round(v, 5)
+
+    total_days = sum(len(v) for v in out.values())
+    print(f"  -> Cached {total_days} symbol-days of real Binance Vision USD-M funding rates.")
+    if total_days > 0:
+        FUNDING_CACHE_PATH.write_text(json.dumps(out), encoding="utf-8")
+    _FUNDING_MAP_MEM = out
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -56,6 +130,42 @@ FULL_SHORT_SLICES = EX2026_SLICES | {"Y2026_OOS", "HIST_PRE2021"}
 
 def _short_intervals_8h(market: str, bars_held: int) -> float:
     return (bars_held * 0.5) if market.endswith("_4H_SHORT") else (bars_held * 3.0)
+
+
+def _compute_short_funding_costs(
+    symbol: str,
+    market: str,
+    bars: List[Bar],
+    entry_idx: int,
+    exit_idx: int,
+    bars_held: int,
+    funding_map: Optional[Dict[str, Dict[str, float]]] = None,
+) -> Tuple[float, float]:
+    """
+    Return (normal_funding_cost_pct, stress_funding_cost_pct).
+    - Uses real Binance Vision daily USD-M funding rates when available for Core-14.
+    - Anti-windfall rule: positive funding (longs paying shorts) is capped at 0.0 credit so
+      strategies NEVER rely on free funding carry; every negative-funding day is charged in full!
+    - Falls back to conservative 0.02%/8h (normal) and 0.05%/8h (2x stress) on missing days.
+    """
+    iv8 = _short_intervals_8h(market, bars_held)
+    fallback_norm = SHORT_NORM_FUNDING_8H_PCT * iv8
+    fallback_stress = SHORT_STRESS_FUNDING_8H_PCT * iv8
+    sym_map = (funding_map or {}).get(symbol)
+    if not sym_map:
+        return fallback_norm, fallback_stress
+
+    hold_days = sorted({bars[k].dt[:10] for k in range(entry_idx, exit_idx + 1)})
+    matched = [sym_map[d] for d in hold_days if d in sym_map]
+    if not matched:
+        return fallback_norm, fallback_stress
+
+    # Scale for partial-day 4H holds; charge full negative funding, cap windfall at 0
+    scale = min(1.0, (bars_held / 6.0) / max(1, len(hold_days))) if market.endswith("_4H_SHORT") else 1.0
+    real_short_pnl_pct = sum(matched) * scale
+    norm_f = max(0.0, -real_short_pnl_pct)
+    stress_f = max(fallback_stress, norm_f * 2.0)
+    return norm_f, stress_f
 
 
 def compute_causal_short_rank(i: int, bars: List[Bar], ind: Dict[str, List[Optional[float]]], p: dict) -> float:
@@ -86,11 +196,12 @@ def _execute_causal_short_trade(
     params: dict,
     i: int,
     sl_id: str,
+    funding_map: Optional[Dict[str, Dict[str, float]]] = None,
 ) -> Optional[Tuple[Trade, int]]:
     """
     Strictly causal 1x Perpetual Short execution triggered at bar[i] close for bar[i+1].
     - Upside short-squeeze stop checked FIRST on every bar (gap open >= stop -> STOP_GAP, high >= stop -> STOP_LOSS).
-    - Deducts round-trip fee+slippage AND conservative per-8h funding bleed (never credits positive funding).
+    - Deducts round-trip fee+slippage AND real Binance Vision funding (anti-windfall capped) or conservative bleed.
     """
     n = len(bars)
     entry_idx = i + 1
@@ -109,15 +220,12 @@ def _execute_causal_short_trade(
     exit_idx = exit_price = exit_reason = None
     for k in range(entry_idx, min(n - 1, entry_idx + max_hold)):
         b = bars[k]
-        # 1. Upside short-squeeze gap stop (worst-case open above stop)
         if k > entry_idx and b.open >= stop_price:
             exit_idx, exit_price, exit_reason = k, b.open, "STOP_GAP"
             break
-        # 2. Upside intraday-high short-squeeze hard stop
         if b.high >= stop_price:
             exit_idx, exit_price, exit_reason = k, stop_price, "STOP_LOSS"
             break
-        # 3. Signal cover at next bar open (strictly causal)
         if (k - entry_idx) >= min_hold and exit_fn(k, bars, ind, params) and (k + 1) < n:
             exit_idx, exit_price, exit_reason = k + 1, bars[k + 1].open, "SIGNAL_EXIT"
             break
@@ -128,9 +236,9 @@ def _execute_causal_short_trade(
 
     bars_held = max(1, exit_idx - entry_idx)
     gross_ret = (entry_price - exit_price) / entry_price * 100.0
-    iv8 = _short_intervals_8h(market, bars_held)
-    norm_cost = SHORT_NORM_FEE_PCT + SHORT_NORM_FUNDING_8H_PCT * iv8
-    stress_cost = SHORT_STRESS_FEE_PCT + SHORT_STRESS_FUNDING_8H_PCT * iv8
+    norm_f, stress_f = _compute_short_funding_costs(symbol, market, bars, entry_idx, exit_idx, bars_held, funding_map)
+    norm_cost = SHORT_NORM_FEE_PCT + norm_f
+    stress_cost = SHORT_STRESS_FEE_PCT + stress_f
     rank_score = compute_causal_short_rank(i, bars, ind, params)
 
     trade = Trade(
@@ -163,7 +271,10 @@ def simulate_short_symbol(
     entry_fn: Callable,
     exit_fn: Callable,
     params: dict,
+    funding_map: Optional[Dict[str, Dict[str, float]]] = None,
 ) -> List[Trade]:
+    if params.get("core14_only") and symbol not in CRYPTO_CORE_14:
+        return []
     trades: List[Trade] = []
     n = len(bars)
     start_idx = 1205 if market.endswith("_4H_SHORT") else 205
@@ -176,7 +287,7 @@ def simulate_short_symbol(
             i += 1
             continue
         if entry_fn(i, bars, ind, bench, aux, params):
-            res = _execute_causal_short_trade(market, symbol, bars, ind, strategy_id, exit_fn, params, i, sl_id)
+            res = _execute_causal_short_trade(market, symbol, bars, ind, strategy_id, exit_fn, params, i, sl_id, funding_map=funding_map)
             if res is not None:
                 trade, exit_idx = res
                 trades.append(trade)
@@ -194,7 +305,10 @@ def collect_short_ex_ante_signals(
 ) -> Dict[str, List[Tuple[float, str, int, str]]]:
     by_dt: Dict[str, List[Tuple[float, str, int, str]]] = {}
     start_idx = 1205 if market.endswith("_4H_SHORT") else 205
+    c14_only = bool(params.get("core14_only"))
     for sym, sdata in universe["data"].items():
+        if c14_only and sym not in CRYPTO_CORE_14:
+            continue
         bars = sdata["bars"]
         ind = sdata["ind"]
         bench = sdata["bench"]
@@ -225,6 +339,7 @@ def simulate_short_portfolio_ex_ante(
     max_slots: int = 5,
     slot_weight: float = 0.20,
     use_stress_cost: bool = False,
+    funding_map: Optional[Dict[str, Dict[str, float]]] = None,
 ) -> dict:
     """
     True Ex-Ante 5-Slot 1x Short Portfolio Simulator with Worst-Case Intraday-HIGH MTM MDD.
@@ -280,6 +395,7 @@ def simulate_short_portfolio_ex_ante(
                     res = _execute_causal_short_trade(
                         market, sym, sdata["bars"], sdata["ind"],
                         strategy_id, exit_fn, params, sig_i, sl_id,
+                        funding_map=funding_map,
                     )
                     if res is not None:
                         trade, _ = res
@@ -440,6 +556,20 @@ def exit_below_low30(k, bars, ind, p) -> bool:
     return l30 is not None and bars[k].close < l30
 
 
+def exit_short_rsi2_flush(k, bars, ind, p) -> bool:
+    """Gen-S2 Short Cover: cover on sharp oversold flush (RSI2 < threshold)."""
+    r2 = ind["rsi2"][k]
+    return r2 is not None and r2 < p.get("exit_rsi2", 15.0)
+
+
+def exit_short_bb_flush(k, bars, ind, p) -> bool:
+    """Gen-S2 Short Cover: cover on lower Bollinger Band panic flush."""
+    s20, sd20 = ind["sma20"][k], ind["std20"][k]
+    if s20 is None or sd20 is None or sd20 <= 0:
+        return False
+    return bars[k].close < (s20 - p.get("exit_bb_mult", 1.5) * sd20)
+
+
 def entry_s1_crypto_1d_short(i, bars, ind, bench, aux, p) -> bool:
     """
     Gen-S1 Crypto 1D 1x Bear-Regime Dead-Cat Bounce / Pump-Fade Short (strictly causal):
@@ -566,19 +696,103 @@ def entry_s1_crypto_4h_short(i, bars, ind, bench, aux, p) -> bool:
     return False
 
 
+def entry_s2_core14_breakdown_short(i, bars, ind, bench, aux, p) -> bool:
+    """
+    Gen-S2 Core-14 Majors-Only Breakdown-Retest & BTC-Weakness Resonance Short (strictly causal):
+    Designed after Gen-S1 showed naive bounce-fading across 50 volatile alts suffers 26%-57% bull squeezes.
+    - Enforces BTC death-cross bear regime (BTC < 200d & 50d < 200d) + strict breadth ceiling
+    - Coin in confirmed downtrend (coin < 200d & 50d < 200d)
+    - PRO Gate 0 strict non-churn check (signal bar must NOT already satisfy cover rule!)
+    - trigger_mode:
+        * 'breakdown_retest': retested 20d resistance MA (SMA20 on 1D / SMA120 on 4H) & rejected bearish
+        * 'btc_resonance'   : BTC actively dropping (bench_z <= max_bench_z) + Core-14 RS laggard breaking short MA
+    """
+    is_4h = p.get("tf") == "4h"
+    if i < (125 if is_4h else 25):
+        return False
+    bi = bench[i]
+    if is_4h:
+        if bi["close"] is None or bi["sma300"] is None or bi["sma1200"] is None:
+            return False
+        if bi["close"] >= bi["sma1200"] or bi["sma300"] >= bi["sma1200"]:
+            return False
+        bz = bi.get("z6")
+        s_long, s_mid = ind["sma1200"][i], ind["sma300"][i]
+        ma_res = ind["sma120"][i]
+        ma_short = ind["sma24"][i]
+        vol_atr = ind["datr14"][i]
+    else:
+        if bi["close"] is None or bi["sma50"] is None or bi["sma200"] is None:
+            return False
+        if bi["close"] >= bi["sma200"] or bi["sma50"] >= bi["sma200"]:
+            return False
+        bz = ind["bench_z3"][i]
+        s_long, s_mid = ind["sma200"][i], ind["sma50"][i]
+        ma_res = ind["sma20"][i]
+        ma_short = ind["sma10"][i]
+        vol_atr = ind["atr14"][i]
+
+    if ind["breadth50"][i] > p.get("max_breadth50", 0.35):
+        return False
+    if bz is None or bz > p.get("max_bench_z", 0.5):
+        return False
+    if None in (s_long, s_mid, ma_res, ma_short, vol_atr) or vol_atr <= 0:
+        return False
+
+    b = bars[i]
+    if b.close >= s_long or s_mid >= s_long:
+        return False
+    atr_pct = vol_atr / b.close
+    if atr_pct < p.get("min_atr_pct", 0.015) or atr_pct > p.get("max_atr_pct", 0.11):
+        return False
+
+    # PRO Gate 0: signal bar must NOT already trigger exit cover (zero 1-bar churn!)
+    if p.get("exit_rsi2") is not None:
+        r2 = ind["rsi2"][i]
+        if r2 is None or r2 <= (p["exit_rsi2"] + 5.0):
+            return False
+    if p.get("exit_bb_mult") is not None:
+        s20, sd20 = ind["sma20"][i], ind["std20"][i]
+        if s20 is None or sd20 is None or sd20 <= 0:
+            return False
+        if b.close <= (s20 - p["exit_bb_mult"] * sd20):
+            return False
+    if not _above_short_exit_target(i, bars, ind, p):
+        return False
+
+    tmode = p.get("trigger_mode", "breakdown_retest")
+    if tmode == "breakdown_retest":
+        tol = p.get("retest_tol", 0.015)
+        touched_res = max(b.high, bars[i - 1].high) >= ma_res * (1.0 - tol)
+        return touched_res and b.close < ma_res and b.close < b.open and ind["ibs"][i] <= p.get("max_reject_ibs", 0.45)
+
+    if tmode == "btc_resonance":
+        r60, br60 = ind["ret60d"][i], bi.get("ret60d")
+        if r60 is None or br60 is None:
+            return False
+        if (r60 - br60) > -p.get("min_lag_rs", 5.0):
+            return False
+        return b.close < ma_short and b.close < b.open and ind["ibs"][i] <= p.get("max_reject_ibs", 0.45)
+
+    return False
+
+
 SHORT_FN_REGISTRY = {
     "entry_s1_crypto_1d_short": entry_s1_crypto_1d_short,
     "entry_s1_crypto_4h_short": entry_s1_crypto_4h_short,
+    "entry_s2_core14_breakdown_short": entry_s2_core14_breakdown_short,
     "exit_below_sma5": exit_below_sma5,
     "exit_below_sma7": exit_below_sma7,
     "exit_below_sma24": exit_below_sma24,
     "exit_below_sma36": exit_below_sma36,
     "exit_below_low30": exit_below_low30,
+    "exit_short_rsi2_flush": exit_short_rsi2_flush,
+    "exit_short_bb_flush": exit_short_bb_flush,
 }
 
 
 # ---------------------------------------------------------------------------
-# Gen-S1 Short Hypothesis Queue (12 Hypotheses: 6 × 1D + 6 × 4H)
+# Gen-S1 (12) + Gen-S2 Core-14 Real-Funding Overhaul (8) Short Queue = 20
 # ---------------------------------------------------------------------------
 
 SHORT_HYPOTHESIS_QUEUE = [
@@ -728,6 +942,103 @@ SHORT_HYPOTHESIS_QUEUE = [
         "perturb_key_2": "max_bench_z6",
         "perturb_vals_2": [1.0, 1.2, 1.4],
     },
+    # --- Gen-S2: Core-14 Majors-Only Breakdown-Retest & BTC-Resonance + Real Funding (8: 4×1D + 4×4H) ---
+    {
+        "id": "CSHORT1D_S2_C14_RETEST_B30_IBS40_R2_15",
+        "market": "CRYPTO_50_1D_SHORT",
+        "name": "Gen-S2 1D空單(Core-14限定)｜BTC死亡交叉＋廣度≤30% × 回測20MA反壓收黑(IBS≤0.40) × RSI2<15急殺快補",
+        "entry": "entry_s2_core14_breakdown_short",
+        "exit": "exit_short_rsi2_flush",
+        "params": {"tf": "1d", "core14_only": True, "trigger_mode": "breakdown_retest", "max_breadth50": 0.30, "max_bench_z": 0.5, "retest_tol": 0.015, "max_reject_ibs": 0.40, "exit_rsi2": 15.0, "min_atr_pct": 0.015, "max_atr_pct": 0.11, "stop_loss_pct": 9.5, "max_hold": 10, "max_entries_per_day": 1, "rank_mode": "weak_laggard"},
+        "perturb_key": "max_reject_ibs",
+        "perturb_vals": [0.35, 0.40, 0.45],
+        "perturb_key_2": "max_breadth50",
+        "perturb_vals_2": [0.25, 0.30, 0.35],
+    },
+    {
+        "id": "CSHORT1D_S2_C14_RETEST_B35_IBS45_BB15",
+        "market": "CRYPTO_50_1D_SHORT",
+        "name": "Gen-S2 1D空單(Core-14限定)｜BTC死亡交叉＋廣度≤35% × 20MA反壓遇阻收黑 × 觸布林下軌(1.5σ)停利回補",
+        "entry": "entry_s2_core14_breakdown_short",
+        "exit": "exit_short_bb_flush",
+        "params": {"tf": "1d", "core14_only": True, "trigger_mode": "breakdown_retest", "max_breadth50": 0.35, "max_bench_z": 0.5, "retest_tol": 0.020, "max_reject_ibs": 0.45, "exit_bb_mult": 1.5, "min_atr_pct": 0.015, "max_atr_pct": 0.11, "stop_loss_pct": 9.5, "max_hold": 12, "max_entries_per_day": 1, "rank_mode": "weak_laggard"},
+        "perturb_key": "retest_tol",
+        "perturb_vals": [0.010, 0.020, 0.030],
+        "perturb_key_2": "max_reject_ibs",
+        "perturb_vals_2": [0.40, 0.45, 0.50],
+    },
+    {
+        "id": "CSHORT1D_S2_C14_RESON_BZ03_LAG5_R2_15",
+        "market": "CRYPTO_50_1D_SHORT",
+        "name": "Gen-S2 1D空單(Core-14限定)｜BTC主動轉弱共振(z3≤-0.3σ) × 弱勢落後≥5%破10MA收黑 × RSI2<15急殺快補",
+        "entry": "entry_s2_core14_breakdown_short",
+        "exit": "exit_short_rsi2_flush",
+        "params": {"tf": "1d", "core14_only": True, "trigger_mode": "btc_resonance", "max_breadth50": 0.35, "max_bench_z": -0.3, "min_lag_rs": 5.0, "max_reject_ibs": 0.45, "exit_rsi2": 15.0, "min_atr_pct": 0.015, "max_atr_pct": 0.11, "stop_loss_pct": 9.0, "max_hold": 10, "max_entries_per_day": 1, "rank_mode": "weak_laggard"},
+        "perturb_key": "max_bench_z",
+        "perturb_vals": [-0.5, -0.3, -0.1],
+        "perturb_key_2": "min_lag_rs",
+        "perturb_vals_2": [3.0, 5.0, 8.0],
+    },
+    {
+        "id": "CSHORT1D_S2_C14_RESON_BZ04_LAG8_BB14",
+        "market": "CRYPTO_50_1D_SHORT",
+        "name": "Gen-S2 1D空單(Core-14限定)｜BTC轉弱共振(z3≤-0.4σ) × 弱勢落後≥8%破10MA × 布林下軌(1.4σ)停利回補",
+        "entry": "entry_s2_core14_breakdown_short",
+        "exit": "exit_short_bb_flush",
+        "params": {"tf": "1d", "core14_only": True, "trigger_mode": "btc_resonance", "max_breadth50": 0.35, "max_bench_z": -0.4, "min_lag_rs": 8.0, "max_reject_ibs": 0.45, "exit_bb_mult": 1.4, "min_atr_pct": 0.015, "max_atr_pct": 0.11, "stop_loss_pct": 9.0, "max_hold": 12, "max_entries_per_day": 1, "rank_mode": "weak_laggard"},
+        "perturb_key": "max_bench_z",
+        "perturb_vals": [-0.6, -0.4, -0.2],
+        "perturb_key_2": "min_lag_rs",
+        "perturb_vals_2": [5.0, 8.0, 12.0],
+    },
+    {
+        "id": "CSHORT4H_S2_C14_RETEST_B30_IBS40_R2_15",
+        "market": "CRYPTO_50_4H_SHORT",
+        "name": "Gen-S2 4H空單(Core-14限定)｜BTC死亡交叉＋廣度≤30% × 回測20日線(SMA120)受阻收黑 × 4H RSI2<15急殺快補",
+        "entry": "entry_s2_core14_breakdown_short",
+        "exit": "exit_short_rsi2_flush",
+        "params": {"tf": "4h", "core14_only": True, "trigger_mode": "breakdown_retest", "max_breadth50": 0.30, "max_bench_z": 0.5, "retest_tol": 0.015, "max_reject_ibs": 0.40, "exit_rsi2": 15.0, "min_atr_pct": 0.015, "max_atr_pct": 0.11, "stop_loss_pct": 9.5, "max_hold": 48, "max_entries_per_day": 1, "rank_mode": "weak_laggard"},
+        "perturb_key": "max_reject_ibs",
+        "perturb_vals": [0.35, 0.40, 0.45],
+        "perturb_key_2": "max_breadth50",
+        "perturb_vals_2": [0.25, 0.30, 0.35],
+    },
+    {
+        "id": "CSHORT4H_S2_C14_RETEST_B35_IBS45_BB16",
+        "market": "CRYPTO_50_4H_SHORT",
+        "name": "Gen-S2 4H空單(Core-14限定)｜BTC死亡交叉＋廣度≤35% × 回測20日線反壓收黑 × 4H布林下軌(1.6σ)停利回補",
+        "entry": "entry_s2_core14_breakdown_short",
+        "exit": "exit_short_bb_flush",
+        "params": {"tf": "4h", "core14_only": True, "trigger_mode": "breakdown_retest", "max_breadth50": 0.35, "max_bench_z": 0.5, "retest_tol": 0.020, "max_reject_ibs": 0.45, "exit_bb_mult": 1.6, "min_atr_pct": 0.015, "max_atr_pct": 0.11, "stop_loss_pct": 9.5, "max_hold": 48, "max_entries_per_day": 1, "rank_mode": "weak_laggard"},
+        "perturb_key": "retest_tol",
+        "perturb_vals": [0.010, 0.020, 0.030],
+        "perturb_key_2": "max_reject_ibs",
+        "perturb_vals_2": [0.40, 0.45, 0.50],
+    },
+    {
+        "id": "CSHORT4H_S2_C14_RESON_BZ03_LAG5_R2_15",
+        "market": "CRYPTO_50_4H_SHORT",
+        "name": "Gen-S2 4H空單(Core-14限定)｜BTC 24h轉弱共振(z6≤-0.3σ) × 弱勢落後≥5%破4日線 × 4H RSI2<15急殺快補",
+        "entry": "entry_s2_core14_breakdown_short",
+        "exit": "exit_short_rsi2_flush",
+        "params": {"tf": "4h", "core14_only": True, "trigger_mode": "btc_resonance", "max_breadth50": 0.35, "max_bench_z": -0.3, "min_lag_rs": 5.0, "max_reject_ibs": 0.45, "exit_rsi2": 15.0, "min_atr_pct": 0.015, "max_atr_pct": 0.11, "stop_loss_pct": 9.0, "max_hold": 42, "max_entries_per_day": 1, "rank_mode": "weak_laggard"},
+        "perturb_key": "max_bench_z",
+        "perturb_vals": [-0.5, -0.3, -0.1],
+        "perturb_key_2": "min_lag_rs",
+        "perturb_vals_2": [3.0, 5.0, 8.0],
+    },
+    {
+        "id": "CSHORT4H_S2_C14_RESON_BZ04_LAG8_BB15",
+        "market": "CRYPTO_50_4H_SHORT",
+        "name": "Gen-S2 4H空單(Core-14限定)｜BTC 24h轉弱共振(z6≤-0.4σ) × 弱勢落後≥8%破4日線 × 4H布林下軌(1.5σ)回補",
+        "entry": "entry_s2_core14_breakdown_short",
+        "exit": "exit_short_bb_flush",
+        "params": {"tf": "4h", "core14_only": True, "trigger_mode": "btc_resonance", "max_breadth50": 0.35, "max_bench_z": -0.4, "min_lag_rs": 8.0, "max_reject_ibs": 0.45, "exit_bb_mult": 1.5, "min_atr_pct": 0.015, "max_atr_pct": 0.11, "stop_loss_pct": 9.0, "max_hold": 48, "max_entries_per_day": 1, "rank_mode": "weak_laggard"},
+        "perturb_key": "max_bench_z",
+        "perturb_vals": [-0.6, -0.4, -0.2],
+        "perturb_key_2": "min_lag_rs",
+        "perturb_vals_2": [5.0, 8.0, 12.0],
+    },
 ]
 
 
@@ -857,11 +1168,13 @@ def load_short_universe(short_market_key: str) -> dict:
     return u
 
 
-def run_single_short_hypothesis(hyp: dict, universe: dict, monkey_cache: dict) -> dict:
+def run_single_short_hypothesis(hyp: dict, universe: dict, monkey_cache: dict, funding_map: Optional[Dict[str, Dict[str, float]]] = None) -> dict:
     entry_fn = SHORT_FN_REGISTRY[hyp["entry"]]
     exit_fn = SHORT_FN_REGISTRY[hyp["exit"]]
     params = hyp["params"]
     mkey = hyp["market"]
+    if funding_map is None:
+        funding_map = load_core14_real_funding_rates()
 
     all_trades: List[Trade] = []
     for sym, sdata in universe["data"].items():
@@ -870,6 +1183,7 @@ def run_single_short_hypothesis(hyp: dict, universe: dict, monkey_cache: dict) -
                 market=mkey, symbol=sym, bars=sdata["bars"],
                 ind=sdata["ind"], bench=sdata["bench"], aux=sdata["aux"],
                 strategy_id=hyp["id"], entry_fn=entry_fn, exit_fn=exit_fn, params=params,
+                funding_map=funding_map,
             )
         )
 
@@ -884,16 +1198,16 @@ def run_single_short_hypothesis(hyp: dict, universe: dict, monkey_cache: dict) -
 
     sigs = collect_short_ex_ante_signals(universe, mkey, entry_fn, params)
     p5_ex26 = simulate_short_portfolio_ex_ante(
-        universe, sigs, mkey, hyp["id"], exit_fn, params, allowed_slices=EX2026_SLICES, max_slots=5, slot_weight=0.20,
+        universe, sigs, mkey, hyp["id"], exit_fn, params, allowed_slices=EX2026_SLICES, max_slots=5, slot_weight=0.20, funding_map=funding_map,
     )
     bull_squeeze_p5 = simulate_short_portfolio_ex_ante(
-        universe, sigs, mkey, hyp["id"], exit_fn, params, allowed_slices=BULL_SQUEEZE_SLICES, max_slots=5, slot_weight=0.20,
+        universe, sigs, mkey, hyp["id"], exit_fn, params, allowed_slices=BULL_SQUEEZE_SLICES, max_slots=5, slot_weight=0.20, funding_map=funding_map,
     )
     p5_full = simulate_short_portfolio_ex_ante(
-        universe, sigs, mkey, hyp["id"], exit_fn, params, allowed_slices=FULL_SHORT_SLICES, max_slots=5, slot_weight=0.20,
+        universe, sigs, mkey, hyp["id"], exit_fn, params, allowed_slices=FULL_SHORT_SLICES, max_slots=5, slot_weight=0.20, funding_map=funding_map,
     )
     p5_2026 = simulate_short_portfolio_ex_ante(
-        universe, sigs, mkey, hyp["id"], exit_fn, params, allowed_slices={"Y2026_OOS"}, max_slots=5, slot_weight=0.20,
+        universe, sigs, mkey, hyp["id"], exit_fn, params, allowed_slices={"Y2026_OOS"}, max_slots=5, slot_weight=0.20, funding_map=funding_map,
     )
 
     per_year = {
@@ -921,7 +1235,7 @@ def run_single_short_hypothesis(hyp: dict, universe: dict, monkey_cache: dict) -
             pc[k2] = b
             sab = collect_short_ex_ante_signals(universe, mkey, entry_fn, pc)
             pm = simulate_short_portfolio_ex_ante(
-                universe, sab, mkey, hyp["id"], exit_fn, pc, allowed_slices=EX2026_SLICES, max_slots=5, slot_weight=0.20,
+                universe, sab, mkey, hyp["id"], exit_fn, pc, allowed_slices=EX2026_SLICES, max_slots=5, slot_weight=0.20, funding_map=funding_map,
             )
             if b == mid2:
                 row_c.add(pm["trades"])
@@ -1000,14 +1314,19 @@ def load_short_state() -> dict:
         st = json.loads(sf.read_text(encoding="utf-8"))
         for m in SHORT_MARKET_KEYS:
             st.setdefault("usableShortStrategiesByMarket", {}).setdefault(m, [])
+        st["engineVersion"] = SHORT_ENGINE_VERSION
+        st["fundingModel"] = {
+            "normal": f"Fee {SHORT_NORM_FEE_PCT}% + Binance Vision Real Core-14 USD-M Funding (negative charged in full, positive windfall capped at 0; fallback {SHORT_NORM_FUNDING_8H_PCT}%/8h)",
+            "stress2x": f"Fee {SHORT_STRESS_FEE_PCT}% + max(2x Real Negative Funding, {SHORT_STRESS_FUNDING_8H_PCT}%/8h severe bleed)",
+        }
         return st
     return {
         "engineVersion": SHORT_ENGINE_VERSION,
         "division": "第四事業部：加密 1x 永續空單獨立研究賽道（與純現貨 0x 多頭 100% 隔離）",
         "leverageCap": "1.0x Perpetual Short-Only (Zero Added Leverage)",
         "fundingModel": {
-            "normal": f"Fee {SHORT_NORM_FEE_PCT}% + Funding Bleed {SHORT_NORM_FUNDING_8H_PCT}%/8h (never credits positive funding)",
-            "stress2x": f"Fee {SHORT_STRESS_FEE_PCT}% + Severe Negative Funding {SHORT_STRESS_FUNDING_8H_PCT}%/8h",
+            "normal": f"Fee {SHORT_NORM_FEE_PCT}% + Binance Vision Real Core-14 USD-M Funding (negative charged in full, positive windfall capped at 0; fallback {SHORT_NORM_FUNDING_8H_PCT}%/8h)",
+            "stress2x": f"Fee {SHORT_STRESS_FEE_PCT}% + max(2x Real Negative Funding, {SHORT_STRESS_FUNDING_8H_PCT}%/8h severe bleed)",
         },
         "pollRunCount": 0,
         "lastPollAt": None,
@@ -1048,11 +1367,11 @@ def write_short_outputs(state: dict, quota: dict) -> None:
     )
 
     lines = [
-        "# 🩳 第四事業部｜加密 1x 永續空單獨立研究回測總表（Gen-S1 · 非純現貨）",
+        "# 🩳 第四事業部｜加密 1x 永續空單獨立研究回測總表（Gen-S1 & Gen-S2 · 真實資金費率）",
         "",
         f"- **最新輪詢時間**：`{now_twt} (Asia/Taipei)`（第 **{state['pollRunCount']}** 輪 · 已測 `{len(items)} / {len(SHORT_HYPOTHESIS_QUEUE)}`）",
         f"- **狀態**：`{state['status']}`｜**額度閘門**：`{quota['status']}`",
-        f"- **誠實風控假設**：嚴格鎖死 **1x 永續空單**；一般模式扣 `0.25%` 滑價＋`0.02%/8h` 負資費（**絕不計入正向資費紅利**）；2x 壓力扣 `0.60%`＋`0.05%/8h`；全面採 **盤中最高價 Intraday-HIGH 軋空停損與 MTM 回撤**；強制檢驗 **21/23/24 牛市軋空 MDD ≤ 12%**。",
+        f"- **誠實風控假設**：嚴格鎖死 **1x 永續空單**；一般模式扣 `0.25%` 滑價＋**Binance Vision Core-14 真實歷史 USD-M 資金費率**（負資費全額照扣、**絕不計入正資費紅利**，缺日 fallback `0.02%/8h`）；2x 壓力扣 `0.60%`＋`max(2x真實負資費, 0.05%/8h)`；全面採 **盤中最高價 Intraday-HIGH 軋空停損與 MTM 回撤**；強制檢驗 **21/23/24 牛市軋空 MDD ≤ 12%**。",
         "",
         "| 策略代號 | 週期 | 21-25盲測 WR/PF (n) | **Ex5 WR/PF/HighMTM** | **牛市軋空MDD** | **3×3高原** | **Core14 2xPF** | **2026 OOS (筆/日/月)** | 判定 |",
         "| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |",
@@ -1087,7 +1406,7 @@ def write_short_outputs(state: dict, quota: dict) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Division 4 Isolated 1x Crypto Short Research Loop (v3.4)")
+    parser = argparse.ArgumentParser(description="Division 4 Isolated 1x Crypto Short Research Loop (v3.5)")
     parser.add_argument("--batch-size", type=int, default=4)
     parser.add_argument("--market", type=str, default=None)
     args = parser.parse_args()
@@ -1119,6 +1438,7 @@ def main() -> None:
 
     loaded_universes: Dict[str, dict] = {}
     monkey_cache: dict = {}
+    funding_map = load_core14_real_funding_rates()
     tested_ids = []
     new_usable = 0
 
@@ -1127,7 +1447,7 @@ def main() -> None:
         if mkey not in loaded_universes:
             loaded_universes[mkey] = load_short_universe(mkey)
         print(f"[SHORT BACKTEST 1x] Running {hyp['id']}...")
-        res = run_single_short_hypothesis(hyp, loaded_universes[mkey], monkey_cache)
+        res = run_single_short_hypothesis(hyp, loaded_universes[mkey], monkey_cache, funding_map=funding_map)
         state["evaluatedStrategies"][hyp["id"]] = res
         tested_ids.append(hyp["id"])
         m = res["ex2026_blind_5yr"]

@@ -159,13 +159,24 @@ def _build_digest_embed(channel: str, ledger: dict, now_str: str, is_activation:
             reg_txt = f"BTC `${reg.get('btcClose')}` · 廣度 `{reg.get('breadth50Pct')}%` · 棒 `{reg.get('asOfClosedBar')}`"
 
         pos_txt = "空手" if not op else ", ".join(f"{x['symbol']}({x.get('unrealizedPnl', 0):+.1f})" for x in op)
+        dist_list = reg.get("distanceToTrigger") or []
+        dist_txt = " ｜ ".join(
+            f"{'✅' if d.get('met') else '⏳'}{d.get('label', '').split(' ')[0]}:{d.get('gapText', '')}"
+            for d in dist_list[:3]
+        )
+        radar_list = reg.get("topCandidates") or []
+        radar_txt = ", ".join(f"{c.get('name', c.get('symbol'))}({c.get('close')})" for c in radar_list[:3]) if radar_list else "掃描中"
+        gp = s.get("liveProgress", {}).get("graduationProgress") or {}
+        days_el = gp.get("daysElapsed", s.get("liveProgress", {}).get("calendarDaysElapsed", 0))
+        min_days = gp.get("minDays", 30)
         val = (
             f"策略：`{s['id']}`\n"
             f"本金 `{init_str}` ➔ **總淨值 `{eq_str}` ({ret_str} / `{pnl_str}`)**\n"
             f"現金：`{cash_str}` ｜ 持倉：`{pos_txt}` ｜ 掛單：`{len(po)}`\n"
             f"體制：{reg_txt}\n"
-            f"狀態：{reg.get('regimeNote', '待命')}\n"
-            f"進度：已平倉 `{st.get('closedCount', 0)}/{min_tr}` 筆 · 勝率 `{st.get('winRatePct', 0)}%` · MTM MDD `{st.get('intradayMtmMddPct', 0)}%`"
+            f"解禁距離：{dist_txt or reg.get('regimeNote', '待命')}\n"
+            f"Top3雷達：`{radar_txt}`\n"
+            f"畢業進度：`{days_el}/{min_days}` 天 · 平倉 `{st.get('closedCount', 0)}/{min_tr}` 筆 · 勝率 `{st.get('winRatePct', 0)}%` · MTM MDD `{st.get('intradayMtmMddPct', 0)}%`"
         )
         fields.append({"name": f"🔹 {mkey}", "value": val, "inline": False})
 
@@ -177,7 +188,8 @@ def _build_digest_embed(channel: str, ledger: dict, now_str: str, is_activation:
     desc = (
         "✅ 已接通 GitHub Actions 0% AI 額度全自動排程（與二/三部 100% 物理隔離）。\n"
         "• **即時推播**：掛單、進場、平倉、停損、熔斷即刻發報\n"
-        "• **每日日報**：每日台灣時間 06:30 後發送 1 次淨值與體制總覽（空手不洗版）"
+        "• **每日日報**：每日台灣時間 06:30 後發送 1 次淨值與體制總覽（空手不洗版）\n"
+        "• **每週週報**：每週日 06:00 後發送 1 次畢業考與研發進度總覽"
         if is_activation
         else "以下為最新收棒後之第四事業部獨立虛擬本金模擬帳戶快照（`$0` 實金 · 純現貨 0x 槓桿）："
     )
@@ -191,13 +203,84 @@ def _build_digest_embed(channel: str, ledger: dict, now_str: str, is_activation:
     }
 
 
+def _read_json_safe(path: Path) -> dict:
+    try:
+        if path.exists():
+            return json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        pass
+    return {}
+
+
+def _build_weekly_digest_embed(channel: str, ledger: dict, now_str: str) -> dict:
+    meta = CHANNEL_META[channel]
+    root = LEDGER_PATH.parent.parent
+    wl = _read_json_safe(root / "results" / "tracked_watchlist.json")
+    long_sum = _read_json_safe(root / "results" / "backtest_summary.json")
+    short_sum = _read_json_safe(root / "results" / "short_backtest_summary.json")
+
+    strats = [
+        s for s in ledger.get("activeProbationStrategies", [])
+        if s.get("market") in meta["markets"]
+    ]
+    fields = []
+    for s in strats:
+        acct = s.get("paperAccount") or {}
+        cur = acct.get("currency", "USD")
+        prog = s.get("liveProgress", {})
+        reg = prog.get("latestRegime", {})
+        gp = prog.get("graduationProgress") or {}
+        st = prog.get("stats", {})
+        days_el = gp.get("daysElapsed", prog.get("calendarDaysElapsed", 0))
+        min_days = gp.get("minDays", 30)
+        min_tr = gp.get("minTrades", 15)
+        kill_txt = "🔴 已觸發熔斷" if st.get("killSwitchTriggered") else "🟢 熔斷安全（0 違規）"
+        dist_list = reg.get("distanceToTrigger") or []
+        dist_txt = " / ".join(f"{'✅' if d.get('met') else '⏳'}{d.get('gapText', '')}" for d in dist_list[:3])
+        fields.append({
+            "name": f"🎓 {s['market']} 畢業考週報",
+            "value": (
+                f"淨值：`{_fmt_money(cur, float(acct.get('totalEquity', 0.0)))}` ({float(acct.get('totalReturnPct', 0.0)):+.2f}%)\n"
+                f"天數：`{days_el}/{min_days}` 天 ({gp.get('daysPct', 0)}%) ｜ 交易：`{st.get('closedCount', 0)}/{min_tr}` 筆\n"
+                f"體制解禁：{dist_txt or reg.get('regimeNote', '待命')}\n"
+                f"風控狀態：{kill_txt}"
+            ),
+            "inline": False,
+        })
+
+    w_cnt = wl.get("counts") or {}
+    lp = long_sum.get("polling") or {}
+    sp = short_sum.get("polling") or {}
+    fields.append({
+        "name": "🔬 230 檔追蹤池 & 研發佇列週覽",
+        "value": (
+            f"追蹤池：共 `{w_cnt.get('total', 230)}` 檔（多頭排列 `{w_cnt.get('bullAlign', 0)}` 檔 · 持倉/掛單 `{w_cnt.get('openOrPending', 0)}` 檔）\n"
+            f"多頭純現貨研發：`{lp.get('queueCompleted', 0)}/{lp.get('queueTotal', 0)}`（第 `{lp.get('runCount', 0)}` 輪）\n"
+            f"加密 1x 空單研發：`{sp.get('queueCompleted', 0)}/{sp.get('queueTotal', 0)}`（第 `{sp.get('runCount', 0)}` 輪 · 真實資金費率）"
+        ),
+        "inline": False,
+    })
+
+    return {
+        "title": f"🗓️ {meta['title_prefix']}｜每週週日總結與畢業考週報",
+        "url": DASHBOARD_URL,
+        "description": "每週日固定發送 1 次：彙整 30 天試營運畢業進度、距離開倉解禁條件、以及四部最新策略研發進度（`$0` 實金 · `0%` AI 額度）。",
+        "color": 0x8B5CF6,
+        "fields": fields,
+        "footer": {"text": f"Antigravity 第四事業部｜Weekly Digest · {now_str} TWT"},
+    }
+
+
 def dispatch_after_probation_run(ledger: dict, run_events: list[dict], only_4h: bool = False) -> None:
     now_twt = datetime.now(TWT)
     now_str = now_twt.strftime("%Y-%m-%d %H:%M")
     today_twt = now_twt.strftime("%Y-%m-%d")
+    iso_yr, iso_wk, _ = now_twt.isocalendar()
+    week_key = f"{iso_yr}-W{iso_wk:02d}"
 
-    dstate = ledger.setdefault("discordState", {"lastDailyDigestDate": {}})
+    dstate = ledger.setdefault("discordState", {"lastDailyDigestDate": {}, "lastWeeklyDigestWeek": {}})
     last_digest = dstate.setdefault("lastDailyDigestDate", {})
+    last_weekly = dstate.setdefault("lastWeeklyDigestWeek", {})
 
     # 1. Instant push for any trade/order/kill-switch events
     for ch in ("stock", "crypto"):
@@ -226,13 +309,29 @@ def dispatch_after_probation_run(ledger: dict, run_events: list[dict], only_4h: 
                 last_digest[ch] = today_twt
             print(f"[DISCORD-DIV4] Sent daily digest to #{ch} ({today_twt}) -> ok={ok}")
 
+    # 3. Sunday 1x Weekly Digest (Sunday = weekday 6, after 06:00 TWT, idempotent per ISO week)
+    if now_twt.weekday() == 6 and now_twt.hour >= 6:
+        for ch in ("stock", "crypto"):
+            if only_4h and ch != "crypto":
+                continue
+            url = os.environ.get(CHANNEL_META[ch]["env"], "").strip()
+            if not url:
+                continue
+            if last_weekly.get(ch) == week_key:
+                continue
+            embed = _build_weekly_digest_embed(ch, ledger, now_str)
+            ok = _post_webhook(url, CHANNEL_META[ch]["username"], [embed])
+            if ok:
+                last_weekly[ch] = week_key
+            print(f"[DISCORD-DIV4] Sent Sunday weekly digest to #{ch} ({week_key}) -> ok={ok}")
+
 
 def send_activation_test() -> None:
     ledger = json.loads(LEDGER_PATH.read_text(encoding="utf-8"))
     now_twt = datetime.now(TWT)
     now_str = now_twt.strftime("%Y-%m-%d %H:%M")
     today_twt = now_twt.strftime("%Y-%m-%d")
-    dstate = ledger.setdefault("discordState", {"lastDailyDigestDate": {}})
+    dstate = ledger.setdefault("discordState", {"lastDailyDigestDate": {}, "lastWeeklyDigestWeek": {}})
     last_digest = dstate.setdefault("lastDailyDigestDate", {})
     for ch in ("stock", "crypto"):
         url = os.environ.get(CHANNEL_META[ch]["env"], "").strip()
@@ -250,3 +349,9 @@ def send_activation_test() -> None:
 if __name__ == "__main__":
     if "--test-activation" in sys.argv:
         send_activation_test()
+    elif "--dry-run-weekly" in sys.argv:
+        ledger = json.loads(LEDGER_PATH.read_text(encoding="utf-8"))
+        now_str = datetime.now(TWT).strftime("%Y-%m-%d %H:%M")
+        for ch in ("stock", "crypto"):
+            print(f"=== WEEKLY DRY RUN ({ch}) ===")
+            print(json.dumps(_build_weekly_digest_embed(ch, ledger, now_str), ensure_ascii=False, indent=2))

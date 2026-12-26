@@ -137,6 +137,220 @@ def sync_paper_account_mtm(strat: dict, universe: dict, bar_dt: str) -> dict:
     return acct
 
 
+def _clamp_pct(v: float) -> int:
+    return int(max(0, min(100, round(v))))
+
+
+def _detect_gap_anomaly(bars: list, idx: int, threshold: float = 0.12) -> float | None:
+    """Detect abnormal overnight price gaps (>12%) caused by ex-dividend/split/unadjusted corporate actions."""
+    if idx < 1 or idx >= len(bars):
+        return None
+    prev_c = bars[idx - 1].close
+    cur_o = bars[idx].open
+    if prev_c <= 0 or cur_o <= 0:
+        return None
+    gap = (cur_o / prev_c) - 1.0
+    if abs(gap) > threshold:
+        return round(gap * 100.0, 2)
+    return None
+
+
+def _scan_equity_gap_anomalies(universe: dict, bar_date: str, threshold: float = 0.12) -> list[dict]:
+    anomalies = []
+    for sym, sdata in universe.get("data", {}).items():
+        if bar_date not in sdata.get("date_to_idx", {}):
+            continue
+        idx = sdata["date_to_idx"][bar_date]
+        gp = _detect_gap_anomaly(sdata["bars"], idx, threshold=threshold)
+        if gp is not None:
+            anomalies.append({
+                "symbol": sym,
+                "name": TW_STOCK_NAMES.get(sym, sym),
+                "barDate": bar_date,
+                "gapPct": gp,
+                "note": f"開盤跳空 {gp:+.1f}%（疑除權息/分割/財報跳空，已自動攔截防假成交）",
+            })
+    anomalies.sort(key=lambda x: abs(x["gapPct"]), reverse=True)
+    return anomalies[:8]
+
+
+def compute_graduation_progress(strat: dict, default_criteria: dict) -> dict:
+    crit = dict(default_criteria or {})
+    ov = strat.get("graduationCriteriaOverride") or strat.get("graduationOverride") or {}
+    crit.update(ov)
+    prog = strat.get("liveProgress", {})
+    st = prog.get("stats", {})
+
+    days_el = int(prog.get("calendarDaysElapsed", 0))
+    min_days = int(crit.get("minCalendarDays", 30))
+    closed_n = int(st.get("closedCount", 0))
+    min_trades = int(crit.get("minClosedForwardTrades", 15))
+    uniq_d = int(st.get("uniqueEntryDays", 0))
+    min_uniq_d = int(crit.get("minUniqueEntryDays", 10))
+    wr = float(st.get("winRatePct", 0.0))
+    min_wr = float(crit.get("minForwardWinRatePct", 65.0))
+    pf = float(st.get("profitFactor", 0.0))
+    min_pf = float(crit.get("minForwardProfitFactor", 1.35))
+    mdd = float(st.get("intradayMtmMddPct", 0.0))
+    max_mdd = float(crit.get("maxIntradayMtmDrawdownPct", 12.0))
+    killed = bool(st.get("killSwitchTriggered", False))
+    kill_reason = st.get("killSwitchReason")
+
+    ready = (
+        not killed
+        and days_el >= min_days
+        and closed_n >= min_trades
+        and uniq_d >= min_uniq_d
+        and wr >= min_wr
+        and pf >= min_pf
+        and mdd <= max_mdd
+    )
+    gp = {
+        "daysElapsed": days_el,
+        "minDays": min_days,
+        "daysPct": _clamp_pct(days_el / max(1, min_days) * 100.0),
+        "closedTrades": closed_n,
+        "minTrades": min_trades,
+        "tradesPct": _clamp_pct(closed_n / max(1, min_trades) * 100.0),
+        "uniqueDays": uniq_d,
+        "minUniqueDays": min_uniq_d,
+        "winRatePct": wr,
+        "minWinRatePct": min_wr,
+        "profitFactor": pf,
+        "minProfitFactor": min_pf,
+        "intradayMtmMddPct": mdd,
+        "maxMtmMddPct": max_mdd,
+        "killSwitchTriggered": killed,
+        "killSwitchReason": kill_reason,
+        "readyForGraduation": ready,
+    }
+    prog["graduationProgress"] = gp
+    return gp
+
+
+def _build_crypto_1d_radar(universe: dict, last_date: str, p: dict) -> list[dict]:
+    cands = []
+    for sym, sdata in universe.get("data", {}).items():
+        if last_date not in sdata.get("date_to_idx", {}):
+            continue
+        i = sdata["date_to_idx"][last_date]
+        if i < 205:
+            continue
+        b = sdata["bars"][i]
+        ind = sdata["ind"]
+        s200, s50, r2, atr, r60 = ind["sma200"][i], ind["sma50"][i], ind["rsi2"][i], ind["atr14"][i], ind["ret60d"][i]
+        br60 = sdata["bench"][i].get("ret60d")
+        if None in (s200, s50, r2, atr) or atr <= 0:
+            continue
+        trend_ok = b.close > s200 and b.close > s50 * 0.95
+        atr_pct = atr / b.close
+        rs60 = round(r60 - br60, 1) if (r60 is not None and br60 is not None) else 0.0
+        ready = trend_ok and r2 < p.get("rsi2_max", 22.0) and atr_pct <= p.get("max_atr_pct", 0.10) and rs60 >= p.get("min_rs60", -5.0)
+        score = (0 if ready else (100 if trend_ok else 300)) + r2 + ind["ibs"][i] * 20.0
+        cands.append((score, {
+            "symbol": sym,
+            "name": sym.replace("USDT", ""),
+            "close": round(b.close, 4 if b.close < 10 else 2),
+            "metricLabel": f"RSI2 {r2:.1f} · RS60 {rs60:+.1f}% · ATR {atr_pct*100:.1f}%",
+            "trendOk": trend_ok,
+            "readyNow": ready,
+        }))
+    cands.sort(key=lambda x: (x[0], x[1]["symbol"]))
+    return [x[1] for x in cands[:5]]
+
+
+def _build_us_1d_radar(universe: dict, last_date: str, p: dict) -> list[dict]:
+    cands = []
+    for sym, sdata in universe.get("data", {}).items():
+        if last_date not in sdata.get("date_to_idx", {}):
+            continue
+        i = sdata["date_to_idx"][last_date]
+        if i < 205:
+            continue
+        b = sdata["bars"][i]
+        ind = sdata["ind"]
+        s200, s50, r2, r60 = ind["sma200"][i], ind["sma50"][i], ind["rsi2"][i], ind["ret60d"][i]
+        br60 = sdata["bench"][i].get("ret60d")
+        if None in (s200, s50, r2, r60, br60):
+            continue
+        rs60 = round(r60 - br60, 1)
+        trend_ok = b.close > s200 and s50 > s200
+        ready = trend_ok and rs60 >= p.get("min_rs60", 5.0) and r2 < 35.0
+        # Rank RS leaders on pullbacks highest
+        score = (0 if ready else (100 if trend_ok else 300)) - rs60 * 0.6 + r2 * 0.4
+        cands.append((score, {
+            "symbol": sym,
+            "name": sym,
+            "close": round(b.close, 2),
+            "metricLabel": f"RS60 {rs60:+.1f}% · RSI2 {r2:.1f}",
+            "trendOk": trend_ok,
+            "readyNow": ready,
+        }))
+    cands.sort(key=lambda x: (x[0], x[1]["symbol"]))
+    return [x[1] for x in cands[:5]]
+
+
+def _build_tw_1d_radar(universe: dict, last_date: str, p: dict) -> list[dict]:
+    cands = []
+    for sym, sdata in universe.get("data", {}).items():
+        if last_date not in sdata.get("date_to_idx", {}):
+            continue
+        i = sdata["date_to_idx"][last_date]
+        if i < 205:
+            continue
+        b = sdata["bars"][i]
+        ind = sdata["ind"]
+        s200, s50, r2, atr = ind["sma200"][i], ind["sma50"][i], ind["rsi2"][i], ind["atr14"][i]
+        if None in (s200, s50, r2, atr) or atr <= 0:
+            continue
+        trend_ok = b.close > s200 and s50 > s200
+        atr_pct = atr / b.close
+        ready = trend_ok and r2 < 35.0 and atr_pct <= p.get("max_atr_pct", 0.05)
+        score = (0 if ready else (100 if trend_ok else 300)) + r2 + ind["ibs"][i] * 25.0
+        cands.append((score, {
+            "symbol": sym,
+            "name": TW_STOCK_NAMES.get(sym, sym.replace(".TW", "")),
+            "close": round(b.close, 2),
+            "metricLabel": f"RSI2 {r2:.1f} · IBS {ind['ibs'][i]:.2f} · ATR {atr_pct*100:.1f}%",
+            "trendOk": trend_ok,
+            "readyNow": ready,
+        }))
+    cands.sort(key=lambda x: (x[0], x[1]["symbol"]))
+    return [x[1] for x in cands[:5]]
+
+
+def _build_crypto_4h_radar(universe: dict, last_dt: str, p: dict) -> list[dict]:
+    cands = []
+    for sym, sdata in universe.get("data", {}).items():
+        if last_dt not in sdata.get("date_to_idx", {}):
+            continue
+        i = sdata["date_to_idx"][last_dt]
+        if i < 1205:
+            continue
+        b = sdata["bars"][i]
+        ind = sdata["ind"]
+        s1200, s300, datr, r60 = ind["sma1200"][i], ind["sma300"][i], ind["datr14"][i], ind["ret60d"][i]
+        br60 = sdata["bench"][i].get("ret60d")
+        if None in (s1200, s300, datr) or datr <= 0:
+            continue
+        dip_k = (sdata["bars"][i - 6].close - b.close) / datr
+        datr_pct = datr / b.close
+        rs60 = round(r60 - br60, 1) if (r60 is not None and br60 is not None) else 0.0
+        trend_ok = b.close > s1200 and s300 > s1200
+        ready = trend_ok and dip_k >= p.get("dip_datr", 1.25) and datr_pct >= p.get("min_datr_pct", 0.020)
+        score = (0 if ready else (100 if trend_ok else 300)) - dip_k * 20.0 - rs60 * 0.25
+        cands.append((score, {
+            "symbol": sym,
+            "name": sym.replace("USDT", ""),
+            "close": round(b.close, 4 if b.close < 10 else 2),
+            "metricLabel": f"24h急跌 {dip_k:+.2f}ATR · RS60 {rs60:+.1f}% · dATR {datr_pct*100:.1f}%",
+            "trendOk": trend_ok,
+            "readyNow": ready,
+        }))
+    cands.sort(key=lambda x: (x[0], x[1]["symbol"]))
+    return [x[1] for x in cands[:5]]
+
+
 def run_crypto_g6_daily_check(strat: dict, universe: dict) -> dict:
     ensure_paper_account(strat)
     p = strat["parametersFrozen"]
@@ -164,12 +378,43 @@ def run_crypto_g6_daily_check(strat: dict, universe: dict) -> dict:
     btc_strong = bool(btc_gt_200 and btc_s50 and btc_close > btc_s50 * 0.985)
     regime_active = bool(btc_strong and b50_val >= p["min_breadth50"])
 
+    dist_200_pct = ((btc_close / btc_s200) - 1.0) * 100.0 if btc_s200 else 0.0
+    dist_50_pct = ((btc_close / (btc_s50 * 0.985)) - 1.0) * 100.0 if btc_s50 else 0.0
+    b50_pct = round(b50_val * 100.0, 1)
+    min_b50_pct = round(p["min_breadth50"] * 100.0, 1)
+    distance_items = [
+        {
+            "label": "BTC 站穩年線 (200MA)",
+            "current": f"${btc_close:,.0f}",
+            "target": f"> ${btc_s200:,.0f}" if btc_s200 else "—",
+            "met": btc_gt_200,
+            "gapText": f"已站上 {dist_200_pct:+.1f}%" if btc_gt_200 else f"尚差 {abs(dist_200_pct):.1f}%",
+            "progressPct": 100 if btc_gt_200 else _clamp_pct(100.0 + dist_200_pct * 2.0),
+        },
+        {
+            "label": "BTC 強多趨勢 (>0.985×50MA)",
+            "current": f"${btc_close:,.0f}",
+            "target": f"> ${btc_s50 * 0.985:,.0f}" if btc_s50 else "—",
+            "met": bool(btc_s50 and btc_close > btc_s50 * 0.985),
+            "gapText": f"已站上 {dist_50_pct:+.1f}%" if dist_50_pct > 0 else f"尚差 {abs(dist_50_pct):.1f}%",
+            "progressPct": 100 if dist_50_pct > 0 else _clamp_pct(100.0 + dist_50_pct * 3.0),
+        },
+        {
+            "label": f"50幣多頭廣度 (≥{min_b50_pct:.0f}%)",
+            "current": f"{b50_pct:.1f}%",
+            "target": f"≥ {min_b50_pct:.0f}%",
+            "met": b50_val >= p["min_breadth50"],
+            "gapText": "已達標" if b50_val >= p["min_breadth50"] else f"尚差 {min_b50_pct - b50_pct:.1f}%",
+            "progressPct": _clamp_pct(b50_pct / max(1.0, min_b50_pct) * 100.0),
+        },
+    ]
+
     prog["latestRegime"] = {
         "asOfClosedBar": last_date,
         "btcClose": round(btc_close, 2),
         "btcSma200": round(btc_s200, 2) if btc_s200 else None,
         "btcSma50": round(btc_s50, 2) if btc_s50 else None,
-        "breadth50Pct": round(b50_val * 100.0, 1),
+        "breadth50Pct": b50_pct,
         "btcStrongBull": btc_strong,
         "regimeActiveForEntries": regime_active,
         "regimeNote": (
@@ -177,6 +422,8 @@ def run_crypto_g6_daily_check(strat: dict, universe: dict) -> dict:
             if regime_active
             else "🛡️ 體制保護空手待命（BTC未站穩強多或50幣廣度<50%，0 曝險）"
         ),
+        "distanceToTrigger": distance_items,
+        "topCandidates": _build_crypto_1d_radar(universe, last_date, p),
     }
 
     # Avoid duplicating daily evaluation for the same closed bar date
@@ -424,6 +671,35 @@ def run_us_g7r_daily_check(strat: dict, universe: dict) -> dict:
     else:
         regime_note = "⏳ SPX 多頭且 VIX 受控，等待大盤短線急跌(RSI2<15)觸發系統性回踩訊號"
 
+    spx_dist_200 = ((spx_close / spx_s200) - 1.0) * 100.0 if (spx_close and spx_s200) else 0.0
+    us_gap_anomalies = _scan_equity_gap_anomalies(universe, last_date, threshold=0.12)
+    us_distance = [
+        {
+            "label": "SPX 多頭排列 (20>50>200MA)",
+            "current": f"{spx_close:,.0f}" if spx_close else "—",
+            "target": f">200MA ({spx_s200:,.0f})" if spx_s200 else "20>50>200",
+            "met": bull_align,
+            "gapText": f"多頭排列 ({spx_dist_200:+.1f}%)" if bull_align else f"均線未多排 (距年線 {spx_dist_200:+.1f}%)",
+            "progressPct": 100 if bull_align else _clamp_pct(60.0 + spx_dist_200 * 3.0),
+        },
+        {
+            "label": f"VIX 受控 (≤{p['max_vix']:.0f} & 突波≤{p['max_vix_spike']}x)",
+            "current": f"{vix_close:.1f} ({vix_ratio:.2f}x)" if (vix_close and vix_ratio) else "—",
+            "target": f"≤{p['max_vix']:.0f} / ≤{p['max_vix_spike']}x",
+            "met": vix_ok,
+            "gapText": "恐慌受控" if vix_ok else "VIX 偏高或突波超標",
+            "progressPct": 100 if vix_ok else _clamp_pct(100.0 - max(0.0, (vix_close or 30.0) - p["max_vix"]) * 5.0),
+        },
+        {
+            "label": f"SPX 短線急跌觸發 (RSI2 < {p['bench_rsi2_max']:.0f})",
+            "current": f"{spx_rsi2:.1f}" if spx_rsi2 is not None else "—",
+            "target": f"< {p['bench_rsi2_max']:.0f}",
+            "met": dip_ok,
+            "gapText": "已觸發急跌買點！" if dip_ok else (f"尚高出 {spx_rsi2 - p['bench_rsi2_max']:.1f} 點" if spx_rsi2 is not None else "—"),
+            "progressPct": 100 if dip_ok else _clamp_pct((100.0 - (spx_rsi2 or 50.0)) / (100.0 - p["bench_rsi2_max"]) * 100.0),
+        },
+    ]
+
     prog["latestRegime"] = {
         "asOfClosedBar": last_date,
         "spxClose": round(spx_close, 2) if spx_close else None,
@@ -433,6 +709,9 @@ def run_us_g7r_daily_check(strat: dict, universe: dict) -> dict:
         "vixSpikeRatio": vix_ratio,
         "regimeActiveForEntries": regime_active,
         "regimeNote": regime_note,
+        "distanceToTrigger": us_distance,
+        "topCandidates": _build_us_1d_radar(universe, last_date, p),
+        "gapAnomalies": us_gap_anomalies,
     }
 
     already_logged = any(row.get("barDate") == last_date for row in prog.get("dailyCheckLog", []))
@@ -443,7 +722,7 @@ def run_us_g7r_daily_check(strat: dict, universe: dict) -> dict:
     stats = prog["stats"]
     open_pos = prog.get("openPositions", [])
     still_pending = []
-    # 1. Resolve yesterday's Next-Bar Open orders against `last_date` (100% fill at b.open)
+    # 1. Resolve yesterday's Next-Bar Open orders against `last_date` (100% fill at b.open, guarded against >12% corporate-action gap)
     for ord_item in prog.get("pendingOrders", []):
         if last_date <= ord_item["signalDate"]:
             still_pending.append(ord_item)
@@ -452,7 +731,17 @@ def run_us_g7r_daily_check(strat: dict, universe: dict) -> dict:
         sdata = universe["data"].get(sym)
         if not sdata or last_date not in sdata["date_to_idx"]:
             continue
-        b = sdata["bars"][sdata["date_to_idx"][last_date]]
+        idx = sdata["date_to_idx"][last_date]
+        gap_anom = _detect_gap_anomaly(sdata["bars"], idx, threshold=0.12)
+        if gap_anom is not None:
+            prog.setdefault("gapAnomalyWarnings", []).append({
+                "barDate": last_date,
+                "symbol": sym,
+                "gapPct": gap_anom,
+                "action": "SKIPPED_FILL_EXDIV_OR_SPLIT_GUARD",
+            })
+            continue
+        b = sdata["bars"][idx]
         fill_px = b.open
         qty, entry_notional = paper_open_position(strat, fill_px)
         stats["ordersFilled"] += 1
@@ -692,6 +981,44 @@ def run_tw_g9_daily_check(strat: dict, universe: dict) -> dict:
     else:
         regime_note = "⏳ 台股與費半雙多頭待命，等待 TWII 急跌(≤-0.8σ)且費半相對抗跌(背離≥+1.0σ)之低頻狙擊訊號"
 
+    tw_dist_200 = ((twii_close / twii_s200) - 1.0) * 100.0 if (twii_close and twii_s200) else 0.0
+    sox_dist_200 = ((sox_close / sox_s200) - 1.0) * 100.0 if (sox_close and sox_s200) else 0.0
+    tw_gap_anomalies = _scan_equity_gap_anomalies(universe, last_date, threshold=0.12)
+    tw_distance = [
+        {
+            "label": "台股大盤多頭 (TWII>200MA & 50>200)",
+            "current": f"{twii_close:,.0f}" if twii_close else "—",
+            "target": f"> {twii_s200:,.0f}" if twii_s200 else "—",
+            "met": tw_bull,
+            "gapText": f"已站上 {tw_dist_200:+.1f}%" if tw_bull else f"距年線 {tw_dist_200:+.1f}%",
+            "progressPct": 100 if tw_bull else _clamp_pct(60.0 + tw_dist_200 * 3.0),
+        },
+        {
+            "label": "美費半多頭 (SOX > 200MA)",
+            "current": f"{sox_close:,.0f}" if sox_close else "—",
+            "target": f"> {sox_s200:,.0f}" if sox_s200 else "—",
+            "met": sox_bull,
+            "gapText": f"已站上 {sox_dist_200:+.1f}%" if sox_bull else f"距年線 {sox_dist_200:+.1f}%",
+            "progressPct": 100 if sox_bull else _clamp_pct(60.0 + sox_dist_200 * 3.0),
+        },
+        {
+            "label": f"TWII 3日急跌 (z3 ≤ {p['bench_z3_max']}σ)",
+            "current": f"{twii_z3:+.2f}σ" if twii_z3 is not None else "—",
+            "target": f"≤ {p['bench_z3_max']}σ",
+            "met": dip_ok,
+            "gapText": "已觸發急跌！" if dip_ok else (f"尚須回落 {twii_z3 - p['bench_z3_max']:.2f}σ" if twii_z3 is not None else "—"),
+            "progressPct": 100 if dip_ok else _clamp_pct((1.5 - (twii_z3 or 0.0)) / (1.5 - p["bench_z3_max"]) * 100.0),
+        },
+        {
+            "label": f"費半背離抗跌 (SOX-TWII ≥ +{p['zspread_min']}σ)",
+            "current": f"{z_spread:+.2f}σ" if z_spread is not None else "—",
+            "target": f"≥ +{p['zspread_min']}σ",
+            "met": spread_ok,
+            "gapText": "已達標背離！" if spread_ok else (f"尚差 {p['zspread_min'] - z_spread:.2f}σ" if z_spread is not None else "—"),
+            "progressPct": 100 if spread_ok else _clamp_pct(((z_spread or -1.0) + 1.0) / (p["zspread_min"] + 1.0) * 100.0),
+        },
+    ]
+
     prog["latestRegime"] = {
         "asOfClosedBar": last_date,
         "twiiClose": round(twii_close, 2) if twii_close else None,
@@ -703,6 +1030,9 @@ def run_tw_g9_daily_check(strat: dict, universe: dict) -> dict:
         "soxBullGt200": sox_bull,
         "regimeActiveForEntries": regime_active,
         "regimeNote": regime_note,
+        "distanceToTrigger": tw_distance,
+        "topCandidates": _build_tw_1d_radar(universe, last_date, p),
+        "gapAnomalies": tw_gap_anomalies,
     }
 
     already_logged = any(row.get("barDate") == last_date for row in prog.get("dailyCheckLog", []))
@@ -713,7 +1043,7 @@ def run_tw_g9_daily_check(strat: dict, universe: dict) -> dict:
     stats = prog["stats"]
     open_pos = prog.get("openPositions", [])
     still_pending = []
-    # 1. Resolve yesterday's Next-Bar Open orders (blocking +10% limit-up lockup)
+    # 1. Resolve yesterday's Next-Bar Open orders (blocking +10% limit-up lockup AND >12% ex-div/corporate-action gap anomaly)
     for ord_item in prog.get("pendingOrders", []):
         if last_date <= ord_item["signalDate"]:
             still_pending.append(ord_item)
@@ -723,6 +1053,15 @@ def run_tw_g9_daily_check(strat: dict, universe: dict) -> dict:
         if not sdata or last_date not in sdata["date_to_idx"]:
             continue
         idx = sdata["date_to_idx"][last_date]
+        gap_anom = _detect_gap_anomaly(sdata["bars"], idx, threshold=0.12)
+        if gap_anom is not None:
+            prog.setdefault("gapAnomalyWarnings", []).append({
+                "barDate": last_date,
+                "symbol": sym,
+                "gapPct": gap_anom,
+                "action": "SKIPPED_FILL_EXDIV_OR_SPLIT_GUARD",
+            })
+            continue
         b = sdata["bars"][idx]
         prev_c = sdata["bars"][idx - 1].close if idx >= 1 else 0.0
         if prev_c > 0 and b.open >= prev_c * 1.095 and b.low >= prev_c * 1.090:
@@ -1032,13 +1371,43 @@ def run_crypto_4h_g11_check(strat: dict, universe: dict) -> dict:
     z6_ok = bool(btc_z6 is not None and btc_z6 >= p["min_bench_z6"])
     regime_active_now = bool(btc_bull and z6_ok and b50_val >= p["min_breadth50"])
 
+    c4_dist_200 = ((btc_close / btc_s1200) - 1.0) * 100.0 if btc_s1200 else 0.0
+    c4_b50_pct = round(b50_val * 100.0, 1)
+    c4_min_b50 = round(p["min_breadth50"] * 100.0, 1)
+    c4_distance = [
+        {
+            "label": "BTC 4H 站穩 50/200日均線",
+            "current": f"${btc_close:,.0f}",
+            "target": f"> ${max(btc_s1200 or 0, btc_s300 or 0):,.0f}",
+            "met": btc_bull,
+            "gapText": f"已站上 ({c4_dist_200:+.1f}%)" if btc_bull else f"距200日線 {c4_dist_200:+.1f}%",
+            "progressPct": 100 if btc_bull else _clamp_pct(100.0 + c4_dist_200 * 2.0),
+        },
+        {
+            "label": f"BTC 24h 穩盤防崩 (z6 ≥ {p['min_bench_z6']}σ)",
+            "current": f"{btc_z6:+.2f}σ" if btc_z6 is not None else "—",
+            "target": f"≥ {p['min_bench_z6']}σ",
+            "met": z6_ok,
+            "gapText": "短線穩盤" if z6_ok else "BTC 24h 急殺保護中",
+            "progressPct": 100 if z6_ok else _clamp_pct(100.0 + ((btc_z6 or -2.5) - p["min_bench_z6"]) * 40.0),
+        },
+        {
+            "label": f"50幣 4H 廣度 (≥{c4_min_b50:.0f}%)",
+            "current": f"{c4_b50_pct:.1f}%",
+            "target": f"≥ {c4_min_b50:.0f}%",
+            "met": b50_val >= p["min_breadth50"],
+            "gapText": "已達標" if b50_val >= p["min_breadth50"] else f"尚差 {c4_min_b50 - c4_b50_pct:.1f}%",
+            "progressPct": _clamp_pct(c4_b50_pct / max(1.0, c4_min_b50) * 100.0),
+        },
+    ]
+
     prog["latestRegime"] = {
         "asOfClosedBar": lb.dt,
         "btcClose": round(btc_close, 2),
         "btcSma1200": round(btc_s1200, 2) if btc_s1200 else None,
         "btcSma300": round(btc_s300, 2) if btc_s300 else None,
         "btcZ6": round(btc_z6, 3) if btc_z6 is not None else None,
-        "breadth50Pct": round(b50_val * 100.0, 1),
+        "breadth50Pct": c4_b50_pct,
         "btcBull": btc_bull,
         "regimeActiveForEntries": regime_active_now,
         "regimeNote": (
@@ -1046,6 +1415,8 @@ def run_crypto_4h_g11_check(strat: dict, universe: dict) -> dict:
             if regime_active_now
             else "🛡️ 體制保護空手待命（BTC 4H未站穩50/200日線、z6<-1.2σ或廣度<40%，0 曝險）"
         ),
+        "distanceToTrigger": c4_distance,
+        "topCandidates": _build_crypto_4h_radar(universe, lb.dt, p),
     }
 
     if not bars_to_process:
@@ -1303,16 +1674,20 @@ def main() -> None:
         print("[PROBATION] No active probation strategies; skipping.")
         return
 
+    default_grad = ledger.get("graduationCriteria", {})
     universes = {}
     run_events = []
     for strat in active:
         ensure_paper_account(strat)
         if strat.get("status") != "ACTIVE_PROBATION_ZERO_CAPITAL":
+            compute_graduation_progress(strat, default_grad)
             continue
         mkey = strat["market"]
         if only_4h and mkey != "CRYPTO_50_4H":
+            compute_graduation_progress(strat, default_grad)
             continue
         if only_crypto and not mkey.startswith("CRYPTO_"):
+            compute_graduation_progress(strat, default_grad)
             continue
         if mkey not in universes:
             if mkey == "CRYPTO_50_4H":
@@ -1371,6 +1746,8 @@ def main() -> None:
                 f"Pending={len(prog['pendingOrders'])} Open={len(prog['openPositions'])} Closed={st['closedCount']} Kill={st['killSwitchTriggered']}"
             )
 
+        compute_graduation_progress(strat, default_grad)
+
         # Diff events for instant Discord push
         channel = "crypto" if mkey.startswith("CRYPTO_") else "stock"
         for ord_item in prog.get("pendingOrders", []):
@@ -1386,7 +1763,7 @@ def main() -> None:
         if (not pre_killed) and prog.get("stats", {}).get("killSwitchTriggered"):
             run_events.append({"channel": channel, "market": mkey, "strategyId": strat["id"], "type": "KILL_SWITCH", "data": {"reason": prog["stats"].get("killSwitchReason")}, "account": strat["paperAccount"]})
 
-    # Dispatch isolated Division 4 Discord notifications (instant trade events + 1x daily morning digest)
+    # Dispatch isolated Division 4 Discord notifications (instant trade events + 1x daily morning digest + Sunday weekly digest)
     if not no_discord:
         try:
             import notify_div4_discord as n4
@@ -1397,6 +1774,13 @@ def main() -> None:
     LEDGER_PATH.write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print("[PROBATION] Updated forward_sandbox/ledger.json ($0 real capital, 0% AI quota).")
     export_tracked_watchlist_snapshot(ledger, universes)
+
+    if not only_4h and not only_crypto:
+        try:
+            import compute_portfolio_analytics as cpa
+            cpa.ensure_fresh_portfolio_analytics(max_age_days=7)
+        except Exception as exc:
+            print(f"[ANALYTICS] Non-fatal portfolio analytics refresh error: {exc}")
 
 
 TRACKED_WATCHLIST_PATH = ROOT / "results" / "tracked_watchlist.json"

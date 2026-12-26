@@ -2,9 +2,8 @@ name: Division 4 Crypto 4H Forward Probation (USD0 Sandbox)
 
 on:
   schedule:
-    # Native 4H candle-close schedule (00:05, 04:05, 08:05, 12:05, 16:05, 20:05 UTC)
-    # 0% AI quota — pure Python check of Intraday-Low MTM MDD, -12% hard stops & Pure Next-4H-Bar Open signals
-    - cron: '5 0,4,8,12,16,20 * * *'
+    # Single daily safety-net backup cron (08:15 TWT / 00:15 UTC); Contabo VPS drives precision every-4H :05 dispatch
+    - cron: '15 0 * * *'
   workflow_dispatch:
     inputs:
       mode:

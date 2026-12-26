@@ -2179,6 +2179,151 @@ HYPOTHESIS_QUEUE = [
         "perturb_key_2": "min_rebound_ibs",
         "perturb_vals_2": [0.55, 0.60, 0.65],
     },
+    # --- Gen-13: Precision Purification on Expanded Tiered Pools (US-100 Vol/RS Floor + Crypto 4H RFOOT/DECOUP + TW-80 + Crypto 1D) ---
+    {
+        "id": "US100_G13_B2050_BR15_RS8_ATR15_OPEN_H5",
+        "market": "US_50_1D",
+        "name": "美股100檔｜Gen-13百檔純化版 × 大盤20>50>200MA急跌(SPX RSI2<15) × VIX≤24防突波 × RS≥8%＋波動下限≥1.5%(剔除死防守股) × 領漲排序 × 過5日高出場",
+        "entry": "entry_g5_institutional_flush",
+        "exit": "exit_high5",
+        "params": {"bench_50_gt_200": True, "bench_20_gt_50": True, "max_vix": 24.0, "max_vix_spike": 1.20, "bench_rsi2_max": 15.0, "min_rs60": 8.0, "min_atr_pct": 0.015, "rsi2_max": 25.0, "max_gap3_pct": 3.0, "min_dret3_pct": -5.0, "limit_dip_atr": 0.0, "stop_loss_pct": 10.0, "max_hold": 15, "max_entries_per_day": 2, "rank_mode": "rs_leader"},
+        "perturb_key": "bench_rsi2_max",
+        "perturb_vals": [12.0, 15.0, 18.0],
+        "perturb_key_2": "min_rs60",
+        "perturb_vals_2": [5.0, 8.0, 11.0],
+    },
+    {
+        "id": "US100_G13_B2050_BR15_RS10_ATR18_OPEN_H5",
+        "market": "US_50_1D",
+        "name": "美股100檔｜Gen-13百檔強者恆強版 × 大盤多頭排列急跌 × VIX≤24防突波 × RS≥10%＋波動≥1.8%排除財報跳空 × 領漲排序 × 過5日高出場",
+        "entry": "entry_g5_institutional_flush",
+        "exit": "exit_high5",
+        "params": {"bench_50_gt_200": True, "bench_20_gt_50": True, "max_vix": 24.0, "max_vix_spike": 1.20, "bench_rsi2_max": 15.0, "min_rs60": 10.0, "min_atr_pct": 0.018, "rsi2_max": 25.0, "max_gap3_pct": 3.0, "min_dret3_pct": -5.0, "limit_dip_atr": 0.0, "stop_loss_pct": 10.0, "max_hold": 15, "max_entries_per_day": 2, "rank_mode": "rs_leader"},
+        "perturb_key": "bench_rsi2_max",
+        "perturb_vals": [12.0, 15.0, 18.0],
+        "perturb_key_2": "min_atr_pct",
+        "perturb_vals_2": [0.015, 0.018, 0.021],
+    },
+    {
+        "id": "US100_G13_B2050_BR15_RS8_ATR15_OPEN_H7",
+        "market": "US_50_1D",
+        "name": "美股100檔｜Gen-13百檔波段延伸版 × 大盤多頭排列急跌 × VIX≤24 × RS≥8%＋波動≥1.5%排除跳空 × 領漲排序 × 過7日高出場",
+        "entry": "entry_g5_institutional_flush",
+        "exit": "exit_high7",
+        "params": {"bench_50_gt_200": True, "bench_20_gt_50": True, "max_vix": 24.0, "max_vix_spike": 1.20, "bench_rsi2_max": 15.0, "min_rs60": 8.0, "min_atr_pct": 0.015, "rsi2_max": 25.0, "max_gap3_pct": 3.0, "min_dret3_pct": -5.0, "limit_dip_atr": 0.0, "stop_loss_pct": 10.0, "max_hold": 18, "max_entries_per_day": 2, "rank_mode": "rs_leader"},
+        "perturb_key": "bench_rsi2_max",
+        "perturb_vals": [12.0, 15.0, 18.0],
+        "perturb_key_2": "min_rs60",
+        "perturb_vals_2": [5.0, 8.0, 11.0],
+    },
+    {
+        "id": "US100_G13_B2050_BR15_RS8_A15_38_OPEN_H5",
+        "market": "US_50_1D",
+        "name": "美股100檔｜Gen-13百檔雙邊波動帶(1.5%~3.8%) × 大盤多頭急跌 × RS≥8%排除暴雷股與死魚股 × 領漲排序 × 過5日高出場",
+        "entry": "entry_g5_institutional_flush",
+        "exit": "exit_high5",
+        "params": {"bench_50_gt_200": True, "bench_20_gt_50": True, "max_vix": 24.0, "max_vix_spike": 1.20, "bench_rsi2_max": 15.0, "min_rs60": 8.0, "min_atr_pct": 0.015, "max_atr_pct": 0.038, "rsi2_max": 25.0, "max_gap3_pct": 3.0, "min_dret3_pct": -5.0, "limit_dip_atr": 0.0, "stop_loss_pct": 10.0, "max_hold": 15, "max_entries_per_day": 2, "rank_mode": "rs_leader"},
+        "perturb_key": "bench_rsi2_max",
+        "perturb_vals": [12.0, 15.0, 18.0],
+        "perturb_key_2": "min_rs60",
+        "perturb_vals_2": [5.0, 8.0, 11.0],
+    },
+    {
+        "id": "CRYPTO4H_G13_RFOOT_B40_K130_IBS55_S36",
+        "market": "CRYPTO_50_4H",
+        "name": "加密50檔4H｜Gen-13右腳止跌精煉版 × 前棒24h急殺≥1.30ATR＋當棒收紅IBS≥0.55 × 領漲排序 × 6日線(SMA36)出場",
+        "entry": "entry_g12_crypto_4h",
+        "exit": "exit_sma36",
+        "params": {"regime_mode": "bull", "trigger_mode": "right_foot", "min_breadth50": 0.40, "min_bench_z6": -1.2, "dip_datr": 1.30, "min_rebound_ibs": 0.55, "min_datr_pct": 0.020, "max_datr_pct": 0.12, "exit_target_key": "sma36", "limit_dip_atr": 0.0, "stop_loss_pct": 12.0, "max_hold": 72, "max_entries_per_day": 2, "rank_mode": "rs_leader"},
+        "perturb_key": "dip_datr",
+        "perturb_vals": [1.20, 1.30, 1.40],
+        "perturb_key_2": "min_rebound_ibs",
+        "perturb_vals_2": [0.50, 0.55, 0.60],
+    },
+    {
+        "id": "CRYPTO4H_G13_RFOOT_B45_K125_IBS55_S24",
+        "market": "CRYPTO_50_4H",
+        "name": "加密50檔4H｜Gen-13右腳止跌快收版 × 廣度≥45% × 前棒急殺≥1.25ATR＋當棒IBS≥0.55 × 領漲排序 × 4日線(SMA24)快收",
+        "entry": "entry_g12_crypto_4h",
+        "exit": "exit_sma24",
+        "params": {"regime_mode": "bull", "trigger_mode": "right_foot", "min_breadth50": 0.45, "min_bench_z6": -1.2, "dip_datr": 1.25, "min_rebound_ibs": 0.55, "min_datr_pct": 0.020, "max_datr_pct": 0.12, "exit_target_key": "sma24", "limit_dip_atr": 0.0, "stop_loss_pct": 11.0, "max_hold": 60, "max_entries_per_day": 2, "rank_mode": "rs_leader"},
+        "perturb_key": "dip_datr",
+        "perturb_vals": [1.15, 1.25, 1.35],
+        "perturb_key_2": "min_rebound_ibs",
+        "perturb_vals_2": [0.50, 0.55, 0.60],
+    },
+    {
+        "id": "CRYPTO4H_G13_DECOUP_B40_K120_Z12_S36",
+        "market": "CRYPTO_50_4H",
+        "name": "加密50檔4H｜Gen-13脫鉤復甦擴樣本版(不鎖BTC>200d) × BTC站50d且20d>50d × 廣度≥40% × 強勢幣急殺≥1.20ATR × 6日線出場",
+        "entry": "entry_g12_crypto_4h",
+        "exit": "exit_sma36",
+        "params": {"regime_mode": "decoupled", "min_breadth50": 0.40, "min_bench_z6": -1.2, "dip_datr": 1.20, "min_datr_pct": 0.020, "max_datr_pct": 0.12, "exit_target_key": "sma36", "limit_dip_atr": 0.0, "stop_loss_pct": 12.0, "max_hold": 72, "max_entries_per_day": 2, "rank_mode": "rs_leader"},
+        "perturb_key": "dip_datr",
+        "perturb_vals": [1.10, 1.20, 1.30],
+        "perturb_key_2": "min_breadth50",
+        "perturb_vals_2": [0.35, 0.40, 0.45],
+    },
+    {
+        "id": "CRYPTO4H_G13_DECOUP_B40_K120_Z12_S24",
+        "market": "CRYPTO_50_4H",
+        "name": "加密50檔4H｜Gen-13脫鉤復甦4日快收版(不鎖BTC>200d) × 廣度≥40% × 強勢幣急殺≥1.20ATR × 4日線(SMA24)出場",
+        "entry": "entry_g12_crypto_4h",
+        "exit": "exit_sma24",
+        "params": {"regime_mode": "decoupled", "min_breadth50": 0.40, "min_bench_z6": -1.2, "dip_datr": 1.20, "min_datr_pct": 0.020, "max_datr_pct": 0.12, "exit_target_key": "sma24", "limit_dip_atr": 0.0, "stop_loss_pct": 11.0, "max_hold": 60, "max_entries_per_day": 2, "rank_mode": "rs_leader"},
+        "perturb_key": "dip_datr",
+        "perturb_vals": [1.10, 1.20, 1.30],
+        "perturb_key_2": "min_breadth50",
+        "perturb_vals_2": [0.35, 0.40, 0.45],
+    },
+    {
+        "id": "TW80_G13_VN_A50_BZ07_Z09_OPEN_H10",
+        "market": "TW_50_1D",
+        "name": "台股80檔｜Gen-13擴頻無因次費半背離(TWII≤-0.7σ × SOX-TWII≥+0.9σ) × 個股站50>200MA × 純開盤 × 過10日高出場",
+        "entry": "entry_g9_volnorm_sox_lag",
+        "exit": "exit_high10",
+        "params": {"bench_z3_max": -0.7, "zspread_min": 0.9, "limit_dip_atr": 0.0, "stop_loss_pct": 14.0, "max_hold": 25, "max_entries_per_day": 2, "rank_mode": "oversold"},
+        "perturb_key": "bench_z3_max",
+        "perturb_vals": [-0.5, -0.7, -0.9],
+        "perturb_key_2": "zspread_min",
+        "perturb_vals_2": [0.7, 0.9, 1.1],
+    },
+    {
+        "id": "TW80_G13_VN_A50_RS3_BZ08_Z10_OPEN_H10",
+        "market": "TW_50_1D",
+        "name": "台股80檔｜Gen-13無因次費半背離＋強勢領漲(RS60≥3%) × 80檔中型優選 × 純開盤 × 過10日高出場",
+        "entry": "entry_g9_volnorm_sox_lag",
+        "exit": "exit_high10",
+        "params": {"bench_z3_max": -0.8, "zspread_min": 1.0, "min_rs60": 3.0, "limit_dip_atr": 0.0, "stop_loss_pct": 14.0, "max_hold": 25, "max_entries_per_day": 2, "rank_mode": "rs_leader"},
+        "perturb_key": "bench_z3_max",
+        "perturb_vals": [-0.6, -0.8, -1.0],
+        "perturb_key_2": "zspread_min",
+        "perturb_vals_2": [0.8, 1.0, 1.2],
+    },
+    {
+        "id": "CRYPTO50_G13_DECOUP_B45_Z3_13_RS_S5",
+        "market": "CRYPTO_50_1D",
+        "name": "加密50檔日線｜Gen-13脫鉤復甦擴樣本版(不鎖BTC>200MA) × BTC站50MA廣度≥45% × 強勢幣急殺≤-1.3σ × 5MA出場",
+        "entry": "entry_g12_crypto_1d",
+        "exit": "exit_sma5",
+        "params": {"regime_mode": "decoupled", "min_breadth50": 0.45, "min_bench_z3": -1.0, "max_stock_z3": -1.3, "min_atr_pct": 0.020, "max_atr_pct": 0.12, "exit_target_key": "sma5", "limit_dip_atr": 0.0, "stop_loss_pct": 11.0, "max_hold": 14, "max_entries_per_day": 2, "rank_mode": "rs_leader"},
+        "perturb_key": "max_stock_z3",
+        "perturb_vals": [-1.1, -1.3, -1.5],
+        "perturb_key_2": "min_breadth50",
+        "perturb_vals_2": [0.40, 0.45, 0.50],
+    },
+    {
+        "id": "CRYPTO50_G13_DECOUP_B40_Z3_14_RS_S7",
+        "market": "CRYPTO_50_1D",
+        "name": "加密50檔日線｜Gen-13脫鉤復甦波段版(不鎖BTC>200MA) × BTC站50MA廣度≥40% × 強勢幣急殺≤-1.4σ × 7MA出場",
+        "entry": "entry_g12_crypto_1d",
+        "exit": "exit_sma7",
+        "params": {"regime_mode": "decoupled", "min_breadth50": 0.40, "min_bench_z3": -1.0, "max_stock_z3": -1.4, "min_atr_pct": 0.020, "max_atr_pct": 0.12, "exit_target_key": "sma7", "limit_dip_atr": 0.0, "stop_loss_pct": 11.0, "max_hold": 14, "max_entries_per_day": 2, "rank_mode": "rs_leader"},
+        "perturb_key": "max_stock_z3",
+        "perturb_vals": [-1.2, -1.4, -1.6],
+        "perturb_key_2": "min_breadth50",
+        "perturb_vals_2": [0.35, 0.40, 0.45],
+    },
 ]
 
 
@@ -2531,6 +2676,10 @@ def entry_g9_volnorm_sox_lag(i, bars, ind, bench, aux, p) -> bool:
     s200, s50, s10 = ind["sma200"][i], ind["sma50"][i], ind["sma10"][i]
     if None in (s200, s50, s10):
         return False
+    if p.get("min_rs60") is not None:
+        r60, br60 = ind["ret60d"][i], bi.get("ret60d")
+        if r60 is None or br60 is None or (r60 - br60) < p["min_rs60"]:
+            return False
     b = bars[i]
     return b.close > s50 > s200 and b.close < s10
 
@@ -3800,11 +3949,12 @@ def main() -> None:
 
     missing_markets = [m for m, arr in usable_by_mkt.items() if not arr]
     if not untested:
-        batch = ([h for h in queue if h["market"] in missing_markets] or queue)[: args.batch_size]
-    else:
-        prio = [h for h in untested if h["market"] in missing_markets]
-        rest = [h for h in untested if h["market"] not in missing_markets]
-        batch = (prio + rest)[: args.batch_size]
+        print(f"[POLL] All {len(queue)} queued hypotheses already evaluated; skipping redundant re-backtest to save CI minutes.")
+        write_outputs(state, quota)
+        return
+    prio = [h for h in untested if h["market"] in missing_markets]
+    rest = [h for h in untested if h["market"] not in missing_markets]
+    batch = (prio + rest)[: args.batch_size]
 
     loaded_universes: Dict[str, dict] = {}
     monkey_cache: dict = {}
