@@ -1535,14 +1535,14 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-27 14:31:17",
+        "lastCheckedAt": "2026-12-27 16:05:47",
         "calendarDaysElapsed": 11,
         "latestRegime": {
-          "asOfClosedBar": "2026-12-27 08:00",
-          "btcClose": 49297.83,
-          "btcSma1200": 68451.41,
-          "btcSma300": 56264.96,
-          "btcZ6": 0.164,
+          "asOfClosedBar": "2026-12-27 12:00",
+          "btcClose": 49610.6,
+          "btcSma1200": 68441.34,
+          "btcSma300": 56176.68,
+          "btcZ6": 0.228,
           "breadth50Pct": 4.1,
           "btcBull": false,
           "regimeActiveForEntries": false,
@@ -1550,15 +1550,15 @@
           "distanceToTrigger": [
             {
               "label": "BTC 4H 站穩 50/200日均線",
-              "current": "$49,298",
-              "target": "> $68,451",
+              "current": "$49,611",
+              "target": "> $68,441",
               "met": false,
-              "gapText": "距200日線 -28.0%",
-              "progressPct": 44
+              "gapText": "距200日線 -27.5%",
+              "progressPct": 45
             },
             {
               "label": "BTC 24h 穩盤防崩 (z6 ≥ -1.2σ)",
-              "current": "+0.16σ",
+              "current": "+0.23σ",
               "target": "≥ -1.2σ",
               "met": true,
               "gapText": "短線穩盤",
@@ -1577,8 +1577,8 @@
             {
               "symbol": "QNTUSDT",
               "name": "QNT",
-              "close": 118.12,
-              "metricLabel": "24h急跌 +0.22ATR · RS60 -6.5% · dATR 5.8%",
+              "close": 117.84,
+              "metricLabel": "24h急跌 +0.20ATR · RS60 -7.3% · dATR 5.7%",
               "trendOk": true,
               "readyNow": false
             },
@@ -1586,31 +1586,31 @@
               "symbol": "VETUSDT",
               "name": "VET",
               "close": 0.0043,
-              "metricLabel": "24h急跌 +0.70ATR · RS60 +2.3% · dATR 8.2%",
+              "metricLabel": "24h急跌 +0.46ATR · RS60 +1.5% · dATR 7.6%",
               "trendOk": false,
               "readyNow": false
             },
             {
               "symbol": "EGLDUSDT",
               "name": "EGLD",
-              "close": 2.427,
-              "metricLabel": "24h急跌 +0.23ATR · RS60 +24.2% · dATR 11.9%",
+              "close": 2.445,
+              "metricLabel": "24h急跌 +0.08ATR · RS60 +23.8% · dATR 11.4%",
               "trendOk": false,
               "readyNow": false
             },
             {
               "symbol": "CHZUSDT",
               "name": "CHZ",
-              "close": 0.0064,
-              "metricLabel": "24h急跌 +0.52ATR · RS60 -10.5% · dATR 6.0%",
+              "close": 0.0065,
+              "metricLabel": "24h急跌 +0.39ATR · RS60 -10.5% · dATR 5.5%",
               "trendOk": false,
               "readyNow": false
             },
             {
-              "symbol": "XTZUSDT",
-              "name": "XTZ",
-              "close": 0.1872,
-              "metricLabel": "24h急跌 +0.41ATR · RS60 -1.5% · dATR 6.2%",
+              "symbol": "AXSUSDT",
+              "name": "AXS",
+              "close": 0.536,
+              "metricLabel": "24h急跌 +0.22ATR · RS60 -5.6% · dATR 5.1%",
               "trendOk": false,
               "readyNow": false
             }
@@ -2385,6 +2385,17 @@
             "newOrdersCount": 0,
             "openPositionsCount": 0,
             "closedCount": 0
+          },
+          {
+            "barDate": "2026-12-27 12:00",
+            "checkedAt": "2026-12-27 16:05:47",
+            "btcClose": 49610.6,
+            "btcZ6": 0.228,
+            "breadth50Pct": 4.1,
+            "regimeActive": false,
+            "newOrdersCount": 0,
+            "openPositionsCount": 0,
+            "closedCount": 0
           }
         ],
         "graduationProgress": {
@@ -2862,6 +2873,13 @@
           },
           {
             "barDate": "2026-12-27 08:00",
+            "equity": 15000.0,
+            "cash": 15000.0,
+            "marketValue": 0.0,
+            "returnPct": 0.0
+          },
+          {
+            "barDate": "2026-12-27 12:00",
             "equity": 15000.0,
             "cash": 15000.0,
             "marketValue": 0.0,
