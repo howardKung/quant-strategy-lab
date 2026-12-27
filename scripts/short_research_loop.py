@@ -30,7 +30,7 @@ import sys
 import time
 import urllib.request
 import zipfile
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable, Dict, List, Optional, Tuple
 
@@ -42,7 +42,7 @@ if str(SCRIPT_DIR) not in sys.path:
 import research_loop as rl
 from research_loop import Bar, Trade, CRYPTO_CORE_14, CRYPTO_CORE_15, CACHE_DIR, RESULTS_DIR, TWT
 
-SHORT_ENGINE_VERSION = "v3.5-short1x-realfund"
+SHORT_ENGINE_VERSION = "v3.6-short1x-crowding"
 SHORT_MARKET_KEYS = ["CRYPTO_50_1D_SHORT", "CRYPTO_50_4H_SHORT"]
 
 # Conservative short funding/borrow bleed per 8h interval (fallback when real funding unavailable; NEVER credits positive funding windfalls!)
@@ -777,10 +777,83 @@ def entry_s2_core14_breakdown_short(i, bars, ind, bench, aux, p) -> bool:
     return False
 
 
+def entry_s3_funding_crowding_short(i, bars, ind, bench, aux, p) -> bool:
+    """
+    Gen-S3 Positive-Funding Crowding & Squeeze-Protected Bear Rally Short (strictly causal):
+    Addresses the structural failure of Gen-S1/S2 (shorting deep negative-funding crowded bear bottoms):
+    - Only enters when prior closed calendar day's real USD-M funding is POSITIVE (`prev_coin_fund >= min_prev_fund`
+      and `prev_mkt_fund >= 0.5 * min_prev_fund`), meaning retail leveraged longs are still paying funding
+      into a macro BTC death-cross bear regime (`BTC < 200MA & 50MA < 200MA`) and shorts suffer ZERO negative funding bleed.
+    - Strictly enforces PRO Gate 0 non-churn check (signal bar close must be strictly above exit target).
+    """
+    is_4h = p.get("tf") == "4h"
+    if i < (125 if is_4h else 25):
+        return False
+    bi = bench[i]
+    s_long = ind["sma1200"][i] if is_4h else ind["sma200"][i]
+    s_mid = ind["sma300"][i] if is_4h else ind["sma50"][i]
+    b_long = bi["sma1200"] if is_4h else bi["sma200"]
+    b_mid = bi["sma300"] if is_4h else bi["sma50"]
+    vol_atr = ind["datr14"][i] if is_4h else ind["atr14"][i]
+
+    if None in (s_long, s_mid, b_long, b_mid, bi["close"], vol_atr) or vol_atr <= 0:
+        return False
+    if p.get("require_btc_bear", True) and (bi["close"] >= b_long or b_mid >= b_long):
+        return False
+
+    b = bars[i]
+    if b.close >= s_long:
+        return False
+    if p.get("require_coin_death_cross", False) and s_mid >= s_long:
+        return False
+    if ind["breadth50"][i] > p.get("max_breadth50", 0.45):
+        return False
+
+    atr_pct = vol_atr / b.close
+    if atr_pct < p.get("min_atr_pct", 0.015) or atr_pct > p.get("max_atr_pct", 0.12):
+        return False
+
+    # Strictly causal prior-day closed USD-M funding crowding gate
+    min_fund = p.get("min_prev_fund", 0.025)
+    cf = ind.get("prev_coin_fund", [None] * (i + 1))[i]
+    mf = ind.get("prev_mkt_fund", [None] * (i + 1))[i]
+    if cf is None or mf is None:
+        return False
+    if cf < min_fund or mf < (min_fund * 0.5):
+        return False
+
+    # PRO Gate 0 non-churn check
+    if p.get("exit_rsi2") is not None:
+        r2 = ind["rsi2"][i]
+        if r2 is None or r2 <= (p["exit_rsi2"] + 5.0):
+            return False
+    if not _above_short_exit_target(i, bars, ind, p):
+        return False
+
+    tmode = p.get("trigger_mode", "z_rally")
+    if tmode == "z_rally":
+        sz = ind["z20"][i] if is_4h else ind["stock_z3"][i]
+        return sz is not None and sz >= p.get("min_z", 1.3)
+
+    if tmode == "rsi2_overbought":
+        r2 = ind["rsi2"][i]
+        return r2 is not None and r2 >= p.get("min_rsi2", 86.0)
+
+    if tmode == "wick_reject":
+        rng = b.high - b.low
+        if rng <= 0 or ind["ibs"][i] > p.get("max_reject_ibs", 0.38):
+            return False
+        ma_r = ind["sma120" if is_4h else "sma20"][i]
+        return ma_r is not None and b.high >= ma_r * 0.985 and b.close < b.open
+
+    return False
+
+
 SHORT_FN_REGISTRY = {
     "entry_s1_crypto_1d_short": entry_s1_crypto_1d_short,
     "entry_s1_crypto_4h_short": entry_s1_crypto_4h_short,
     "entry_s2_core14_breakdown_short": entry_s2_core14_breakdown_short,
+    "entry_s3_funding_crowding_short": entry_s3_funding_crowding_short,
     "exit_below_sma5": exit_below_sma5,
     "exit_below_sma7": exit_below_sma7,
     "exit_below_sma24": exit_below_sma24,
@@ -1039,6 +1112,79 @@ SHORT_HYPOTHESIS_QUEUE = [
         "perturb_key_2": "min_lag_rs",
         "perturb_vals_2": [5.0, 8.0, 12.0],
     },
+    # --- Gen-S3 Positive-Funding Crowding & Squeeze-Protected Short (6) ---
+    {
+        "id": "CSHORT4H_S3_CROWD_F030_Z13_S24",
+        "market": "CRYPTO_50_4H_SHORT",
+        "name": "Gen-S3 4H空單｜BTC死亡交叉廣度≤45% × 前日正資費擁擠(≥+0.03%/日) × 4H過熱反彈(z20≥+1.3σ) × 破SMA24回補",
+        "entry": "entry_s3_funding_crowding_short",
+        "exit": "exit_below_sma24",
+        "params": {"tf": "4h", "trigger_mode": "z_rally", "require_btc_bear": True, "max_breadth50": 0.45, "min_prev_fund": 0.030, "min_z": 1.3, "exit_target_key": "sma24", "min_atr_pct": 0.015, "max_atr_pct": 0.12, "stop_loss_pct": 8.5, "max_hold": 24, "max_entries_per_day": 2, "rank_mode": "overbought"},
+        "perturb_key": "min_z",
+        "perturb_vals": [1.15, 1.30, 1.45],
+        "perturb_key_2": "min_prev_fund",
+        "perturb_vals_2": [0.025, 0.030, 0.035],
+    },
+    {
+        "id": "CSHORT4H_S3_CROWD_F025_Z12_S24",
+        "market": "CRYPTO_50_4H_SHORT",
+        "name": "Gen-S3 4H空單｜BTC死亡交叉廣度≤42% × 前日正資費擁擠(≥+0.025%/日) × 4H過熱反彈(z20≥+1.2σ) × 破SMA24回補",
+        "entry": "entry_s3_funding_crowding_short",
+        "exit": "exit_below_sma24",
+        "params": {"tf": "4h", "trigger_mode": "z_rally", "require_btc_bear": True, "max_breadth50": 0.42, "min_prev_fund": 0.025, "min_z": 1.2, "exit_target_key": "sma24", "min_atr_pct": 0.015, "max_atr_pct": 0.12, "stop_loss_pct": 8.5, "max_hold": 24, "max_entries_per_day": 2, "rank_mode": "overbought"},
+        "perturb_key": "min_z",
+        "perturb_vals": [1.05, 1.20, 1.35],
+        "perturb_key_2": "max_breadth50",
+        "perturb_vals_2": [0.38, 0.42, 0.46],
+    },
+    {
+        "id": "CSHORT4H_S3_CROWD_F025_R88_S24",
+        "market": "CRYPTO_50_4H_SHORT",
+        "name": "Gen-S3 4H空單｜BTC死亡交叉廣度≤45% × 前日正資費擁擠(≥+0.025%/日) × RSI2≥88極端超買 × 破SMA24回補",
+        "entry": "entry_s3_funding_crowding_short",
+        "exit": "exit_below_sma24",
+        "params": {"tf": "4h", "trigger_mode": "rsi2_overbought", "require_btc_bear": True, "max_breadth50": 0.45, "min_prev_fund": 0.025, "min_rsi2": 88.0, "exit_target_key": "sma24", "min_atr_pct": 0.015, "max_atr_pct": 0.12, "stop_loss_pct": 8.5, "max_hold": 24, "max_entries_per_day": 2, "rank_mode": "overbought"},
+        "perturb_key": "min_rsi2",
+        "perturb_vals": [85.0, 88.0, 91.0],
+        "perturb_key_2": "min_prev_fund",
+        "perturb_vals_2": [0.020, 0.025, 0.030],
+    },
+    {
+        "id": "CSHORT4H_S3_POSFUND_F020_WICK_R25",
+        "market": "CRYPTO_50_4H_SHORT",
+        "name": "Gen-S3 4H空單｜BTC死亡交叉廣度≤40% × 前日正資費(≥+0.02%/日) × 觸20日線長上影收黑 × 4H RSI2<25快補",
+        "entry": "entry_s3_funding_crowding_short",
+        "exit": "exit_short_rsi2_flush",
+        "params": {"tf": "4h", "trigger_mode": "wick_reject", "require_btc_bear": True, "max_breadth50": 0.40, "min_prev_fund": 0.020, "max_reject_ibs": 0.38, "exit_rsi2": 25.0, "min_atr_pct": 0.015, "max_atr_pct": 0.12, "stop_loss_pct": 8.0, "max_hold": 24, "max_entries_per_day": 2, "rank_mode": "weak_laggard"},
+        "perturb_key": "max_reject_ibs",
+        "perturb_vals": [0.33, 0.38, 0.43],
+        "perturb_key_2": "min_prev_fund",
+        "perturb_vals_2": [0.015, 0.020, 0.025],
+    },
+    {
+        "id": "CSHORT1D_S3_CROWD_F015_R85_S5",
+        "market": "CRYPTO_50_1D_SHORT",
+        "name": "Gen-S3 1D空單｜BTC死亡交叉廣度≤40% × 前日正資費(≥+0.015%/日) × RSI2≥85超買反彈 × 破5MA回補",
+        "entry": "entry_s3_funding_crowding_short",
+        "exit": "exit_below_sma5",
+        "params": {"tf": "1d", "trigger_mode": "rsi2_overbought", "require_btc_bear": True, "max_breadth50": 0.40, "min_prev_fund": 0.015, "min_rsi2": 85.0, "exit_target_key": "sma5", "min_atr_pct": 0.015, "max_atr_pct": 0.12, "stop_loss_pct": 9.0, "max_hold": 8, "max_entries_per_day": 2, "rank_mode": "overbought"},
+        "perturb_key": "min_rsi2",
+        "perturb_vals": [82.0, 85.0, 88.0],
+        "perturb_key_2": "min_prev_fund",
+        "perturb_vals_2": [0.010, 0.015, 0.020],
+    },
+    {
+        "id": "CSHORT1D_S3_POSFUND_F020_WICK_R25",
+        "market": "CRYPTO_50_1D_SHORT",
+        "name": "Gen-S3 1D空單｜BTC死亡交叉廣度≤40% × 前日正資費(≥+0.02%/日) × 觸20MA上影遇阻收黑 × RSI2<25快補",
+        "entry": "entry_s3_funding_crowding_short",
+        "exit": "exit_short_rsi2_flush",
+        "params": {"tf": "1d", "trigger_mode": "wick_reject", "require_btc_bear": True, "max_breadth50": 0.40, "min_prev_fund": 0.020, "max_reject_ibs": 0.38, "exit_rsi2": 25.0, "min_atr_pct": 0.015, "max_atr_pct": 0.12, "stop_loss_pct": 8.0, "max_hold": 7, "max_entries_per_day": 2, "rank_mode": "weak_laggard"},
+        "perturb_key": "max_reject_ibs",
+        "perturb_vals": [0.33, 0.38, 0.43],
+        "perturb_key_2": "min_prev_fund",
+        "perturb_vals_2": [0.015, 0.020, 0.025],
+    },
 ]
 
 
@@ -1157,6 +1303,31 @@ def load_short_universe(short_market_key: str) -> dict:
         if short_market_key.endswith("_4H_SHORT")
         else "加密 1x 永續空單 50 檔日線 (Crypto Short 1x · 1D)"
     )
+    fm = load_core14_real_funding_rates()
+    all_dates = sorted({d for mp in fm.values() for d in mp.keys()})
+    mkt_fund: Dict[str, float] = {}
+    for d in all_dates:
+        vals = [mp[d] for mp in fm.values() if d in mp]
+        if vals:
+            mkt_fund[d] = sum(vals) / len(vals)
+
+    prev_cache: Dict[str, str] = {}
+    for sym, sdata in u["data"].items():
+        sym_fm = fm.get(sym, {})
+        pf_mkt: List[Optional[float]] = []
+        pf_coin: List[Optional[float]] = []
+        for b in sdata["bars"]:
+            d0 = b.dt[:10]
+            pd = prev_cache.get(d0)
+            if pd is None:
+                pd = (datetime.strptime(d0, "%Y-%m-%d") - timedelta(days=1)).strftime("%Y-%m-%d")
+                prev_cache[d0] = pd
+            mf = mkt_fund.get(pd)
+            pf_mkt.append(mf)
+            pf_coin.append(sym_fm.get(pd, mf))
+        sdata["ind"]["prev_mkt_fund"] = pf_mkt
+        sdata["ind"]["prev_coin_fund"] = pf_coin
+
     if short_market_key.endswith("_4H_SHORT"):
         for sdata in u["data"].values():
             lows = [b.low for b in sdata["bars"]]

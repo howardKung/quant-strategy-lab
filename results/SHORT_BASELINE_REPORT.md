@@ -1,11 +1,17 @@
 # 🩳 第四事業部｜加密 1x 永續空單獨立研究回測總表（Gen-S1 & Gen-S2 · 真實資金費率）
 
-- **最新輪詢時間**：`2026-12-27 06:30:57 (Asia/Taipei)`（第 **5** 輪 · 已測 `20 / 20`）
+- **最新輪詢時間**：`2026-12-27 09:41:48 (Asia/Taipei)`（第 **6** 輪 · 已測 `26 / 26`）
 - **狀態**：`NEEDS_NEXT_GEN_SHORT_EXPANSION (待解鎖: CRYPTO_50_1D_SHORT, CRYPTO_50_4H_SHORT)`｜**額度閘門**：`QUOTA_HEALTHY`
 - **誠實風控假設**：嚴格鎖死 **1x 永續空單**；一般模式扣 `0.25%` 滑價＋**Binance Vision Core-14 真實歷史 USD-M 資金費率**（負資費全額照扣、**絕不計入正資費紅利**，缺日 fallback `0.02%/8h`）；2x 壓力扣 `0.60%`＋`max(2x真實負資費, 0.05%/8h)`；全面採 **盤中最高價 Intraday-HIGH 軋空停損與 MTM 回撤**；強制檢驗 **21/23/24 牛市軋空 MDD ≤ 12%**。
 
 | 策略代號 | 週期 | 21-25盲測 WR/PF (n) | **Ex5 WR/PF/HighMTM** | **牛市軋空MDD** | **3×3高原** | **Core14 2xPF** | **2026 OOS (筆/日/月)** | 判定 |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| `CSHORT4H_S3_CROWD_F030_Z13_S24` | CRYPTO_50_4H_SHORT | **66.1%**/1.33 (62) | **69.2%**/1.56/8.7% (39) | 8.3% (14) | 1/9 | 1.09 | 72.7% (11/7d/2m) | `REJECT_CONTINUE_SEARCH` |
+| `CSHORT4H_S3_POSFUND_F020_WICK_R25` | CRYPTO_50_4H_SHORT | **77.5%**/1.36 (245) | **74.7%**/1.42/5.8% (91) | 5.4% (32) | 0/9 | 0.95 | 72.1% (43/25d/4m) | `REJECT_CONTINUE_SEARCH` |
+| `CSHORT1D_S3_POSFUND_F020_WICK_R25` | CRYPTO_50_1D_SHORT | **69.5%**/1.13 (59) | **71.0%**/1.33/8.4% (31) | 2.5% (4) | 0/9 | 1.17 | 52.9% (17/12d/3m) | `REJECT_CONTINUE_SEARCH` |
+| `CSHORT4H_S3_CROWD_F025_Z12_S24` | CRYPTO_50_4H_SHORT | **62.5%**/1.09 (112) | **65.6%**/1.30/15.0% (64) | 10.2% (22) | 0/9 | 0.83 | 52.2% (23/14d/3m) | `REJECT_CONTINUE_SEARCH` |
+| `CSHORT1D_S3_CROWD_F015_R85_S5` | CRYPTO_50_1D_SHORT | **53.0%**/0.76 (132) | **63.2%**/1.28/18.6% (57) | 15.6% (22) | 0/9 | 0.71 | 42.3% (26/16d/4m) | `REJECT_CONTINUE_SEARCH` |
+| `CSHORT4H_S3_CROWD_F025_R88_S24` | CRYPTO_50_4H_SHORT | **60.7%**/1.10 (84) | **59.6%**/1.14/16.1% (52) | 10.4% (19) | 0/9 | 0.87 | 61.9% (21/14d/4m) | `REJECT_CONTINUE_SEARCH` |
 | `CSHORT4H_S1_BEAR_B35_K125_Z12_WL_S24` | CRYPTO_50_4H_SHORT | **55.6%**/0.91 (347) | **60.0%**/1.10/36.0% (255) | 26.7% (83) | 0/9 | 0.93 | 55.8% (104/68d/10m) | `REJECT_CONTINUE_SEARCH` |
 | `CSHORT4H_S1_BEAR_B35_K125_Z12_WL_S36` | CRYPTO_50_4H_SHORT | **53.9%**/0.86 (338) | **59.1%**/1.05/40.4% (247) | 33.2% (81) | 0/9 | 1.03 | 54.9% (102/66d/10m) | `REJECT_CONTINUE_SEARCH` |
 | `CSHORT4H_S1_EARLY_B25_K130_Z10_S24` | CRYPTO_50_4H_SHORT | **55.6%**/0.98 (284) | **56.9%**/1.03/33.1% (218) | 22.1% (79) | 0/9 | 1.28 | 53.1% (64/43d/7m) | `REJECT_CONTINUE_SEARCH` |
