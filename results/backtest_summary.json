@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27 06:30:57",
+  "generatedAt": "2026-12-27 10:50:47",
   "timezone": "Asia/Taipei",
   "engineVersion": "v3.3",
   "division": "第四事業部：跨市場量化策略研究院（Quant Strategy Lab）",
@@ -20,16 +20,16 @@
       "CRYPTO_50_4H": []
     },
     "quotaGuard": {
-      "checkedAt": "2026-12-27 06:30:12",
+      "checkedAt": "2026-12-27 10:50:47",
       "source": "github_raw_rpg_state",
       "reserve5hPct": 5.0,
       "reserveWeeklyPct": 10.0,
       "gemini5hPct": 100.0,
-      "geminiWeeklyPct": 88.0,
+      "geminiWeeklyPct": 100.0,
       "aiAuditAllowed": true,
       "zeroQuotaEngineAllowed": true,
       "status": "QUOTA_HEALTHY",
-      "note": "額度健康 (5h=100% > 5.0%, 週=88% > 10.0%)；本輪 Python 回測消耗 0% 額度。"
+      "note": "額度健康 (5h=100% > 5.0%, 週=100% > 10.0%)；本輪 Python 回測消耗 0% 額度。"
     }
   },
   "methodology": {
