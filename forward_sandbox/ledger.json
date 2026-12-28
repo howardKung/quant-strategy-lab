@@ -93,7 +93,7 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-28 14:30:43",
+        "lastCheckedAt": "2026-12-28 22:30:46",
         "calendarDaysElapsed": 13,
         "latestRegime": {
           "asOfClosedBar": "2026-12-27",
@@ -566,29 +566,29 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-28 14:31:02",
-        "calendarDaysElapsed": 12,
+        "lastCheckedAt": "2026-12-28 22:31:06",
+        "calendarDaysElapsed": 13,
         "latestRegime": {
-          "asOfClosedBar": "2026-12-24",
-          "spxClose": 7430.93,
-          "spxRsi2": 92.0,
+          "asOfClosedBar": "2026-12-28",
+          "spxClose": 7399.72,
+          "spxRsi2": 59.2,
           "spxBullAlign2050200": false,
-          "vixClose": 14.82,
-          "vixSpikeRatio": 0.714,
+          "vixClose": 16.85,
+          "vixSpikeRatio": 0.825,
           "regimeActiveForEntries": false,
           "regimeNote": "🛡️ SPX 未達多頭排列(20>50>200MA)，體制空手保護（0 曝險）",
           "distanceToTrigger": [
             {
               "label": "SPX 多頭排列 (20>50>200MA)",
-              "current": "7,431",
-              "target": ">200MA (7,391)",
+              "current": "7,400",
+              "target": ">200MA (7,395)",
               "met": false,
-              "gapText": "均線未多排 (距年線 +0.5%)",
-              "progressPct": 62
+              "gapText": "均線未多排 (距年線 +0.1%)",
+              "progressPct": 60
             },
             {
               "label": "VIX 受控 (≤24 & 突波≤1.2x)",
-              "current": "14.8 (0.71x)",
+              "current": "16.9 (0.82x)",
               "target": "≤24 / ≤1.2x",
               "met": true,
               "gapText": "恐慌受控",
@@ -596,51 +596,51 @@
             },
             {
               "label": "SPX 短線急跌觸發 (RSI2 < 15)",
-              "current": "92.0",
+              "current": "59.2",
               "target": "< 15",
               "met": false,
-              "gapText": "尚高出 77.0 點",
-              "progressPct": 9
+              "gapText": "尚高出 44.2 點",
+              "progressPct": 48
             }
           ],
           "topCandidates": [
             {
-              "symbol": "TGT",
-              "name": "TGT",
-              "close": 157.95,
-              "metricLabel": "RS60 +4.4% · RSI2 15.9",
+              "symbol": "TSLA",
+              "name": "TSLA",
+              "close": 389.64,
+              "metricLabel": "RS60 +13.5% · RSI2 23.6",
               "trendOk": true,
-              "readyNow": false
-            },
-            {
-              "symbol": "TXN",
-              "name": "TXN",
-              "close": 293.69,
-              "metricLabel": "RS60 +8.3% · RSI2 53.1",
-              "trendOk": true,
-              "readyNow": false
-            },
-            {
-              "symbol": "IBM",
-              "name": "IBM",
-              "close": 284.53,
-              "metricLabel": "RS60 +33.2% · RSI2 90.5",
-              "trendOk": true,
-              "readyNow": false
-            },
-            {
-              "symbol": "ACN",
-              "name": "ACN",
-              "close": 225.76,
-              "metricLabel": "RS60 +27.0% · RSI2 81.7",
-              "trendOk": true,
-              "readyNow": false
+              "readyNow": true
             },
             {
               "symbol": "HD",
               "name": "HD",
-              "close": 332.4,
-              "metricLabel": "RS60 +20.5% · RSI2 76.9",
+              "close": 331.29,
+              "metricLabel": "RS60 +21.5% · RSI2 44.8",
+              "trendOk": true,
+              "readyNow": false
+            },
+            {
+              "symbol": "DIS",
+              "name": "DIS",
+              "close": 135.58,
+              "metricLabel": "RS60 +38.3% · RSI2 70.6",
+              "trendOk": true,
+              "readyNow": false
+            },
+            {
+              "symbol": "LOW",
+              "name": "LOW",
+              "close": 218.44,
+              "metricLabel": "RS60 +24.0% · RSI2 50.7",
+              "trendOk": true,
+              "readyNow": false
+            },
+            {
+              "symbol": "DHR",
+              "name": "DHR",
+              "close": 237.22,
+              "metricLabel": "RS60 +15.7% · RSI2 42.5",
               "trendOk": true,
               "readyNow": false
             }
@@ -774,12 +774,24 @@
             "shadowLeanSignalsCount": 0,
             "openPositionsCount": 0,
             "closedCount": 0
+          },
+          {
+            "barDate": "2026-12-28",
+            "checkedAt": "2026-12-28 22:31:06",
+            "spxClose": 7399.72,
+            "spxRsi2": 59.2,
+            "vixClose": 16.85,
+            "regimeActive": false,
+            "newOrdersCount": 0,
+            "shadowLeanSignalsCount": 0,
+            "openPositionsCount": 0,
+            "closedCount": 0
           }
         ],
         "graduationProgress": {
-          "daysElapsed": 12,
+          "daysElapsed": 13,
           "minDays": 30,
-          "daysPct": 40,
+          "daysPct": 43,
           "closedTrades": 0,
           "minTrades": 15,
           "tradesPct": 0,
@@ -905,6 +917,13 @@
             "cash": 30000.0,
             "marketValue": 0.0,
             "returnPct": 0.0
+          },
+          {
+            "barDate": "2026-12-28",
+            "equity": 30000.0,
+            "cash": 30000.0,
+            "marketValue": 0.0,
+            "returnPct": 0.0
           }
         ]
       },
@@ -1009,7 +1028,7 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-28 14:31:18",
+        "lastCheckedAt": "2026-12-28 22:31:21",
         "calendarDaysElapsed": 12,
         "latestRegime": {
           "asOfClosedBar": "2026-12-28",
@@ -1572,7 +1591,7 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-28 20:05:28",
+        "lastCheckedAt": "2026-12-28 22:31:41",
         "calendarDaysElapsed": 12,
         "latestRegime": {
           "asOfClosedBar": "2026-12-28 16:00",
