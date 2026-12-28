@@ -1591,14 +1591,14 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-29 00:05:36",
+        "lastCheckedAt": "2026-12-29 04:05:30",
         "calendarDaysElapsed": 12,
         "latestRegime": {
-          "asOfClosedBar": "2026-12-28 20:00",
-          "btcClose": 48553.92,
-          "btcSma1200": 68353.31,
-          "btcSma300": 55461.3,
-          "btcZ6": -0.827,
+          "asOfClosedBar": "2026-12-29 00:00",
+          "btcClose": 48593.23,
+          "btcSma1200": 68340.8,
+          "btcSma300": 55370.18,
+          "btcZ6": -0.971,
           "breadth50Pct": 4.1,
           "btcBull": false,
           "regimeActiveForEntries": false,
@@ -1606,15 +1606,15 @@
           "distanceToTrigger": [
             {
               "label": "BTC 4H 站穩 50/200日均線",
-              "current": "$48,554",
-              "target": "> $68,353",
+              "current": "$48,593",
+              "target": "> $68,341",
               "met": false,
-              "gapText": "距200日線 -29.0%",
+              "gapText": "距200日線 -28.9%",
               "progressPct": 42
             },
             {
               "label": "BTC 24h 穩盤防崩 (z6 ≥ -1.2σ)",
-              "current": "-0.83σ",
+              "current": "-0.97σ",
               "target": "≥ -1.2σ",
               "met": true,
               "gapText": "短線穩盤",
@@ -1631,42 +1631,42 @@
           ],
           "topCandidates": [
             {
-              "symbol": "RUNEUSDT",
-              "name": "RUNE",
-              "close": 0.463,
-              "metricLabel": "24h急跌 +1.11ATR · RS60 -1.8% · dATR 6.2%",
-              "trendOk": false,
-              "readyNow": false
-            },
-            {
-              "symbol": "TRXUSDT",
-              "name": "TRX",
-              "close": 0.2832,
-              "metricLabel": "24h急跌 +1.10ATR · RS60 -6.4% · dATR 1.3%",
-              "trendOk": false,
-              "readyNow": false
-            },
-            {
               "symbol": "LTCUSDT",
               "name": "LTC",
-              "close": 40.22,
-              "metricLabel": "24h急跌 +1.13ATR · RS60 -8.6% · dATR 5.5%",
+              "close": 39.21,
+              "metricLabel": "24h急跌 +1.59ATR · RS60 -12.1% · dATR 5.4%",
               "trendOk": false,
               "readyNow": false
             },
             {
               "symbol": "SNXUSDT",
               "name": "SNX",
-              "close": 0.1108,
-              "metricLabel": "24h急跌 +1.08ATR · RS60 -9.7% · dATR 5.5%",
+              "close": 0.11,
+              "metricLabel": "24h急跌 +1.23ATR · RS60 -10.2% · dATR 5.5%",
               "trendOk": false,
               "readyNow": false
             },
             {
-              "symbol": "CRVUSDT",
-              "name": "CRV",
-              "close": 0.128,
-              "metricLabel": "24h急跌 +1.05ATR · RS60 -9.2% · dATR 6.9%",
+              "symbol": "PAXGUSDT",
+              "name": "PAXG",
+              "close": 3571.54,
+              "metricLabel": "24h急跌 +1.17ATR · RS60 -7.9% · dATR 1.4%",
+              "trendOk": false,
+              "readyNow": false
+            },
+            {
+              "symbol": "ETCUSDT",
+              "name": "ETC",
+              "close": 4.63,
+              "metricLabel": "24h急跌 +1.19ATR · RS60 -9.9% · dATR 6.0%",
+              "trendOk": false,
+              "readyNow": false
+            },
+            {
+              "symbol": "LINKUSDT",
+              "name": "LINK",
+              "close": 7.425,
+              "metricLabel": "24h急跌 +1.19ATR · RS60 -10.5% · dATR 5.7%",
               "trendOk": false,
               "readyNow": false
             }
@@ -2540,6 +2540,17 @@
             "newOrdersCount": 0,
             "openPositionsCount": 0,
             "closedCount": 0
+          },
+          {
+            "barDate": "2026-12-29 00:00",
+            "checkedAt": "2026-12-29 04:05:30",
+            "btcClose": 48593.23,
+            "btcZ6": -0.971,
+            "breadth50Pct": 4.1,
+            "regimeActive": false,
+            "newOrdersCount": 0,
+            "openPositionsCount": 0,
+            "closedCount": 0
           }
         ],
         "graduationProgress": {
@@ -3080,6 +3091,13 @@
           },
           {
             "barDate": "2026-12-28 20:00",
+            "equity": 15000.0,
+            "cash": 15000.0,
+            "marketValue": 0.0,
+            "returnPct": 0.0
+          },
+          {
+            "barDate": "2026-12-29 00:00",
             "equity": 15000.0,
             "cash": 15000.0,
             "marketValue": 0.0,
