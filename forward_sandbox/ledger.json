@@ -1628,14 +1628,14 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-29 16:05:28",
+        "lastCheckedAt": "2026-12-29 20:05:32",
         "calendarDaysElapsed": 13,
         "latestRegime": {
-          "asOfClosedBar": "2026-12-29 12:00",
-          "btcClose": 48513.47,
-          "btcSma1200": 68304.49,
-          "btcSma300": 55113.88,
-          "btcZ6": 0.32,
+          "asOfClosedBar": "2026-12-29 16:00",
+          "btcClose": 48287.06,
+          "btcSma1200": 68291.59,
+          "btcSma300": 55026.93,
+          "btcZ6": 0.085,
           "breadth50Pct": 8.2,
           "btcBull": false,
           "regimeActiveForEntries": false,
@@ -1643,15 +1643,15 @@
           "distanceToTrigger": [
             {
               "label": "BTC 4H 站穩 50/200日均線",
-              "current": "$48,513",
-              "target": "> $68,304",
+              "current": "$48,287",
+              "target": "> $68,292",
               "met": false,
-              "gapText": "距200日線 -29.0%",
-              "progressPct": 42
+              "gapText": "距200日線 -29.3%",
+              "progressPct": 41
             },
             {
               "label": "BTC 24h 穩盤防崩 (z6 ≥ -1.2σ)",
-              "current": "+0.32σ",
+              "current": "+0.09σ",
               "target": "≥ -1.2σ",
               "met": true,
               "gapText": "短線穩盤",
@@ -1670,40 +1670,40 @@
             {
               "symbol": "QNTUSDT",
               "name": "QNT",
-              "close": 117.52,
-              "metricLabel": "24h急跌 -0.60ATR · RS60 -7.3% · dATR 5.8%",
+              "close": 116.94,
+              "metricLabel": "24h急跌 -0.43ATR · RS60 -7.5% · dATR 6.0%",
               "trendOk": true,
               "readyNow": false
             },
             {
               "symbol": "LTCUSDT",
               "name": "LTC",
-              "close": 39.53,
-              "metricLabel": "24h急跌 +0.54ATR · RS60 -11.1% · dATR 5.5%",
+              "close": 39.84,
+              "metricLabel": "24h急跌 +0.32ATR · RS60 -10.2% · dATR 5.5%",
               "trendOk": false,
               "readyNow": false
             },
             {
               "symbol": "XRPUSDT",
               "name": "XRP",
-              "close": 0.7597,
-              "metricLabel": "24h急跌 +0.22ATR · RS60 -7.6% · dATR 4.9%",
+              "close": 0.7552,
+              "metricLabel": "24h急跌 +0.26ATR · RS60 -7.8% · dATR 5.1%",
               "trendOk": false,
               "readyNow": false
             },
             {
-              "symbol": "IMXUSDT",
-              "name": "IMX",
-              "close": 0.0678,
-              "metricLabel": "24h急跌 +0.13ATR · RS60 -13.9% · dATR 9.9%",
+              "symbol": "RUNEUSDT",
+              "name": "RUNE",
+              "close": 0.484,
+              "metricLabel": "24h急跌 +0.10ATR · RS60 +4.6% · dATR 5.9%",
               "trendOk": false,
               "readyNow": false
             },
             {
               "symbol": "DOGEUSDT",
               "name": "DOGE",
-              "close": 0.0469,
-              "metricLabel": "24h急跌 +0.06ATR · RS60 -8.8% · dATR 5.7%",
+              "close": 0.0463,
+              "metricLabel": "24h急跌 +0.21ATR · RS60 -9.9% · dATR 6.1%",
               "trendOk": false,
               "readyNow": false
             }
@@ -2621,6 +2621,17 @@
             "newOrdersCount": 0,
             "openPositionsCount": 0,
             "closedCount": 0
+          },
+          {
+            "barDate": "2026-12-29 16:00",
+            "checkedAt": "2026-12-29 20:05:32",
+            "btcClose": 48287.06,
+            "btcZ6": 0.085,
+            "breadth50Pct": 8.2,
+            "regimeActive": false,
+            "newOrdersCount": 0,
+            "openPositionsCount": 0,
+            "closedCount": 0
           }
         ],
         "graduationProgress": {
@@ -3189,6 +3200,13 @@
           },
           {
             "barDate": "2026-12-29 12:00",
+            "equity": 15000.0,
+            "cash": 15000.0,
+            "marketValue": 0.0,
+            "returnPct": 0.0
+          },
+          {
+            "barDate": "2026-12-29 16:00",
             "equity": 15000.0,
             "cash": 15000.0,
             "marketValue": 0.0,
