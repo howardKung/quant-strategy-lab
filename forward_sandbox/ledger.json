@@ -1684,14 +1684,14 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-30 11:44:48",
-        "calendarDaysElapsed": 13,
+        "lastCheckedAt": "2026-12-30 12:05:26",
+        "calendarDaysElapsed": 14,
         "latestRegime": {
-          "asOfClosedBar": "2026-12-30 04:00",
-          "btcClose": 48074.98,
-          "btcSma1200": 68252.79,
-          "btcSma300": 54755.0,
-          "btcZ6": -0.617,
+          "asOfClosedBar": "2026-12-30 08:00",
+          "btcClose": 47896.45,
+          "btcSma1200": 68239.76,
+          "btcSma300": 54666.11,
+          "btcZ6": -0.829,
           "breadth50Pct": 6.1,
           "btcBull": false,
           "regimeActiveForEntries": false,
@@ -1699,15 +1699,15 @@
           "distanceToTrigger": [
             {
               "label": "BTC 4H 站穩 50/200日均線",
-              "current": "$48,075",
-              "target": "> $68,253",
+              "current": "$47,896",
+              "target": "> $68,240",
               "met": false,
-              "gapText": "距200日線 -29.6%",
-              "progressPct": 41
+              "gapText": "距200日線 -29.8%",
+              "progressPct": 40
             },
             {
               "label": "BTC 24h 穩盤防崩 (z6 ≥ -1.2σ)",
-              "current": "-0.62σ",
+              "current": "-0.83σ",
               "target": "≥ -1.2σ",
               "met": true,
               "gapText": "短線穩盤",
@@ -1724,42 +1724,42 @@
           ],
           "topCandidates": [
             {
-              "symbol": "PAXGUSDT",
-              "name": "PAXG",
-              "close": 3525.38,
-              "metricLabel": "24h急跌 +1.18ATR · RS60 -5.2% · dATR 1.4%",
-              "trendOk": false,
-              "readyNow": false
-            },
-            {
               "symbol": "AAVEUSDT",
               "name": "AAVE",
-              "close": 90.66,
-              "metricLabel": "24h急跌 +1.15ATR · RS60 -8.3% · dATR 6.2%",
+              "close": 89.74,
+              "metricLabel": "24h急跌 +1.50ATR · RS60 -8.9% · dATR 6.4%",
               "trendOk": false,
               "readyNow": false
             },
             {
-              "symbol": "QNTUSDT",
-              "name": "QNT",
-              "close": 113.73,
-              "metricLabel": "24h急跌 +0.68ATR · RS60 -10.9% · dATR 6.2%",
+              "symbol": "PAXGUSDT",
+              "name": "PAXG",
+              "close": 3534.49,
+              "metricLabel": "24h急跌 +1.19ATR · RS60 -5.7% · dATR 1.3%",
               "trendOk": false,
               "readyNow": false
             },
             {
-              "symbol": "XRPUSDT",
-              "name": "XRP",
-              "close": 0.7503,
-              "metricLabel": "24h急跌 +0.61ATR · RS60 -7.6% · dATR 5.0%",
+              "symbol": "UNIUSDT",
+              "name": "UNI",
+              "close": 4.516,
+              "metricLabel": "24h急跌 +1.08ATR · RS60 -2.0% · dATR 6.6%",
               "trendOk": false,
               "readyNow": false
             },
             {
-              "symbol": "RUNEUSDT",
-              "name": "RUNE",
-              "close": 0.476,
-              "metricLabel": "24h急跌 +0.46ATR · RS60 +1.4% · dATR 5.4%",
+              "symbol": "LINKUSDT",
+              "name": "LINK",
+              "close": 7.358,
+              "metricLabel": "24h急跌 +0.97ATR · RS60 -9.3% · dATR 5.2%",
+              "trendOk": false,
+              "readyNow": false
+            },
+            {
+              "symbol": "BCHUSDT",
+              "name": "BCH",
+              "close": 178.6,
+              "metricLabel": "24h急跌 +0.90ATR · RS60 -5.3% · dATR 5.1%",
               "trendOk": false,
               "readyNow": false
             }
@@ -2721,12 +2721,23 @@
             "newOrdersCount": 0,
             "openPositionsCount": 0,
             "closedCount": 0
+          },
+          {
+            "barDate": "2026-12-30 08:00",
+            "checkedAt": "2026-12-30 12:05:26",
+            "btcClose": 47896.45,
+            "btcZ6": -0.829,
+            "breadth50Pct": 6.1,
+            "regimeActive": false,
+            "newOrdersCount": 0,
+            "openPositionsCount": 0,
+            "closedCount": 0
           }
         ],
         "graduationProgress": {
-          "daysElapsed": 13,
+          "daysElapsed": 14,
           "minDays": 60,
-          "daysPct": 22,
+          "daysPct": 23,
           "closedTrades": 0,
           "minTrades": 20,
           "tradesPct": 0,
@@ -3317,6 +3328,13 @@
           },
           {
             "barDate": "2026-12-30 04:00",
+            "equity": 15000.0,
+            "cash": 15000.0,
+            "marketValue": 0.0,
+            "returnPct": 0.0
+          },
+          {
+            "barDate": "2026-12-30 08:00",
             "equity": 15000.0,
             "cash": 15000.0,
             "marketValue": 0.0,
