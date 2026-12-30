@@ -1703,14 +1703,14 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-30 22:31:32",
+        "lastCheckedAt": "2026-12-31 00:05:31",
         "calendarDaysElapsed": 14,
         "latestRegime": {
-          "asOfClosedBar": "2026-12-30 16:00",
-          "btcClose": 48673.83,
-          "btcSma1200": 68214.33,
-          "btcSma300": 54492.87,
-          "btcZ6": 0.26,
+          "asOfClosedBar": "2026-12-30 20:00",
+          "btcClose": 48891.74,
+          "btcSma1200": 68201.49,
+          "btcSma300": 54411.79,
+          "btcZ6": 0.419,
           "breadth50Pct": 10.2,
           "btcBull": false,
           "regimeActiveForEntries": false,
@@ -1718,15 +1718,15 @@
           "distanceToTrigger": [
             {
               "label": "BTC 4H 站穩 50/200日均線",
-              "current": "$48,674",
-              "target": "> $68,214",
+              "current": "$48,892",
+              "target": "> $68,201",
               "met": false,
-              "gapText": "距200日線 -28.6%",
+              "gapText": "距200日線 -28.3%",
               "progressPct": 43
             },
             {
               "label": "BTC 24h 穩盤防崩 (z6 ≥ -1.2σ)",
-              "current": "+0.26σ",
+              "current": "+0.42σ",
               "target": "≥ -1.2σ",
               "met": true,
               "gapText": "短線穩盤",
@@ -1743,42 +1743,42 @@
           ],
           "topCandidates": [
             {
+              "symbol": "MANAUSDT",
+              "name": "MANA",
+              "close": 0.0433,
+              "metricLabel": "24h急跌 +0.73ATR · RS60 -17.8% · dATR 5.7%",
+              "trendOk": false,
+              "readyNow": false
+            },
+            {
               "symbol": "PAXGUSDT",
               "name": "PAXG",
-              "close": 3520.12,
-              "metricLabel": "24h急跌 +1.11ATR · RS60 -7.7% · dATR 1.3%",
-              "trendOk": false,
-              "readyNow": false
-            },
-            {
-              "symbol": "AAVEUSDT",
-              "name": "AAVE",
-              "close": 92.99,
-              "metricLabel": "24h急跌 +0.40ATR · RS60 -7.4% · dATR 6.6%",
-              "trendOk": false,
-              "readyNow": false
-            },
-            {
-              "symbol": "TRXUSDT",
-              "name": "TRX",
-              "close": 0.286,
-              "metricLabel": "24h急跌 +0.23ATR · RS60 -3.0% · dATR 1.2%",
+              "close": 3525.0,
+              "metricLabel": "24h急跌 +0.44ATR · RS60 -8.4% · dATR 1.3%",
               "trendOk": false,
               "readyNow": false
             },
             {
               "symbol": "QNTUSDT",
               "name": "QNT",
-              "close": 115.28,
-              "metricLabel": "24h急跌 +0.24ATR · RS60 -10.6% · dATR 6.0%",
+              "close": 113.56,
+              "metricLabel": "24h急跌 +0.33ATR · RS60 -13.0% · dATR 5.7%",
               "trendOk": false,
               "readyNow": false
             },
             {
-              "symbol": "HBARUSDT",
-              "name": "HBAR",
-              "close": 0.0449,
-              "metricLabel": "24h急跌 +0.22ATR · RS60 -10.1% · dATR 5.3%",
+              "symbol": "TRXUSDT",
+              "name": "TRX",
+              "close": 0.2866,
+              "metricLabel": "24h急跌 +0.00ATR · RS60 -3.2% · dATR 1.2%",
+              "trendOk": false,
+              "readyNow": false
+            },
+            {
+              "symbol": "AAVEUSDT",
+              "name": "AAVE",
+              "close": 94.91,
+              "metricLabel": "24h急跌 +0.00ATR · RS60 -5.1% · dATR 6.3%",
               "trendOk": false,
               "readyNow": false
             }
@@ -2773,6 +2773,17 @@
             "newOrdersCount": 0,
             "openPositionsCount": 0,
             "closedCount": 0
+          },
+          {
+            "barDate": "2026-12-30 20:00",
+            "checkedAt": "2026-12-31 00:05:31",
+            "btcClose": 48891.74,
+            "btcZ6": 0.419,
+            "breadth50Pct": 10.2,
+            "regimeActive": false,
+            "newOrdersCount": 0,
+            "openPositionsCount": 0,
+            "closedCount": 0
           }
         ],
         "graduationProgress": {
@@ -3390,6 +3401,13 @@
           },
           {
             "barDate": "2026-12-30 16:00",
+            "equity": 15000.0,
+            "cash": 15000.0,
+            "marketValue": 0.0,
+            "returnPct": 0.0
+          },
+          {
+            "barDate": "2026-12-30 20:00",
             "equity": 15000.0,
             "cash": 15000.0,
             "marketValue": 0.0,
