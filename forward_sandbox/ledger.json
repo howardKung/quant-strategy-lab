@@ -93,7 +93,7 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-30 22:30:44",
+        "lastCheckedAt": "2026-12-31 06:30:40",
         "calendarDaysElapsed": 15,
         "latestRegime": {
           "asOfClosedBar": "2026-12-29",
@@ -600,29 +600,29 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-30 22:31:01",
+        "lastCheckedAt": "2026-12-31 06:30:55",
         "calendarDaysElapsed": 15,
         "latestRegime": {
           "asOfClosedBar": "2026-12-30",
-          "spxClose": 7398.46,
-          "spxRsi2": 51.6,
+          "spxClose": 7331.44,
+          "spxRsi2": 14.1,
           "spxBullAlign2050200": false,
-          "vixClose": 15.59,
-          "vixSpikeRatio": 0.786,
+          "vixClose": 16.82,
+          "vixSpikeRatio": 0.845,
           "regimeActiveForEntries": false,
           "regimeNote": "🛡️ SPX 未達多頭排列(20>50>200MA)，體制空手保護（0 曝險）",
           "distanceToTrigger": [
             {
               "label": "SPX 多頭排列 (20>50>200MA)",
-              "current": "7,398",
+              "current": "7,331",
               "target": ">200MA (7,402)",
               "met": false,
-              "gapText": "均線未多排 (距年線 -0.1%)",
-              "progressPct": 60
+              "gapText": "均線未多排 (距年線 -1.0%)",
+              "progressPct": 57
             },
             {
               "label": "VIX 受控 (≤24 & 突波≤1.2x)",
-              "current": "15.6 (0.79x)",
+              "current": "16.8 (0.84x)",
               "target": "≤24 / ≤1.2x",
               "met": true,
               "gapText": "恐慌受控",
@@ -630,53 +630,53 @@
             },
             {
               "label": "SPX 短線急跌觸發 (RSI2 < 15)",
-              "current": "51.6",
+              "current": "14.1",
               "target": "< 15",
-              "met": false,
-              "gapText": "尚高出 36.6 點",
-              "progressPct": 57
+              "met": true,
+              "gapText": "已觸發急跌買點！",
+              "progressPct": 100
             }
           ],
           "topCandidates": [
             {
+              "symbol": "LOW",
+              "name": "LOW",
+              "close": 215.55,
+              "metricLabel": "RS60 +26.5% · RSI2 10.3",
+              "trendOk": true,
+              "readyNow": true
+            },
+            {
               "symbol": "HD",
               "name": "HD",
-              "close": 329.83,
-              "metricLabel": "RS60 +22.9% · RSI2 17.2",
-              "trendOk": true,
-              "readyNow": true
-            },
-            {
-              "symbol": "RTX",
-              "name": "RTX",
-              "close": 208.48,
-              "metricLabel": "RS60 +18.4% · RSI2 28.0",
-              "trendOk": true,
-              "readyNow": true
-            },
-            {
-              "symbol": "AAPL",
-              "name": "AAPL",
-              "close": 341.82,
-              "metricLabel": "RS60 +7.6% · RSI2 21.1",
+              "close": 324.49,
+              "metricLabel": "RS60 +21.9% · RSI2 4.2",
               "trendOk": true,
               "readyNow": true
             },
             {
               "symbol": "PG",
               "name": "PG",
-              "close": 175.12,
-              "metricLabel": "RS60 +25.6% · RSI2 36.3",
+              "close": 173.85,
+              "metricLabel": "RS60 +25.6% · RSI2 14.0",
               "trendOk": true,
-              "readyNow": false
+              "readyNow": true
             },
             {
-              "symbol": "SO",
-              "name": "SO",
-              "close": 93.91,
-              "metricLabel": "RS60 +17.8% · RSI2 36.0",
+              "symbol": "UPS",
+              "name": "UPS",
+              "close": 114.45,
+              "metricLabel": "RS60 +30.4% · RSI2 28.8",
               "trendOk": true,
-              "readyNow": false
+              "readyNow": true
+            },
+            {
+              "symbol": "CL",
+              "name": "CL",
+              "close": 94.2,
+              "metricLabel": "RS60 +15.6% · RSI2 8.9",
+              "trendOk": true,
+              "readyNow": true
             }
           ],
           "gapAnomalies": []
@@ -1100,15 +1100,15 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-30 22:31:15",
-        "calendarDaysElapsed": 14,
+        "lastCheckedAt": "2026-12-31 06:31:07",
+        "calendarDaysElapsed": 15,
         "latestRegime": {
           "asOfClosedBar": "2026-12-30",
-          "twiiClose": 39075.91,
-          "twiiZ3": 0.621,
+          "twiiClose": 38774.44,
+          "twiiZ3": 0.919,
           "soxClose": 9634.8,
           "soxZ3": -0.297,
-          "zSpread": -0.918,
+          "zSpread": -1.216,
           "twBull50Gt200": false,
           "soxBullGt200": false,
           "regimeActiveForEntries": false,
@@ -1116,11 +1116,11 @@
           "distanceToTrigger": [
             {
               "label": "台股大盤多頭 (TWII>200MA & 50>200)",
-              "current": "39,076",
-              "target": "> 42,324",
+              "current": "38,774",
+              "target": "> 42,293",
               "met": false,
-              "gapText": "距年線 -7.7%",
-              "progressPct": 37
+              "gapText": "距年線 -8.3%",
+              "progressPct": 35
             },
             {
               "label": "美費半多頭 (SOX > 200MA)",
@@ -1132,19 +1132,19 @@
             },
             {
               "label": "TWII 3日急跌 (z3 ≤ -0.8σ)",
-              "current": "+0.62σ",
+              "current": "+0.92σ",
               "target": "≤ -0.8σ",
               "met": false,
-              "gapText": "尚須回落 1.42σ",
-              "progressPct": 38
+              "gapText": "尚須回落 1.72σ",
+              "progressPct": 25
             },
             {
               "label": "費半背離抗跌 (SOX-TWII ≥ +1.0σ)",
-              "current": "-0.92σ",
+              "current": "-1.22σ",
               "target": "≥ +1.0σ",
               "met": false,
-              "gapText": "尚差 1.92σ",
-              "progressPct": 4
+              "gapText": "尚差 2.22σ",
+              "progressPct": 0
             }
           ],
           "topCandidates": [
@@ -1368,9 +1368,9 @@
           }
         ],
         "graduationProgress": {
-          "daysElapsed": 14,
+          "daysElapsed": 15,
           "minDays": 30,
-          "daysPct": 47,
+          "daysPct": 50,
           "closedTrades": 0,
           "minTrades": 20,
           "tradesPct": 0,
@@ -1703,7 +1703,7 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-31 04:05:31",
+        "lastCheckedAt": "2026-12-31 06:31:24",
         "calendarDaysElapsed": 14,
         "latestRegime": {
           "asOfClosedBar": "2026-12-31 00:00",
@@ -3492,8 +3492,8 @@
   ],
   "discordState": {
     "lastDailyDigestDate": {
-      "stock": "2026-12-30",
-      "crypto": "2026-12-30"
+      "stock": "2026-12-31",
+      "crypto": "2026-12-31"
     },
     "lastWeeklyDigestWeek": {
       "stock": "2026-W52",
