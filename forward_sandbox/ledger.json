@@ -1740,30 +1740,30 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-31 14:31:35",
+        "lastCheckedAt": "2026-12-31 16:05:46",
         "calendarDaysElapsed": 15,
         "latestRegime": {
-          "asOfClosedBar": "2026-12-31 08:00",
-          "btcClose": 51128.1,
-          "btcSma1200": 68165.03,
-          "btcSma300": 54173.48,
-          "btcZ6": 2.136,
-          "breadth50Pct": 14.3,
+          "asOfClosedBar": "2026-12-31 12:00",
+          "btcClose": 51264.68,
+          "btcSma1200": 68154.06,
+          "btcSma300": 54097.4,
+          "btcZ6": 1.722,
+          "breadth50Pct": 16.3,
           "btcBull": false,
           "regimeActiveForEntries": false,
           "regimeNote": "🛡️ 體制保護空手待命（BTC 4H未站穩50/200日線、z6<-1.2σ或廣度<40%，0 曝險）",
           "distanceToTrigger": [
             {
               "label": "BTC 4H 站穩 50/200日均線",
-              "current": "$51,128",
-              "target": "> $68,165",
+              "current": "$51,265",
+              "target": "> $68,154",
               "met": false,
-              "gapText": "距200日線 -25.0%",
+              "gapText": "距200日線 -24.8%",
               "progressPct": 50
             },
             {
               "label": "BTC 24h 穩盤防崩 (z6 ≥ -1.2σ)",
-              "current": "+2.14σ",
+              "current": "+1.72σ",
               "target": "≥ -1.2σ",
               "met": true,
               "gapText": "短線穩盤",
@@ -1771,51 +1771,51 @@
             },
             {
               "label": "50幣 4H 廣度 (≥40%)",
-              "current": "14.3%",
+              "current": "16.3%",
               "target": "≥ 40%",
               "met": false,
-              "gapText": "尚差 25.7%",
-              "progressPct": 36
+              "gapText": "尚差 23.7%",
+              "progressPct": 41
             }
           ],
           "topCandidates": [
             {
               "symbol": "QNTUSDT",
               "name": "QNT",
-              "close": 116.54,
-              "metricLabel": "24h急跌 -0.57ATR · RS60 -16.2% · dATR 5.8%",
+              "close": 118.63,
+              "metricLabel": "24h急跌 -0.53ATR · RS60 -13.1% · dATR 5.7%",
               "trendOk": true,
+              "readyNow": false
+            },
+            {
+              "symbol": "THETAUSDT",
+              "name": "THETA",
+              "close": 0.099,
+              "metricLabel": "24h急跌 +0.87ATR · RS60 -22.1% · dATR 5.6%",
+              "trendOk": false,
+              "readyNow": false
+            },
+            {
+              "symbol": "ALGOUSDT",
+              "name": "ALGO",
+              "close": 0.1175,
+              "metricLabel": "24h急跌 +0.21ATR · RS60 +2.8% · dATR 7.7%",
+              "trendOk": false,
+              "readyNow": false
+            },
+            {
+              "symbol": "RUNEUSDT",
+              "name": "RUNE",
+              "close": 0.485,
+              "metricLabel": "24h急跌 +0.27ATR · RS60 -3.0% · dATR 5.3%",
+              "trendOk": false,
               "readyNow": false
             },
             {
               "symbol": "VETUSDT",
               "name": "VET",
               "close": 0.004,
-              "metricLabel": "24h急跌 +0.16ATR · RS60 -26.3% · dATR 9.5%",
-              "trendOk": false,
-              "readyNow": false
-            },
-            {
-              "symbol": "TRXUSDT",
-              "name": "TRX",
-              "close": 0.2869,
-              "metricLabel": "24h急跌 -0.25ATR · RS60 -9.7% · dATR 1.1%",
-              "trendOk": false,
-              "readyNow": false
-            },
-            {
-              "symbol": "EGLDUSDT",
-              "name": "EGLD",
-              "close": 2.534,
-              "metricLabel": "24h急跌 -0.31ATR · RS60 -16.1% · dATR 11.9%",
-              "trendOk": false,
-              "readyNow": false
-            },
-            {
-              "symbol": "MANAUSDT",
-              "name": "MANA",
-              "close": 0.0455,
-              "metricLabel": "24h急跌 -0.30ATR · RS60 -17.4% · dATR 5.2%",
+              "metricLabel": "24h急跌 +0.38ATR · RS60 -22.7% · dATR 8.8%",
               "trendOk": false,
               "readyNow": false
             }
@@ -2854,6 +2854,17 @@
             "newOrdersCount": 0,
             "openPositionsCount": 0,
             "closedCount": 0
+          },
+          {
+            "barDate": "2026-12-31 12:00",
+            "checkedAt": "2026-12-31 16:05:46",
+            "btcClose": 51264.68,
+            "btcZ6": 1.722,
+            "breadth50Pct": 16.3,
+            "regimeActive": false,
+            "newOrdersCount": 0,
+            "openPositionsCount": 0,
+            "closedCount": 0
           }
         ],
         "graduationProgress": {
@@ -3499,6 +3510,13 @@
           },
           {
             "barDate": "2026-12-31 08:00",
+            "equity": 15000.0,
+            "cash": 15000.0,
+            "marketValue": 0.0,
+            "returnPct": 0.0
+          },
+          {
+            "barDate": "2026-12-31 12:00",
             "equity": 15000.0,
             "cash": 15000.0,
             "marketValue": 0.0,
