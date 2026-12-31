@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-31 14:28:23",
+  "updatedAt": "2026-12-31 14:31:35",
   "timezone": "Asia/Taipei",
   "counts": {
     "total": 230,
     "TW_50_1D": 80,
     "US_50_1D": 100,
     "CRYPTO_50_1D": 50,
-    "bullAlign": 46,
+    "bullAlign": 48,
     "openOrPending": 0
   },
   "items": [
@@ -18,15 +18,15 @@
       "tier": "台灣50核心",
       "addedAt": "2026-12-15",
       "lastBarDate": "2026-12-31",
-      "lastClose": 91.05,
-      "dayChgPct": 0.28,
+      "lastClose": 90.9,
+      "dayChgPct": 0.11,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 79.6,
-      "rs60": 0.4,
+      "rsi2": 78.0,
+      "rs60": 0.5,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -36,15 +36,15 @@
       "tier": "台灣50核心",
       "addedAt": "2026-12-15",
       "lastBarDate": "2026-12-31",
-      "lastClose": 2160.0,
-      "dayChgPct": -0.69,
+      "lastClose": 2150.0,
+      "dayChgPct": -1.15,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 59.4,
-      "rs60": 3.9,
+      "rsi2": 48.6,
+      "rs60": 3.7,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -54,15 +54,15 @@
       "tier": "台灣50核心",
       "addedAt": "2026-12-15",
       "lastBarDate": "2026-12-31",
-      "lastClose": 224.0,
-      "dayChgPct": -0.67,
+      "lastClose": 224.5,
+      "dayChgPct": -0.44,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 34.1,
-      "rs60": 7.9,
+      "rsi2": 37.4,
+      "rs60": 8.3,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -72,15 +72,15 @@
       "tier": "台灣50核心",
       "addedAt": "2026-12-15",
       "lastBarDate": "2026-12-31",
-      "lastClose": 3725.0,
-      "dayChgPct": 0.13,
+      "lastClose": 3740.0,
+      "dayChgPct": 0.54,
       "trendCode": "ABOVE_200",
       "trendState": "🟡 年線之上 (收>200MA)",
-      "rsi2": 85.5,
-      "rs60": -8.2,
+      "rsi2": 87.5,
+      "rs60": -7.7,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -90,15 +90,15 @@
       "tier": "台灣50核心",
       "addedAt": "2026-12-15",
       "lastBarDate": "2026-12-31",
-      "lastClose": 1110.0,
-      "dayChgPct": 1.83,
+      "lastClose": 1115.0,
+      "dayChgPct": 2.29,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 82.8,
-      "rs60": -24.9,
+      "rsi2": 84.5,
+      "rs60": -24.5,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -108,15 +108,15 @@
       "tier": "台灣50核心",
       "addedAt": "2026-12-15",
       "lastBarDate": "2026-12-31",
-      "lastClose": 283.0,
-      "dayChgPct": -2.08,
+      "lastClose": 283.5,
+      "dayChgPct": -1.9,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 6.7,
-      "rs60": 5.2,
+      "rsi2": 7.1,
+      "rs60": 5.5,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -126,15 +126,15 @@
       "tier": "台灣50核心",
       "addedAt": "2026-12-15",
       "lastBarDate": "2026-12-31",
-      "lastClose": 127.5,
-      "dayChgPct": -0.39,
+      "lastClose": 127.0,
+      "dayChgPct": -0.78,
       "trendCode": "ABOVE_200",
       "trendState": "🟡 年線之上 (收>200MA)",
-      "rsi2": 65.8,
-      "rs60": 3.6,
+      "rsi2": 55.5,
+      "rs60": 3.4,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -144,15 +144,15 @@
       "tier": "台灣50核心",
       "addedAt": "2026-12-15",
       "lastBarDate": "2026-12-31",
-      "lastClose": 94.3,
-      "dayChgPct": -0.42,
+      "lastClose": 94.4,
+      "dayChgPct": -0.32,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 45.4,
-      "rs60": 4.3,
+      "rsi2": 48.8,
+      "rs60": 4.6,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -162,15 +162,15 @@
       "tier": "台灣50核心",
       "addedAt": "2026-12-15",
       "lastBarDate": "2026-12-31",
-      "lastClose": 58.0,
-      "dayChgPct": -0.51,
+      "lastClose": 57.9,
+      "dayChgPct": -0.69,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 70.9,
+      "rsi2": 66.1,
       "rs60": 5.8,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -180,15 +180,15 @@
       "tier": "台灣50核心",
       "addedAt": "2026-12-15",
       "lastBarDate": "2026-12-31",
-      "lastClose": 515.0,
-      "dayChgPct": 0.19,
+      "lastClose": 511.0,
+      "dayChgPct": -0.58,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 57.1,
-      "rs60": -10.9,
+      "rsi2": 42.9,
+      "rs60": -11.2,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -198,15 +198,15 @@
       "tier": "台灣50核心",
       "addedAt": "2026-12-15",
       "lastBarDate": "2026-12-31",
-      "lastClose": 171.0,
-      "dayChgPct": -2.29,
+      "lastClose": 174.5,
+      "dayChgPct": -0.29,
       "trendCode": "BULL_ALIGN",
       "trendState": "🟢 多頭排列 (收>50>200MA)",
-      "rsi2": 35.2,
-      "rs60": 37.2,
+      "rsi2": 76.0,
+      "rs60": 39.8,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -216,15 +216,15 @@
       "tier": "台灣50核心",
       "addedAt": "2026-12-15",
       "lastBarDate": "2026-12-31",
-      "lastClose": 84.1,
-      "dayChgPct": 0.12,
+      "lastClose": 83.0,
+      "dayChgPct": -1.19,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 59.1,
-      "rs60": -25.2,
+      "rsi2": 33.8,
+      "rs60": -25.7,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -234,15 +234,15 @@
       "tier": "台灣50核心",
       "addedAt": "2026-12-15",
       "lastBarDate": "2026-12-31",
-      "lastClose": 42.25,
-      "dayChgPct": -2.09,
+      "lastClose": 43.15,
+      "dayChgPct": 0.0,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 26.9,
-      "rs60": 6.7,
+      "rsi2": 79.6,
+      "rs60": 8.8,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -252,15 +252,15 @@
       "tier": "台灣50核心",
       "addedAt": "2026-12-15",
       "lastBarDate": "2026-12-31",
-      "lastClose": 36.4,
-      "dayChgPct": -1.22,
+      "lastClose": 36.9,
+      "dayChgPct": 0.14,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 36.6,
-      "rs60": 0.9,
+      "rsi2": 76.3,
+      "rs60": 2.3,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -270,15 +270,15 @@
       "tier": "台灣50核心",
       "addedAt": "2026-12-15",
       "lastBarDate": "2026-12-31",
-      "lastClose": 59.2,
-      "dayChgPct": -0.34,
+      "lastClose": 58.2,
+      "dayChgPct": -2.02,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 66.8,
-      "rs60": 6.5,
+      "rsi2": 34.3,
+      "rs60": 5.2,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -288,15 +288,15 @@
       "tier": "台灣50核心",
       "addedAt": "2026-12-15",
       "lastBarDate": "2026-12-31",
-      "lastClose": 78.3,
-      "dayChgPct": 0.38,
+      "lastClose": 78.7,
+      "dayChgPct": 0.9,
       "trendCode": "BULL_ALIGN",
       "trendState": "🟢 多頭排列 (收>50>200MA)",
-      "rsi2": 97.2,
-      "rs60": 27.4,
+      "rsi2": 98.1,
+      "rs60": 28.1,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -311,10 +311,10 @@
       "trendCode": "ABOVE_200",
       "trendState": "🟡 年線之上 (收>200MA)",
       "rsi2": 63.4,
-      "rs60": 0.2,
+      "rs60": 0.4,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -324,15 +324,15 @@
       "tier": "台灣50核心",
       "addedAt": "2026-12-15",
       "lastBarDate": "2026-12-31",
-      "lastClose": 149.0,
-      "dayChgPct": -0.33,
+      "lastClose": 150.5,
+      "dayChgPct": 0.67,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 47.8,
-      "rs60": -1.7,
+      "rsi2": 70.0,
+      "rs60": -0.7,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -347,10 +347,10 @@
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
       "rsi2": 95.0,
-      "rs60": 10.1,
+      "rs60": 10.2,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -360,15 +360,15 @@
       "tier": "台灣50核心",
       "addedAt": "2026-12-15",
       "lastBarDate": "2026-12-31",
-      "lastClose": 231.5,
-      "dayChgPct": 2.43,
+      "lastClose": 229.5,
+      "dayChgPct": 1.55,
       "trendCode": "ABOVE_200",
       "trendState": "🟡 年線之上 (收>200MA)",
-      "rsi2": 80.9,
-      "rs60": -2.6,
+      "rsi2": 77.2,
+      "rs60": -3.1,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -378,15 +378,15 @@
       "tier": "台灣50核心",
       "addedAt": "2026-12-15",
       "lastBarDate": "2026-12-31",
-      "lastClose": 448.0,
-      "dayChgPct": 1.93,
+      "lastClose": 443.5,
+      "dayChgPct": 0.91,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 70.8,
-      "rs60": 2.2,
+      "rsi2": 60.6,
+      "rs60": 1.6,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -396,15 +396,15 @@
       "tier": "台灣50核心",
       "addedAt": "2026-12-15",
       "lastBarDate": "2026-12-31",
-      "lastClose": 925.0,
-      "dayChgPct": 0.87,
+      "lastClose": 959.0,
+      "dayChgPct": 4.58,
       "trendCode": "BULL_ALIGN",
       "trendState": "🟢 多頭排列 (收>50>200MA)",
-      "rsi2": 94.1,
-      "rs60": 42.2,
+      "rsi2": 97.3,
+      "rs60": 46.9,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -414,15 +414,15 @@
       "tier": "台灣50核心",
       "addedAt": "2026-12-15",
       "lastBarDate": "2026-12-31",
-      "lastClose": 336.5,
-      "dayChgPct": -0.59,
+      "lastClose": 334.0,
+      "dayChgPct": -1.33,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 51.2,
-      "rs60": -26.5,
+      "rsi2": 39.5,
+      "rs60": -26.8,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -432,15 +432,15 @@
       "tier": "台灣50核心",
       "addedAt": "2026-12-15",
       "lastBarDate": "2026-12-31",
-      "lastClose": 4420.0,
-      "dayChgPct": 4.99,
-      "trendCode": "ABOVE_200",
-      "trendState": "🟡 年線之上 (收>200MA)",
-      "rsi2": 89.3,
-      "rs60": -14.6,
+      "lastClose": 4355.0,
+      "dayChgPct": 3.44,
+      "trendCode": "BEAR_BELOW_200",
+      "trendState": "🔴 空頭弱勢 (收<200MA)",
+      "rsi2": 86.6,
+      "rs60": -15.4,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -455,10 +455,10 @@
       "trendCode": "BULL_ALIGN",
       "trendState": "🟢 多頭排列 (收>50>200MA)",
       "rsi2": 29.2,
-      "rs60": 27.9,
+      "rs60": 28.1,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -468,15 +468,15 @@
       "tier": "台灣50核心",
       "addedAt": "2026-12-15",
       "lastBarDate": "2026-12-31",
-      "lastClose": 31.45,
-      "dayChgPct": -2.78,
+      "lastClose": 32.4,
+      "dayChgPct": 0.15,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 7.3,
-      "rs60": 2.4,
+      "rsi2": 59.7,
+      "rs60": 5.0,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -486,15 +486,15 @@
       "tier": "台灣50核心",
       "addedAt": "2026-12-15",
       "lastBarDate": "2026-12-31",
-      "lastClose": 24.05,
-      "dayChgPct": -1.64,
+      "lastClose": 24.15,
+      "dayChgPct": -1.23,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 16.9,
-      "rs60": 12.6,
+      "rsi2": 20.8,
+      "rs60": 13.1,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -504,15 +504,15 @@
       "tier": "台灣50核心",
       "addedAt": "2026-12-15",
       "lastBarDate": "2026-12-31",
-      "lastClose": 35.5,
-      "dayChgPct": -1.39,
+      "lastClose": 35.45,
+      "dayChgPct": -1.53,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 19.0,
-      "rs60": -0.7,
+      "rsi2": 18.0,
+      "rs60": -0.6,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -522,15 +522,15 @@
       "tier": "台灣50核心",
       "addedAt": "2026-12-15",
       "lastBarDate": "2026-12-31",
-      "lastClose": 28.45,
-      "dayChgPct": -2.9,
+      "lastClose": 27.85,
+      "dayChgPct": -4.95,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 28.6,
-      "rs60": -4.0,
+      "rsi2": 19.4,
+      "rs60": -5.4,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -540,15 +540,15 @@
       "tier": "台灣50核心",
       "addedAt": "2026-12-15",
       "lastBarDate": "2026-12-31",
-      "lastClose": 30.05,
-      "dayChgPct": -4.6,
+      "lastClose": 30.65,
+      "dayChgPct": -2.7,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 7.6,
-      "rs60": -6.7,
+      "rsi2": 11.5,
+      "rs60": -5.1,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -558,15 +558,15 @@
       "tier": "台灣50核心",
       "addedAt": "2026-12-15",
       "lastBarDate": "2026-12-31",
-      "lastClose": 31.8,
-      "dayChgPct": -2.0,
+      "lastClose": 32.6,
+      "dayChgPct": 0.46,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 16.2,
-      "rs60": -7.6,
+      "rsi2": 73.3,
+      "rs60": -5.5,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -581,10 +581,10 @@
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
       "rsi2": 49.7,
-      "rs60": 9.7,
+      "rs60": 9.8,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -594,15 +594,15 @@
       "tier": "台灣50核心",
       "addedAt": "2026-12-15",
       "lastBarDate": "2026-12-31",
-      "lastClose": 58.8,
-      "dayChgPct": -2.33,
+      "lastClose": 58.9,
+      "dayChgPct": -2.16,
       "trendCode": "ABOVE_200",
       "trendState": "🟡 年線之上 (收>200MA)",
-      "rsi2": 30.0,
-      "rs60": 5.5,
+      "rsi2": 31.4,
+      "rs60": 5.9,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -612,15 +612,15 @@
       "tier": "台灣50核心",
       "addedAt": "2026-12-15",
       "lastBarDate": "2026-12-31",
-      "lastClose": 182.0,
-      "dayChgPct": -6.19,
+      "lastClose": 181.5,
+      "dayChgPct": -6.44,
       "trendCode": "ABOVE_200",
       "trendState": "🟡 年線之上 (收>200MA)",
-      "rsi2": 25.7,
+      "rsi2": 25.0,
       "rs60": -16.7,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -630,15 +630,15 @@
       "tier": "台灣50核心",
       "addedAt": "2026-12-15",
       "lastBarDate": "2026-12-31",
-      "lastClose": 60.6,
-      "dayChgPct": -5.02,
+      "lastClose": 60.3,
+      "dayChgPct": -5.49,
       "trendCode": "ABOVE_200",
       "trendState": "🟡 年線之上 (收>200MA)",
-      "rsi2": 27.9,
-      "rs60": 4.3,
+      "rsi2": 26.2,
+      "rs60": 4.1,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -648,15 +648,15 @@
       "tier": "台灣50核心",
       "addedAt": "2026-12-15",
       "lastBarDate": "2026-12-31",
-      "lastClose": 17.15,
-      "dayChgPct": -1.44,
+      "lastClose": 17.2,
+      "dayChgPct": -1.15,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 24.3,
-      "rs60": 10.4,
+      "rsi2": 28.2,
+      "rs60": 10.9,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -666,15 +666,15 @@
       "tier": "台灣50核心",
       "addedAt": "2026-12-15",
       "lastBarDate": "2026-12-31",
-      "lastClose": 24.15,
-      "dayChgPct": 0.0,
+      "lastClose": 24.25,
+      "dayChgPct": 0.41,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 59.2,
-      "rs60": 16.3,
+      "rsi2": 76.6,
+      "rs60": 16.9,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -684,15 +684,15 @@
       "tier": "台灣50核心",
       "addedAt": "2026-12-15",
       "lastBarDate": "2026-12-31",
-      "lastClose": 564.0,
-      "dayChgPct": -1.05,
+      "lastClose": 570.0,
+      "dayChgPct": 0.0,
       "trendCode": "BULL_ALIGN",
       "trendState": "🟢 多頭排列 (收>50>200MA)",
-      "rsi2": 18.8,
-      "rs60": 30.3,
+      "rsi2": 68.3,
+      "rs60": 31.7,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -702,15 +702,15 @@
       "tier": "台灣50核心",
       "addedAt": "2026-12-15",
       "lastBarDate": "2026-12-31",
-      "lastClose": 205.5,
-      "dayChgPct": 1.23,
+      "lastClose": 207.0,
+      "dayChgPct": 1.97,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 95.2,
-      "rs60": 17.1,
+      "rsi2": 96.6,
+      "rs60": 18.0,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -720,15 +720,15 @@
       "tier": "台灣50核心",
       "addedAt": "2026-12-15",
       "lastBarDate": "2026-12-31",
-      "lastClose": 127.0,
-      "dayChgPct": -1.55,
-      "trendCode": "ABOVE_200",
-      "trendState": "🟡 年線之上 (收>200MA)",
-      "rsi2": 47.2,
-      "rs60": 23.4,
+      "lastClose": 129.0,
+      "dayChgPct": 0.0,
+      "trendCode": "BULL_ALIGN",
+      "trendState": "🟢 多頭排列 (收>50>200MA)",
+      "rsi2": 89.0,
+      "rs60": 25.2,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -738,15 +738,15 @@
       "tier": "台灣50核心",
       "addedAt": "2026-12-15",
       "lastBarDate": "2026-12-31",
-      "lastClose": 100.5,
-      "dayChgPct": -2.43,
-      "trendCode": "BEAR_BELOW_200",
-      "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 25.2,
-      "rs60": 15.0,
+      "lastClose": 103.0,
+      "dayChgPct": 0.0,
+      "trendCode": "ABOVE_200",
+      "trendState": "🟡 年線之上 (收>200MA)",
+      "rsi2": 89.8,
+      "rs60": 17.5,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -756,15 +756,15 @@
       "tier": "台灣50核心",
       "addedAt": "2026-12-15",
       "lastBarDate": "2026-12-31",
-      "lastClose": 269.0,
-      "dayChgPct": -0.19,
+      "lastClose": 271.0,
+      "dayChgPct": 0.56,
       "trendCode": "BULL_ALIGN",
       "trendState": "🟢 多頭排列 (收>50>200MA)",
-      "rsi2": 88.6,
-      "rs60": 34.4,
+      "rsi2": 96.8,
+      "rs60": 35.5,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -774,15 +774,15 @@
       "tier": "台灣50核心",
       "addedAt": "2026-12-15",
       "lastBarDate": "2026-12-31",
-      "lastClose": 62.4,
-      "dayChgPct": -0.16,
+      "lastClose": 62.7,
+      "dayChgPct": 0.32,
       "trendCode": "BULL_ALIGN",
       "trendState": "🟢 多頭排列 (收>50>200MA)",
-      "rsi2": 85.4,
-      "rs60": 26.0,
+      "rsi2": 93.9,
+      "rs60": 26.7,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -792,15 +792,15 @@
       "tier": "台灣50核心",
       "addedAt": "2026-12-15",
       "lastBarDate": "2026-12-31",
-      "lastClose": 106.5,
-      "dayChgPct": -1.84,
+      "lastClose": 107.5,
+      "dayChgPct": -0.92,
       "trendCode": "BULL_ALIGN",
       "trendState": "🟢 多頭排列 (收>50>200MA)",
-      "rsi2": 50.9,
-      "rs60": 16.1,
+      "rsi2": 66.6,
+      "rs60": 17.2,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -810,15 +810,15 @@
       "tier": "台灣50核心",
       "addedAt": "2026-12-15",
       "lastBarDate": "2026-12-31",
-      "lastClose": 48.1,
-      "dayChgPct": 1.26,
+      "lastClose": 48.8,
+      "dayChgPct": 2.74,
       "trendCode": "BULL_ALIGN",
       "trendState": "🟢 多頭排列 (收>50>200MA)",
-      "rsi2": 96.2,
-      "rs60": 34.5,
+      "rsi2": 97.4,
+      "rs60": 36.4,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -828,15 +828,15 @@
       "tier": "台灣50核心",
       "addedAt": "2026-12-15",
       "lastBarDate": "2026-12-31",
-      "lastClose": 21.45,
-      "dayChgPct": 1.42,
-      "trendCode": "ABOVE_200",
-      "trendState": "🟡 年線之上 (收>200MA)",
-      "rsi2": 87.5,
-      "rs60": 26.4,
+      "lastClose": 22.1,
+      "dayChgPct": 4.49,
+      "trendCode": "BULL_ALIGN",
+      "trendState": "🟢 多頭排列 (收>50>200MA)",
+      "rsi2": 93.8,
+      "rs60": 29.8,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -846,15 +846,15 @@
       "tier": "台灣50核心",
       "addedAt": "2026-12-15",
       "lastBarDate": "2026-12-31",
-      "lastClose": 636.0,
-      "dayChgPct": 0.79,
+      "lastClose": 627.0,
+      "dayChgPct": -0.63,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 89.4,
-      "rs60": -32.3,
+      "rsi2": 77.8,
+      "rs60": -32.8,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -864,15 +864,15 @@
       "tier": "台灣50核心",
       "addedAt": "2026-12-15",
       "lastBarDate": "2026-12-31",
-      "lastClose": 2415.0,
-      "dayChgPct": -1.02,
+      "lastClose": 2385.0,
+      "dayChgPct": -2.25,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 39.8,
-      "rs60": -12.9,
+      "rsi2": 31.6,
+      "rs60": -13.6,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -882,15 +882,15 @@
       "tier": "台灣50核心",
       "addedAt": "2026-12-15",
       "lastBarDate": "2026-12-31",
-      "lastClose": 942.0,
-      "dayChgPct": 0.21,
+      "lastClose": 958.0,
+      "dayChgPct": 1.91,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 79.0,
-      "rs60": -39.8,
+      "rsi2": 87.5,
+      "rs60": -38.9,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -900,15 +900,15 @@
       "tier": "台灣50核心",
       "addedAt": "2026-12-15",
       "lastBarDate": "2026-12-31",
-      "lastClose": 276.0,
-      "dayChgPct": -2.65,
+      "lastClose": 272.5,
+      "dayChgPct": -3.88,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 29.9,
-      "rs60": -28.2,
+      "rsi2": 24.3,
+      "rs60": -28.7,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -918,15 +918,15 @@
       "tier": "中型30擴編",
       "addedAt": "2026-12-23",
       "lastBarDate": "2026-12-31",
-      "lastClose": 259.5,
-      "dayChgPct": 0.19,
+      "lastClose": 255.0,
+      "dayChgPct": -1.54,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 84.8,
-      "rs60": -13.5,
+      "rsi2": 45.5,
+      "rs60": -14.5,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -936,15 +936,15 @@
       "tier": "中型30擴編",
       "addedAt": "2026-12-23",
       "lastBarDate": "2026-12-31",
-      "lastClose": 41.1,
-      "dayChgPct": 0.12,
+      "lastClose": 40.65,
+      "dayChgPct": -0.97,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 57.5,
-      "rs60": -9.8,
+      "rsi2": 32.0,
+      "rs60": -10.4,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -954,15 +954,15 @@
       "tier": "中型30擴編",
       "addedAt": "2026-12-23",
       "lastBarDate": "2026-12-31",
-      "lastClose": 25.95,
-      "dayChgPct": -1.89,
+      "lastClose": 26.2,
+      "dayChgPct": -0.95,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 25.7,
-      "rs60": -7.8,
+      "rsi2": 35.6,
+      "rs60": -6.9,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -972,15 +972,15 @@
       "tier": "中型30擴編",
       "addedAt": "2026-12-23",
       "lastBarDate": "2026-12-31",
-      "lastClose": 30.5,
-      "dayChgPct": -0.49,
+      "lastClose": 31.15,
+      "dayChgPct": 1.63,
       "trendCode": "ABOVE_200",
       "trendState": "🟡 年線之上 (收>200MA)",
-      "rsi2": 58.6,
-      "rs60": 16.8,
+      "rsi2": 81.7,
+      "rs60": 19.1,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -990,15 +990,15 @@
       "tier": "中型30擴編",
       "addedAt": "2026-12-23",
       "lastBarDate": "2026-12-31",
-      "lastClose": 3410.0,
-      "dayChgPct": -0.15,
+      "lastClose": 3370.0,
+      "dayChgPct": -1.32,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 59.8,
-      "rs60": -20.5,
+      "rsi2": 46.1,
+      "rs60": -21.0,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -1013,10 +1013,10 @@
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
       "rsi2": 33.8,
-      "rs60": 1.0,
+      "rs60": 1.2,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -1026,15 +1026,15 @@
       "tier": "中型30擴編",
       "addedAt": "2026-12-23",
       "lastBarDate": "2026-12-31",
-      "lastClose": 99.3,
-      "dayChgPct": -2.17,
+      "lastClose": 98.0,
+      "dayChgPct": -3.45,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 32.6,
-      "rs60": -24.4,
+      "rsi2": 24.6,
+      "rs60": -25.0,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -1044,15 +1044,15 @@
       "tier": "中型30擴編",
       "addedAt": "2026-12-23",
       "lastBarDate": "2026-12-31",
-      "lastClose": 60.8,
-      "dayChgPct": -0.82,
+      "lastClose": 60.5,
+      "dayChgPct": -1.31,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 56.4,
+      "rsi2": 47.9,
       "rs60": -30.3,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -1062,15 +1062,15 @@
       "tier": "中型30擴編",
       "addedAt": "2026-12-23",
       "lastBarDate": "2026-12-31",
-      "lastClose": 127.0,
-      "dayChgPct": 0.79,
+      "lastClose": 125.0,
+      "dayChgPct": -0.79,
       "trendCode": "BULL_ALIGN",
       "trendState": "🟢 多頭排列 (收>50>200MA)",
-      "rsi2": 80.1,
-      "rs60": 28.2,
+      "rsi2": 42.8,
+      "rs60": 26.7,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -1080,15 +1080,15 @@
       "tier": "中型30擴編",
       "addedAt": "2026-12-23",
       "lastBarDate": "2026-12-31",
-      "lastClose": 170.5,
-      "dayChgPct": 1.49,
+      "lastClose": 170.0,
+      "dayChgPct": 1.19,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 71.6,
+      "rsi2": 69.5,
       "rs60": -22.3,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -1098,15 +1098,15 @@
       "tier": "中型30擴編",
       "addedAt": "2026-12-23",
       "lastBarDate": "2026-12-31",
-      "lastClose": 195.0,
-      "dayChgPct": 0.0,
+      "lastClose": 194.5,
+      "dayChgPct": -0.26,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 63.2,
-      "rs60": -14.8,
+      "rsi2": 57.4,
+      "rs60": -14.7,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -1116,15 +1116,15 @@
       "tier": "中型30擴編",
       "addedAt": "2026-12-23",
       "lastBarDate": "2026-12-31",
-      "lastClose": 93.4,
-      "dayChgPct": -1.16,
+      "lastClose": 92.4,
+      "dayChgPct": -2.22,
       "trendCode": "BULL_ALIGN",
       "trendState": "🟢 多頭排列 (收>50>200MA)",
-      "rsi2": 67.6,
-      "rs60": 25.0,
+      "rsi2": 52.7,
+      "rs60": 24.1,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -1134,15 +1134,15 @@
       "tier": "中型30擴編",
       "addedAt": "2026-12-23",
       "lastBarDate": "2026-12-31",
-      "lastClose": 61.7,
-      "dayChgPct": 0.98,
+      "lastClose": 61.5,
+      "dayChgPct": 0.65,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 95.8,
-      "rs60": 9.1,
+      "rsi2": 94.9,
+      "rs60": 9.0,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -1152,15 +1152,15 @@
       "tier": "中型30擴編",
       "addedAt": "2026-12-23",
       "lastBarDate": "2026-12-31",
-      "lastClose": 149.0,
-      "dayChgPct": 2.76,
+      "lastClose": 148.0,
+      "dayChgPct": 2.07,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 95.0,
-      "rs60": 9.2,
+      "rsi2": 93.9,
+      "rs60": 8.8,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -1170,15 +1170,15 @@
       "tier": "中型30擴編",
       "addedAt": "2026-12-23",
       "lastBarDate": "2026-12-31",
-      "lastClose": 649.0,
-      "dayChgPct": -0.15,
+      "lastClose": 642.0,
+      "dayChgPct": -1.23,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 57.8,
-      "rs60": 13.6,
+      "rsi2": 46.6,
+      "rs60": 12.8,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -1188,15 +1188,15 @@
       "tier": "中型30擴編",
       "addedAt": "2026-12-23",
       "lastBarDate": "2026-12-31",
-      "lastClose": 397.5,
-      "dayChgPct": 2.98,
+      "lastClose": 396.5,
+      "dayChgPct": 2.72,
       "trendCode": "ABOVE_200",
       "trendState": "🟡 年線之上 (收>200MA)",
-      "rsi2": 67.0,
-      "rs60": 34.8,
+      "rsi2": 65.6,
+      "rs60": 34.6,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -1206,15 +1206,15 @@
       "tier": "中型30擴編",
       "addedAt": "2026-12-23",
       "lastBarDate": "2026-12-31",
-      "lastClose": 1035.0,
-      "dayChgPct": 1.47,
+      "lastClose": 1030.0,
+      "dayChgPct": 0.98,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 72.7,
-      "rs60": 7.4,
+      "rsi2": 67.0,
+      "rs60": 7.2,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -1224,15 +1224,15 @@
       "tier": "中型30擴編",
       "addedAt": "2026-12-23",
       "lastBarDate": "2026-12-31",
-      "lastClose": 25.85,
-      "dayChgPct": 0.78,
+      "lastClose": 26.0,
+      "dayChgPct": 1.36,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 87.4,
-      "rs60": 5.4,
+      "rsi2": 90.8,
+      "rs60": 6.1,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -1242,15 +1242,15 @@
       "tier": "中型30擴編",
       "addedAt": "2026-12-23",
       "lastBarDate": "2026-12-31",
-      "lastClose": 29.85,
-      "dayChgPct": 0.84,
+      "lastClose": 30.6,
+      "dayChgPct": 3.38,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 86.7,
-      "rs60": -2.6,
+      "rsi2": 93.2,
+      "rs60": -0.4,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -1260,15 +1260,15 @@
       "tier": "中型30擴編",
       "addedAt": "2026-12-23",
       "lastBarDate": "2026-12-31",
-      "lastClose": 26.2,
-      "dayChgPct": 0.19,
+      "lastClose": 26.3,
+      "dayChgPct": 0.57,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 43.6,
-      "rs60": 14.1,
+      "rsi2": 61.7,
+      "rs60": 14.7,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -1278,15 +1278,15 @@
       "tier": "中型30擴編",
       "addedAt": "2026-12-23",
       "lastBarDate": "2026-12-31",
-      "lastClose": 376.0,
-      "dayChgPct": 0.4,
+      "lastClose": 388.0,
+      "dayChgPct": 3.6,
       "trendCode": "BULL_ALIGN",
       "trendState": "🟢 多頭排列 (收>50>200MA)",
-      "rsi2": 36.9,
-      "rs60": 54.7,
+      "rsi2": 83.0,
+      "rs60": 59.2,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -1296,15 +1296,15 @@
       "tier": "中型30擴編",
       "addedAt": "2026-12-23",
       "lastBarDate": "2026-12-31",
-      "lastClose": 55.9,
-      "dayChgPct": -0.53,
+      "lastClose": 55.7,
+      "dayChgPct": -0.89,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 44.3,
-      "rs60": 3.5,
+      "rsi2": 40.4,
+      "rs60": 3.4,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -1314,15 +1314,15 @@
       "tier": "中型30擴編",
       "addedAt": "2026-12-23",
       "lastBarDate": "2026-12-31",
-      "lastClose": 27.9,
-      "dayChgPct": -0.18,
+      "lastClose": 28.0,
+      "dayChgPct": 0.18,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 31.5,
-      "rs60": 12.2,
+      "rsi2": 40.4,
+      "rs60": 12.8,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -1332,15 +1332,15 @@
       "tier": "中型30擴編",
       "addedAt": "2026-12-23",
       "lastBarDate": "2026-12-31",
-      "lastClose": 37.1,
-      "dayChgPct": -1.07,
+      "lastClose": 36.5,
+      "dayChgPct": -2.67,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 20.0,
-      "rs60": 17.2,
+      "rsi2": 11.4,
+      "rs60": 15.8,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -1350,15 +1350,15 @@
       "tier": "中型30擴編",
       "addedAt": "2026-12-23",
       "lastBarDate": "2026-12-31",
-      "lastClose": 31.65,
-      "dayChgPct": -0.31,
+      "lastClose": 31.8,
+      "dayChgPct": 0.16,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 1.8,
-      "rs60": 9.7,
+      "rsi2": 59.6,
+      "rs60": 10.4,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -1368,15 +1368,15 @@
       "tier": "中型30擴編",
       "addedAt": "2026-12-23",
       "lastBarDate": "2026-12-31",
-      "lastClose": 22.3,
-      "dayChgPct": -3.04,
+      "lastClose": 22.8,
+      "dayChgPct": -0.87,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 14.5,
-      "rs60": 1.7,
+      "rsi2": 34.3,
+      "rs60": 3.7,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -1386,15 +1386,15 @@
       "tier": "中型30擴編",
       "addedAt": "2026-12-23",
       "lastBarDate": "2026-12-31",
-      "lastClose": 15.2,
-      "dayChgPct": 0.33,
+      "lastClose": 15.1,
+      "dayChgPct": -0.33,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 82.3,
-      "rs60": 1.6,
+      "rsi2": 41.2,
+      "rs60": 1.3,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -1404,15 +1404,15 @@
       "tier": "中型30擴編",
       "addedAt": "2026-12-23",
       "lastBarDate": "2026-12-31",
-      "lastClose": 24.3,
-      "dayChgPct": 0.0,
+      "lastClose": 24.15,
+      "dayChgPct": -0.62,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 80.0,
-      "rs60": 19.7,
+      "rsi2": 38.0,
+      "rs60": 19.3,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -1427,10 +1427,10 @@
       "trendCode": "BULL_ALIGN",
       "trendState": "🟢 多頭排列 (收>50>200MA)",
       "rsi2": 62.6,
-      "rs60": 23.5,
+      "rs60": 23.7,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "TW_50_1D",
@@ -1440,15 +1440,15 @@
       "tier": "中型30擴編",
       "addedAt": "2026-12-23",
       "lastBarDate": "2026-12-31",
-      "lastClose": 167.5,
-      "dayChgPct": 5.02,
+      "lastClose": 175.0,
+      "dayChgPct": 9.72,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 67.0,
-      "rs60": 14.1,
+      "rsi2": 79.2,
+      "rs60": 18.5,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -1466,7 +1466,7 @@
       "rs60": 7.9,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -1484,7 +1484,7 @@
       "rs60": -6.1,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -1502,7 +1502,7 @@
       "rs60": -37.0,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -1520,7 +1520,7 @@
       "rs60": 14.5,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -1538,7 +1538,7 @@
       "rs60": -14.4,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -1556,7 +1556,7 @@
       "rs60": -27.6,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -1574,7 +1574,7 @@
       "rs60": -9.8,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -1592,7 +1592,7 @@
       "rs60": -19.4,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -1610,7 +1610,7 @@
       "rs60": -5.1,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -1628,7 +1628,7 @@
       "rs60": 3.5,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -1646,7 +1646,7 @@
       "rs60": -45.6,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -1664,7 +1664,7 @@
       "rs60": 35.5,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -1682,7 +1682,7 @@
       "rs60": 27.5,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -1700,7 +1700,7 @@
       "rs60": -40.5,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -1718,7 +1718,7 @@
       "rs60": -23.8,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -1736,7 +1736,7 @@
       "rs60": -12.8,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -1754,7 +1754,7 @@
       "rs60": 0.8,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -1772,7 +1772,7 @@
       "rs60": -2.0,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -1790,7 +1790,7 @@
       "rs60": 36.9,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -1808,7 +1808,7 @@
       "rs60": 8.5,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -1826,7 +1826,7 @@
       "rs60": 19.2,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -1844,7 +1844,7 @@
       "rs60": -1.1,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -1862,7 +1862,7 @@
       "rs60": -7.2,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -1880,7 +1880,7 @@
       "rs60": 2.6,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -1898,7 +1898,7 @@
       "rs60": -3.9,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -1916,7 +1916,7 @@
       "rs60": -7.4,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -1934,7 +1934,7 @@
       "rs60": 25.8,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -1952,7 +1952,7 @@
       "rs60": 25.7,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -1970,7 +1970,7 @@
       "rs60": 23.0,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -1988,7 +1988,7 @@
       "rs60": 11.4,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2006,7 +2006,7 @@
       "rs60": 23.0,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2024,7 +2024,7 @@
       "rs60": -1.4,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2042,7 +2042,7 @@
       "rs60": 8.2,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2060,7 +2060,7 @@
       "rs60": 16.2,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2078,7 +2078,7 @@
       "rs60": 4.6,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2096,7 +2096,7 @@
       "rs60": 4.0,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2114,7 +2114,7 @@
       "rs60": 12.9,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2132,7 +2132,7 @@
       "rs60": 17.7,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2150,7 +2150,7 @@
       "rs60": 13.8,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2168,7 +2168,7 @@
       "rs60": 8.0,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2186,7 +2186,7 @@
       "rs60": 23.3,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2204,7 +2204,7 @@
       "rs60": 23.2,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2222,7 +2222,7 @@
       "rs60": 21.9,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2240,7 +2240,7 @@
       "rs60": 25.6,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2258,7 +2258,7 @@
       "rs60": 15.1,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2276,7 +2276,7 @@
       "rs60": 17.3,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2294,7 +2294,7 @@
       "rs60": -26.5,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2312,7 +2312,7 @@
       "rs60": 20.6,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2330,7 +2330,7 @@
       "rs60": 5.0,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2348,7 +2348,7 @@
       "rs60": 9.8,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2366,7 +2366,7 @@
       "rs60": 25.2,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2384,7 +2384,7 @@
       "rs60": 3.0,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2402,7 +2402,7 @@
       "rs60": -34.8,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2420,7 +2420,7 @@
       "rs60": -9.4,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2438,7 +2438,7 @@
       "rs60": -43.4,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2456,7 +2456,7 @@
       "rs60": -27.8,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2474,7 +2474,7 @@
       "rs60": -28.7,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2492,7 +2492,7 @@
       "rs60": 34.2,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2510,7 +2510,7 @@
       "rs60": -10.1,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2528,7 +2528,7 @@
       "rs60": -7.8,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2546,7 +2546,7 @@
       "rs60": 1.4,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2564,7 +2564,7 @@
       "rs60": 5.2,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2582,7 +2582,7 @@
       "rs60": 26.1,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2600,7 +2600,7 @@
       "rs60": 16.2,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2618,7 +2618,7 @@
       "rs60": 26.2,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2636,7 +2636,7 @@
       "rs60": 14.7,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2654,7 +2654,7 @@
       "rs60": -2.4,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2672,7 +2672,7 @@
       "rs60": 11.4,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2690,7 +2690,7 @@
       "rs60": 13.1,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2708,7 +2708,7 @@
       "rs60": 1.0,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2726,7 +2726,7 @@
       "rs60": 20.1,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2744,7 +2744,7 @@
       "rs60": 23.7,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2762,7 +2762,7 @@
       "rs60": 12.2,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2780,7 +2780,7 @@
       "rs60": 8.2,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2798,7 +2798,7 @@
       "rs60": -2.1,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2816,7 +2816,7 @@
       "rs60": 3.7,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2834,7 +2834,7 @@
       "rs60": 19.7,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2852,7 +2852,7 @@
       "rs60": 14.9,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2870,7 +2870,7 @@
       "rs60": 11.3,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2888,7 +2888,7 @@
       "rs60": 30.4,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2906,7 +2906,7 @@
       "rs60": -2.3,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2924,7 +2924,7 @@
       "rs60": 31.6,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2942,7 +2942,7 @@
       "rs60": -11.0,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2960,7 +2960,7 @@
       "rs60": -17.5,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2978,7 +2978,7 @@
       "rs60": 21.7,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -2996,7 +2996,7 @@
       "rs60": 30.4,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -3014,7 +3014,7 @@
       "rs60": 2.4,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -3032,7 +3032,7 @@
       "rs60": 20.1,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -3050,7 +3050,7 @@
       "rs60": 26.5,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -3068,7 +3068,7 @@
       "rs60": 10.2,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -3086,7 +3086,7 @@
       "rs60": 10.0,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -3104,7 +3104,7 @@
       "rs60": 13.7,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -3122,7 +3122,7 @@
       "rs60": 15.6,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -3140,7 +3140,7 @@
       "rs60": 14.2,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -3158,7 +3158,7 @@
       "rs60": -0.1,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -3176,7 +3176,7 @@
       "rs60": 10.1,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -3194,7 +3194,7 @@
       "rs60": 15.5,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -3212,7 +3212,7 @@
       "rs60": 19.1,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -3230,7 +3230,7 @@
       "rs60": 17.9,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "US_50_1D",
@@ -3248,7 +3248,7 @@
       "rs60": 11.0,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 11:53:24"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -3257,16 +3257,16 @@
       "name": "BTC",
       "tier": "Core-14老幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2026-12-31 08:00",
-      "lastClose": 51128.1,
-      "dayChgPct": 2.26,
+      "lastBarDate": "2026-12-30",
+      "lastClose": 49999.98,
+      "dayChgPct": 4.0,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 94.1,
+      "rsi2": 77.1,
       "rs60": 0.0,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -3275,16 +3275,16 @@
       "name": "ETH",
       "tier": "Core-14老幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2026-12-31 08:00",
-      "lastClose": 1645.05,
-      "dayChgPct": 3.06,
+      "lastBarDate": "2026-12-30",
+      "lastClose": 1596.18,
+      "dayChgPct": 3.8,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 93.8,
-      "rs60": -2.8,
+      "rsi2": 74.6,
+      "rs60": 6.3,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -3293,16 +3293,16 @@
       "name": "BNB",
       "tier": "Core-14老幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2026-12-31 08:00",
-      "lastClose": 476.7,
-      "dayChgPct": 2.8,
+      "lastBarDate": "2026-12-30",
+      "lastClose": 463.7,
+      "dayChgPct": 1.47,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 93.2,
-      "rs60": -5.0,
+      "rsi2": 65.1,
+      "rs60": 1.4,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -3311,16 +3311,16 @@
       "name": "SOL",
       "tier": "Core-14老幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2026-12-31 08:00",
-      "lastClose": 61.2,
-      "dayChgPct": 1.32,
+      "lastBarDate": "2026-12-30",
+      "lastClose": 60.4,
+      "dayChgPct": 1.77,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 82.6,
-      "rs60": -8.4,
+      "rsi2": 69.9,
+      "rs60": -1.2,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -3329,16 +3329,16 @@
       "name": "XRP",
       "tier": "Core-14老幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2026-12-31 08:00",
-      "lastClose": 0.7698,
-      "dayChgPct": 1.68,
+      "lastBarDate": "2026-12-30",
+      "lastClose": 0.7571,
+      "dayChgPct": 0.91,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 90.3,
-      "rs60": -11.7,
+      "rsi2": 29.6,
+      "rs60": -4.0,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -3347,16 +3347,16 @@
       "name": "ADA",
       "tier": "Core-14老幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2026-12-31 08:00",
-      "lastClose": 0.1298,
-      "dayChgPct": 2.53,
+      "lastBarDate": "2026-12-30",
+      "lastClose": 0.1266,
+      "dayChgPct": 3.09,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 89.8,
-      "rs60": -12.9,
+      "rsi2": 77.5,
+      "rs60": 1.1,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -3365,16 +3365,16 @@
       "name": "DOGE",
       "tier": "Core-14老幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2026-12-31 08:00",
-      "lastClose": 0.0481,
-      "dayChgPct": 2.25,
+      "lastBarDate": "2026-12-30",
+      "lastClose": 0.047,
+      "dayChgPct": 1.69,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 88.5,
-      "rs60": -12.2,
+      "rsi2": 45.3,
+      "rs60": -2.3,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -3383,16 +3383,16 @@
       "name": "TRX",
       "tier": "Core-14老幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2026-12-31 08:00",
-      "lastClose": 0.2869,
-      "dayChgPct": 0.03,
+      "lastBarDate": "2026-12-30",
+      "lastClose": 0.2868,
+      "dayChgPct": 0.14,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 81.1,
-      "rs60": -9.7,
+      "rsi2": 73.2,
+      "rs60": 30.0,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -3401,16 +3401,16 @@
       "name": "LINK",
       "tier": "Core-14老幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2026-12-31 08:00",
-      "lastClose": 7.842,
-      "dayChgPct": 2.7,
+      "lastBarDate": "2026-12-30",
+      "lastClose": 7.636,
+      "dayChgPct": 3.04,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 90.1,
-      "rs60": -11.5,
+      "rsi2": 61.8,
+      "rs60": 1.0,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -3419,16 +3419,16 @@
       "name": "AVAX",
       "tier": "Core-14老幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2026-12-31 08:00",
-      "lastClose": 5.74,
-      "dayChgPct": 1.95,
+      "lastBarDate": "2026-12-30",
+      "lastClose": 5.63,
+      "dayChgPct": 2.36,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 88.1,
-      "rs60": -15.2,
+      "rsi2": 55.4,
+      "rs60": 1.2,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -3437,16 +3437,16 @@
       "name": "DOT",
       "tier": "Core-14老幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2026-12-31 08:00",
-      "lastClose": 0.552,
-      "dayChgPct": 2.22,
+      "lastBarDate": "2026-12-30",
+      "lastClose": 0.54,
+      "dayChgPct": 4.05,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 86.9,
-      "rs60": -16.8,
+      "rsi2": 75.5,
+      "rs60": -7.4,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -3455,16 +3455,16 @@
       "name": "LTC",
       "tier": "Core-14老幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2026-12-31 08:00",
-      "lastClose": 40.84,
-      "dayChgPct": 1.62,
+      "lastBarDate": "2026-12-30",
+      "lastClose": 40.19,
+      "dayChgPct": 1.95,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 89.8,
-      "rs60": -16.7,
+      "rsi2": 50.1,
+      "rs60": 7.6,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -3473,16 +3473,16 @@
       "name": "BCH",
       "tier": "Core-14老幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2026-12-31 08:00",
-      "lastClose": 190.8,
-      "dayChgPct": 2.75,
+      "lastBarDate": "2026-12-30",
+      "lastClose": 185.7,
+      "dayChgPct": 3.69,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 90.4,
-      "rs60": -6.8,
+      "rsi2": 69.8,
+      "rs60": 0.6,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -3491,16 +3491,16 @@
       "name": "UNI",
       "tier": "Core-14老幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2026-12-31 08:00",
-      "lastClose": 5.029,
-      "dayChgPct": 2.28,
+      "lastBarDate": "2026-12-30",
+      "lastClose": 4.917,
+      "dayChgPct": 8.83,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 90.5,
-      "rs60": 2.5,
+      "rsi2": 87.7,
+      "rs60": 4.8,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -3509,16 +3509,16 @@
       "name": "ATOM",
       "tier": "前50主流幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2026-12-31 08:00",
-      "lastClose": 0.958,
-      "dayChgPct": 4.36,
+      "lastBarDate": "2026-12-30",
+      "lastClose": 0.918,
+      "dayChgPct": 1.77,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 90.6,
-      "rs60": -9.6,
+      "rsi2": 63.1,
+      "rs60": -3.1,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -3527,16 +3527,16 @@
       "name": "ETC",
       "tier": "前50主流幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2026-12-31 08:00",
-      "lastClose": 4.83,
-      "dayChgPct": 1.9,
+      "lastBarDate": "2026-12-30",
+      "lastClose": 4.74,
+      "dayChgPct": 2.16,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 89.5,
-      "rs60": -14.6,
+      "rsi2": 53.9,
+      "rs60": 2.3,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -3545,16 +3545,16 @@
       "name": "XLM",
       "tier": "前50主流幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2026-12-31 08:00",
-      "lastClose": 0.1111,
-      "dayChgPct": 2.49,
+      "lastBarDate": "2026-12-30",
+      "lastClose": 0.1084,
+      "dayChgPct": -1.45,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 84.4,
-      "rs60": -15.6,
+      "rsi2": 2.5,
+      "rs60": -0.5,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -3563,16 +3563,16 @@
       "name": "FIL",
       "tier": "前50主流幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2026-12-31 08:00",
-      "lastClose": 0.4577,
-      "dayChgPct": 1.08,
+      "lastBarDate": "2026-12-30",
+      "lastClose": 0.4528,
+      "dayChgPct": 5.13,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 85.7,
-      "rs60": -9.2,
+      "rsi2": 87.6,
+      "rs60": -12.5,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -3581,16 +3581,16 @@
       "name": "ICP",
       "tier": "前50主流幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2026-12-31 08:00",
-      "lastClose": 1.463,
-      "dayChgPct": 2.02,
+      "lastBarDate": "2026-12-30",
+      "lastClose": 1.434,
+      "dayChgPct": 1.49,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 89.1,
-      "rs60": -12.8,
+      "rsi2": 80.9,
+      "rs60": -7.5,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -3599,16 +3599,16 @@
       "name": "NEAR",
       "tier": "前50主流幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2026-12-31 08:00",
-      "lastClose": 2.654,
-      "dayChgPct": 4.0,
+      "lastBarDate": "2026-12-30",
+      "lastClose": 2.552,
+      "dayChgPct": 11.93,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 99.4,
-      "rs60": 2.4,
+      "rsi2": 97.6,
+      "rs60": -6.9,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -3617,16 +3617,16 @@
       "name": "AAVE",
       "tier": "前50主流幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2026-12-31 08:00",
-      "lastClose": 98.15,
-      "dayChgPct": 1.44,
+      "lastBarDate": "2026-12-30",
+      "lastClose": 96.76,
+      "dayChgPct": 6.73,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 85.4,
-      "rs60": -6.9,
+      "rsi2": 67.0,
+      "rs60": 7.8,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -3635,16 +3635,16 @@
       "name": "VET",
       "tier": "前50主流幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2026-12-31 08:00",
+      "lastBarDate": "2026-12-30",
       "lastClose": 0.004,
-      "dayChgPct": 1.16,
+      "dayChgPct": -2.9,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 58.3,
-      "rs60": -26.3,
+      "rsi2": 3.2,
+      "rs60": 2.9,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -3653,16 +3653,16 @@
       "name": "ALGO",
       "tier": "前50主流幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2026-12-31 08:00",
-      "lastClose": 0.1196,
-      "dayChgPct": 1.7,
+      "lastBarDate": "2026-12-30",
+      "lastClose": 0.1176,
+      "dayChgPct": 3.43,
       "trendCode": "ABOVE_200",
       "trendState": "🟡 年線之上 (收>200MA)",
-      "rsi2": 81.7,
-      "rs60": -0.3,
+      "rsi2": 91.7,
+      "rs60": 59.0,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -3671,16 +3671,16 @@
       "name": "HBAR",
       "tier": "前50主流幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2026-12-31 08:00",
-      "lastClose": 0.0464,
-      "dayChgPct": 2.61,
+      "lastBarDate": "2026-12-30",
+      "lastClose": 0.0452,
+      "dayChgPct": 0.33,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 90.9,
-      "rs60": -13.1,
+      "rsi2": 26.1,
+      "rs60": -1.5,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -3689,16 +3689,16 @@
       "name": "QNT",
       "tier": "前50主流幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2026-12-31 08:00",
-      "lastClose": 116.54,
-      "dayChgPct": 2.78,
-      "trendCode": "ABOVE_200",
-      "trendState": "🟡 年線之上 (收>200MA)",
-      "rsi2": 85.3,
-      "rs60": -16.2,
+      "lastBarDate": "2026-12-30",
+      "lastClose": 113.39,
+      "dayChgPct": -0.3,
+      "trendCode": "BEAR_BELOW_200",
+      "trendState": "🔴 空頭弱勢 (收<200MA)",
+      "rsi2": 16.7,
+      "rs60": -8.1,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -3707,16 +3707,16 @@
       "name": "GRT",
       "tier": "前50主流幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2026-12-31 08:00",
-      "lastClose": 0.0138,
-      "dayChgPct": 3.14,
+      "lastBarDate": "2026-12-30",
+      "lastClose": 0.0134,
+      "dayChgPct": 2.93,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 87.7,
-      "rs60": -14.9,
+      "rsi2": 54.3,
+      "rs60": 0.7,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -3725,16 +3725,16 @@
       "name": "MKR",
       "tier": "前50主流幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2025-09-15 08:00",
+      "lastBarDate": "2025-09-15",
       "lastClose": 1813.7,
       "dayChgPct": 0.76,
       "trendCode": "BULL_ALIGN",
       "trendState": "🟢 多頭排列 (收>50>200MA)",
-      "rsi2": 41.7,
-      "rs60": null,
+      "rsi2": 64.6,
+      "rs60": -0.3,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -3743,16 +3743,16 @@
       "name": "SNX",
       "tier": "前50主流幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2026-12-31 08:00",
-      "lastClose": 0.1185,
-      "dayChgPct": 1.8,
+      "lastBarDate": "2026-12-30",
+      "lastClose": 0.1164,
+      "dayChgPct": 3.01,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 81.0,
-      "rs60": -6.9,
+      "rsi2": 80.4,
+      "rs60": -1.0,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -3761,16 +3761,16 @@
       "name": "COMP",
       "tier": "前50主流幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2026-12-31 08:00",
-      "lastClose": 10.39,
-      "dayChgPct": 0.97,
+      "lastBarDate": "2026-12-30",
+      "lastClose": 10.29,
+      "dayChgPct": 4.04,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 82.5,
-      "rs60": -7.2,
+      "rsi2": 92.6,
+      "rs60": -14.3,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -3779,16 +3779,16 @@
       "name": "CRV",
       "tier": "前50主流幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2026-12-31 08:00",
-      "lastClose": 0.1364,
-      "dayChgPct": 2.02,
+      "lastBarDate": "2026-12-30",
+      "lastClose": 0.1337,
+      "dayChgPct": 3.32,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 76.7,
-      "rs60": -8.8,
+      "rsi2": 67.0,
+      "rs60": -17.4,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -3797,16 +3797,16 @@
       "name": "LDO",
       "tier": "前50主流幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2026-12-31 08:00",
-      "lastClose": 0.227,
-      "dayChgPct": 1.2,
+      "lastBarDate": "2026-12-30",
+      "lastClose": 0.2243,
+      "dayChgPct": 2.89,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 80.7,
-      "rs60": -5.1,
+      "rsi2": 95.3,
+      "rs60": 2.7,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -3815,16 +3815,16 @@
       "name": "OP",
       "tier": "前50主流幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2026-12-31 08:00",
-      "lastClose": 0.0671,
-      "dayChgPct": 0.9,
+      "lastBarDate": "2026-12-30",
+      "lastClose": 0.0665,
+      "dayChgPct": 8.66,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 85.7,
-      "rs60": -0.5,
+      "rsi2": 90.2,
+      "rs60": -5.7,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -3833,16 +3833,16 @@
       "name": "ARB",
       "tier": "前50主流幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2026-12-31 08:00",
-      "lastClose": 0.1015,
-      "dayChgPct": 3.89,
+      "lastBarDate": "2026-12-30",
+      "lastClose": 0.0977,
+      "dayChgPct": 3.17,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 90.0,
-      "rs60": -18.9,
+      "rsi2": 47.1,
+      "rs60": -4.9,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -3851,16 +3851,16 @@
       "name": "APT",
       "tier": "前50主流幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2026-12-31 08:00",
-      "lastClose": 0.3387,
-      "dayChgPct": 2.48,
+      "lastBarDate": "2026-12-30",
+      "lastClose": 0.3305,
+      "dayChgPct": 1.32,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 81.4,
-      "rs60": -17.1,
+      "rsi2": 43.8,
+      "rs60": -12.2,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -3869,16 +3869,16 @@
       "name": "SUI",
       "tier": "前50主流幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2026-12-31 08:00",
-      "lastClose": 0.5749,
-      "dayChgPct": 3.46,
+      "lastBarDate": "2026-12-30",
+      "lastClose": 0.5557,
+      "dayChgPct": 1.24,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 85.7,
-      "rs60": -13.5,
+      "rsi2": 48.2,
+      "rs60": -2.7,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -3887,16 +3887,16 @@
       "name": "INJ",
       "tier": "前50主流幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2026-12-31 08:00",
-      "lastClose": 5.267,
-      "dayChgPct": 2.69,
+      "lastBarDate": "2026-12-30",
+      "lastClose": 5.129,
+      "dayChgPct": 4.14,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 88.4,
-      "rs60": -5.5,
+      "rsi2": 73.9,
+      "rs60": 6.5,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -3905,16 +3905,16 @@
       "name": "RUNE",
       "tier": "前50主流幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2026-12-31 08:00",
-      "lastClose": 0.506,
-      "dayChgPct": 1.81,
+      "lastBarDate": "2026-12-30",
+      "lastClose": 0.497,
+      "dayChgPct": 4.41,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 84.0,
-      "rs60": -0.5,
+      "rsi2": 78.3,
+      "rs60": 14.3,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -3923,16 +3923,16 @@
       "name": "STX",
       "tier": "前50主流幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2026-12-31 08:00",
-      "lastClose": 0.1859,
-      "dayChgPct": 5.15,
+      "lastBarDate": "2026-12-30",
+      "lastClose": 0.1768,
+      "dayChgPct": 2.97,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 88.0,
-      "rs60": -14.5,
+      "rsi2": 61.5,
+      "rs60": -10.1,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -3941,16 +3941,16 @@
       "name": "IMX",
       "tier": "前50主流幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2026-12-31 08:00",
-      "lastClose": 0.0722,
-      "dayChgPct": 3.14,
+      "lastBarDate": "2026-12-30",
+      "lastClose": 0.07,
+      "dayChgPct": 4.48,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 87.8,
-      "rs60": -10.0,
+      "rsi2": 72.7,
+      "rs60": -7.6,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -3959,16 +3959,16 @@
       "name": "FET",
       "tier": "前50主流幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2026-12-31 08:00",
-      "lastClose": 0.075,
-      "dayChgPct": 3.31,
+      "lastBarDate": "2026-12-30",
+      "lastClose": 0.0726,
+      "dayChgPct": 0.14,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 82.5,
-      "rs60": -17.7,
+      "rsi2": 5.7,
+      "rs60": -19.0,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -3977,16 +3977,16 @@
       "name": "RENDER",
       "tier": "前50主流幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2026-12-31 08:00",
-      "lastClose": 1.023,
-      "dayChgPct": 1.99,
+      "lastBarDate": "2026-12-30",
+      "lastClose": 1.003,
+      "dayChgPct": 2.24,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 83.5,
-      "rs60": -13.6,
+      "rsi2": 61.3,
+      "rs60": -0.2,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -3995,16 +3995,16 @@
       "name": "THETA",
       "tier": "前50主流幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2026-12-31 08:00",
-      "lastClose": 0.1028,
-      "dayChgPct": 0.19,
+      "lastBarDate": "2026-12-30",
+      "lastClose": 0.1026,
+      "dayChgPct": 0.88,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 41.4,
-      "rs60": -19.6,
+      "rsi2": 24.5,
+      "rs60": 0.2,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -4013,16 +4013,16 @@
       "name": "SAND",
       "tier": "前50主流幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2026-12-31 08:00",
-      "lastClose": 0.0293,
-      "dayChgPct": -0.37,
+      "lastBarDate": "2026-12-30",
+      "lastClose": 0.0294,
+      "dayChgPct": 7.04,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 79.9,
-      "rs60": -10.5,
+      "rsi2": 85.2,
+      "rs60": -1.0,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -4031,16 +4031,16 @@
       "name": "MANA",
       "tier": "前50主流幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2026-12-31 08:00",
+      "lastBarDate": "2026-12-30",
       "lastClose": 0.0455,
-      "dayChgPct": 0.0,
+      "dayChgPct": 0.89,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 72.7,
-      "rs60": -17.4,
+      "rsi2": 62.0,
+      "rs60": -3.3,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -4049,16 +4049,16 @@
       "name": "AXS",
       "tier": "前50主流幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2026-12-31 08:00",
-      "lastClose": 0.55,
-      "dayChgPct": 2.61,
+      "lastBarDate": "2026-12-30",
+      "lastClose": 0.536,
+      "dayChgPct": 3.28,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 94.6,
-      "rs60": -7.2,
+      "rsi2": 71.9,
+      "rs60": -2.4,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -4067,16 +4067,16 @@
       "name": "CHZ",
       "tier": "前50主流幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2026-12-31 08:00",
-      "lastClose": 0.0065,
-      "dayChgPct": 2.03,
+      "lastBarDate": "2026-12-30",
+      "lastClose": 0.0064,
+      "dayChgPct": 2.07,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 85.2,
-      "rs60": -12.3,
+      "rsi2": 59.0,
+      "rs60": -11.8,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -4085,16 +4085,16 @@
       "name": "EGLD",
       "tier": "前50主流幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2026-12-31 08:00",
-      "lastClose": 2.534,
-      "dayChgPct": -1.02,
+      "lastBarDate": "2026-12-30",
+      "lastClose": 2.56,
+      "dayChgPct": 3.85,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 49.0,
-      "rs60": -16.1,
+      "rsi2": 89.2,
+      "rs60": 10.5,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -4103,16 +4103,16 @@
       "name": "XTZ",
       "tier": "前50主流幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2026-12-31 08:00",
-      "lastClose": 0.1929,
-      "dayChgPct": 0.42,
+      "lastBarDate": "2026-12-30",
+      "lastClose": 0.1921,
+      "dayChgPct": 8.53,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 84.2,
-      "rs60": -11.0,
+      "rsi2": 80.4,
+      "rs60": 11.1,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -4121,16 +4121,16 @@
       "name": "ZEC",
       "tier": "前50主流幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2026-12-31 08:00",
-      "lastClose": 1001.5,
-      "dayChgPct": 2.8,
+      "lastBarDate": "2026-12-30",
+      "lastClose": 974.2,
+      "dayChgPct": 12.52,
       "trendCode": "ABOVE_200",
       "trendState": "🟡 年線之上 (收>200MA)",
-      "rsi2": 99.6,
-      "rs60": 39.8,
+      "rsi2": 98.5,
+      "rs60": 13.4,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     },
     {
       "market": "CRYPTO_50_1D",
@@ -4139,16 +4139,16 @@
       "name": "PAXG",
       "tier": "黃金穩定幣",
       "addedAt": "2026-12-15",
-      "lastBarDate": "2026-12-31 08:00",
-      "lastClose": 3555.97,
-      "dayChgPct": 1.26,
+      "lastBarDate": "2026-12-30",
+      "lastClose": 3511.88,
+      "dayChgPct": -0.38,
       "trendCode": "BEAR_BELOW_200",
       "trendState": "🔴 空頭弱勢 (收<200MA)",
-      "rsi2": 89.2,
-      "rs60": -14.3,
+      "rsi2": 1.0,
+      "rs60": 25.6,
       "trackCode": "WATCH_DEFEND",
       "trackStatus": "🛡️ 正常監控（空手保護）",
-      "lastCheckedAt": "2026-12-31 14:28:23"
+      "lastCheckedAt": "2026-12-31 14:31:35"
     }
   ]
 }
