@@ -93,8 +93,8 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-31 08:05:44",
-        "calendarDaysElapsed": 15,
+        "lastCheckedAt": "2026-12-31 11:52:43",
+        "calendarDaysElapsed": 16,
         "latestRegime": {
           "asOfClosedBar": "2026-12-30",
           "btcClose": 49999.98,
@@ -364,9 +364,9 @@
           }
         ],
         "graduationProgress": {
-          "daysElapsed": 15,
+          "daysElapsed": 16,
           "minDays": 30,
-          "daysPct": 50,
+          "daysPct": 53,
           "closedTrades": 0,
           "minTrades": 15,
           "tradesPct": 0,
@@ -617,7 +617,7 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-31 06:30:55",
+        "lastCheckedAt": "2026-12-31 11:52:58",
         "calendarDaysElapsed": 15,
         "latestRegime": {
           "asOfClosedBar": "2026-12-30",
@@ -1117,15 +1117,15 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-31 06:31:07",
+        "lastCheckedAt": "2026-12-31 11:53:10",
         "calendarDaysElapsed": 15,
         "latestRegime": {
-          "asOfClosedBar": "2026-12-30",
-          "twiiClose": 38774.44,
-          "twiiZ3": 0.919,
-          "soxClose": 9634.8,
-          "soxZ3": -0.297,
-          "zSpread": -1.216,
+          "asOfClosedBar": "2026-12-31",
+          "twiiClose": 38926.22,
+          "twiiZ3": 0.637,
+          "soxClose": 9491.35,
+          "soxZ3": -0.397,
+          "zSpread": -1.034,
           "twBull50Gt200": false,
           "soxBullGt200": false,
           "regimeActiveForEntries": false,
@@ -1133,75 +1133,75 @@
           "distanceToTrigger": [
             {
               "label": "台股大盤多頭 (TWII>200MA & 50>200)",
-              "current": "38,774",
-              "target": "> 42,293",
+              "current": "38,926",
+              "target": "> 42,348",
               "met": false,
-              "gapText": "距年線 -8.3%",
-              "progressPct": 35
+              "gapText": "距年線 -8.1%",
+              "progressPct": 36
             },
             {
               "label": "美費半多頭 (SOX > 200MA)",
-              "current": "9,635",
-              "target": "> 11,097",
+              "current": "9,491",
+              "target": "> 11,105",
               "met": false,
-              "gapText": "距年線 -13.2%",
-              "progressPct": 20
+              "gapText": "距年線 -14.5%",
+              "progressPct": 16
             },
             {
               "label": "TWII 3日急跌 (z3 ≤ -0.8σ)",
-              "current": "+0.92σ",
+              "current": "+0.64σ",
               "target": "≤ -0.8σ",
               "met": false,
-              "gapText": "尚須回落 1.72σ",
-              "progressPct": 25
+              "gapText": "尚須回落 1.44σ",
+              "progressPct": 38
             },
             {
               "label": "費半背離抗跌 (SOX-TWII ≥ +1.0σ)",
-              "current": "-1.22σ",
+              "current": "-1.03σ",
               "target": "≥ +1.0σ",
               "met": false,
-              "gapText": "尚差 2.22σ",
+              "gapText": "尚差 2.03σ",
               "progressPct": 0
             }
           ],
           "topCandidates": [
             {
-              "symbol": "1476.TW",
-              "name": "儒鴻",
-              "close": 374.5,
-              "metricLabel": "RSI2 4.3 · IBS 0.21 · ATR 3.7%",
+              "symbol": "2207.TW",
+              "name": "和泰車",
+              "close": 564.0,
+              "metricLabel": "RSI2 18.8 · IBS 0.11 · ATR 2.6%",
               "trendOk": true,
               "readyNow": true
             },
             {
-              "symbol": "9921.TW",
-              "name": "巨大",
-              "close": 91.0,
-              "metricLabel": "RSI2 19.1 · IBS 0.00 · ATR 4.4%",
+              "symbol": "1301.TW",
+              "name": "台塑",
+              "close": 58.8,
+              "metricLabel": "RSI2 30.0 · IBS 0.21 · ATR 4.8%",
               "trendOk": true,
               "readyNow": true
+            },
+            {
+              "symbol": "1326.TW",
+              "name": "台化",
+              "close": 60.6,
+              "metricLabel": "RSI2 27.9 · IBS 0.08 · ATR 5.6%",
+              "trendOk": true,
+              "readyNow": false
             },
             {
               "symbol": "2395.TW",
               "name": "研華",
-              "close": 805.0,
-              "metricLabel": "RSI2 33.6 · IBS 0.16 · ATR 5.6%",
+              "close": 801.0,
+              "metricLabel": "RSI2 29.2 · IBS 0.17 · ATR 5.6%",
               "trendOk": true,
               "readyNow": false
             },
             {
-              "symbol": "2207.TW",
-              "name": "和泰車",
-              "close": 570.0,
-              "metricLabel": "RSI2 68.3 · IBS 0.17 · ATR 2.7%",
-              "trendOk": true,
-              "readyNow": false
-            },
-            {
-              "symbol": "3005.TW",
-              "name": "神基",
-              "close": 126.0,
-              "metricLabel": "RSI2 68.3 · IBS 0.33 · ATR 3.4%",
+              "symbol": "2412.TW",
+              "name": "中華電",
+              "close": 171.0,
+              "metricLabel": "RSI2 35.2 · IBS 0.00 · ATR 2.2%",
               "trendOk": true,
               "readyNow": false
             }
@@ -1377,6 +1377,19 @@
             "twiiZ3": 0.453,
             "soxZ3": -0.297,
             "zSpread": -0.749,
+            "regimeActive": false,
+            "newOrdersCount": 0,
+            "openPositionsCount": 0,
+            "openTechCount": 0,
+            "closedCount": 0
+          },
+          {
+            "barDate": "2026-12-31",
+            "checkedAt": "2026-12-31 11:53:10",
+            "twiiClose": 38926.22,
+            "twiiZ3": 0.637,
+            "soxZ3": -0.397,
+            "zSpread": -1.034,
             "regimeActive": false,
             "newOrdersCount": 0,
             "openPositionsCount": 0,
@@ -1576,6 +1589,13 @@
             "cash": 1000000.0,
             "marketValue": 0.0,
             "returnPct": 0.0
+          },
+          {
+            "barDate": "2026-12-31",
+            "equity": 1000000.0,
+            "cash": 1000000.0,
+            "marketValue": 0.0,
+            "returnPct": 0.0
           }
         ]
       },
@@ -1720,8 +1740,8 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-31 08:06:03",
-        "calendarDaysElapsed": 14,
+        "lastCheckedAt": "2026-12-31 11:53:24",
+        "calendarDaysElapsed": 15,
         "latestRegime": {
           "asOfClosedBar": "2026-12-31 04:00",
           "btcClose": 49999.98,
@@ -2826,9 +2846,9 @@
           }
         ],
         "graduationProgress": {
-          "daysElapsed": 14,
+          "daysElapsed": 15,
           "minDays": 60,
-          "daysPct": 23,
+          "daysPct": 25,
           "closedTrades": 0,
           "minTrades": 20,
           "tradesPct": 0,
