@@ -93,7 +93,7 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-31 22:30:42",
+        "lastCheckedAt": "2027-01-01 06:30:38",
         "calendarDaysElapsed": 16,
         "latestRegime": {
           "asOfClosedBar": "2026-12-30",
@@ -617,29 +617,29 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-31 22:31:01",
+        "lastCheckedAt": "2027-01-01 06:30:50",
         "calendarDaysElapsed": 16,
         "latestRegime": {
           "asOfClosedBar": "2026-12-31",
-          "spxClose": 7316.99,
-          "spxRsi2": 10.7,
+          "spxClose": 7265.61,
+          "spxRsi2": 5.8,
           "spxBullAlign2050200": false,
-          "vixClose": 17.56,
-          "vixSpikeRatio": 0.884,
+          "vixClose": 17.69,
+          "vixSpikeRatio": 0.89,
           "regimeActiveForEntries": false,
           "regimeNote": "🛡️ SPX 未達多頭排列(20>50>200MA)，體制空手保護（0 曝險）",
           "distanceToTrigger": [
             {
               "label": "SPX 多頭排列 (20>50>200MA)",
-              "current": "7,317",
+              "current": "7,266",
               "target": ">200MA (7,405)",
               "met": false,
-              "gapText": "均線未多排 (距年線 -1.2%)",
-              "progressPct": 56
+              "gapText": "均線未多排 (距年線 -1.9%)",
+              "progressPct": 54
             },
             {
               "label": "VIX 受控 (≤24 & 突波≤1.2x)",
-              "current": "17.6 (0.88x)",
+              "current": "17.7 (0.89x)",
               "target": "≤24 / ≤1.2x",
               "met": true,
               "gapText": "恐慌受控",
@@ -647,7 +647,7 @@
             },
             {
               "label": "SPX 短線急跌觸發 (RSI2 < 15)",
-              "current": "10.7",
+              "current": "5.8",
               "target": "< 15",
               "met": true,
               "gapText": "已觸發急跌買點！",
@@ -658,40 +658,40 @@
             {
               "symbol": "DIS",
               "name": "DIS",
-              "close": 134.15,
-              "metricLabel": "RS60 +36.4% · RSI2 18.7",
+              "close": 133.12,
+              "metricLabel": "RS60 +36.0% · RSI2 10.9",
               "trendOk": true,
               "readyNow": true
             },
             {
-              "symbol": "PG",
-              "name": "PG",
-              "close": 173.31,
-              "metricLabel": "RS60 +24.0% · RSI2 9.2",
-              "trendOk": true,
-              "readyNow": true
-            },
-            {
-              "symbol": "UPS",
-              "name": "UPS",
-              "close": 114.12,
-              "metricLabel": "RS60 +30.8% · RSI2 21.7",
+              "symbol": "IBM",
+              "name": "IBM",
+              "close": 279.22,
+              "metricLabel": "RS60 +34.1% · RSI2 18.8",
               "trendOk": true,
               "readyNow": true
             },
             {
               "symbol": "V",
               "name": "V",
-              "close": 441.4,
-              "metricLabel": "RS60 +25.7% · RSI2 14.7",
+              "close": 434.24,
+              "metricLabel": "RS60 +24.5% · RSI2 5.5",
+              "trendOk": true,
+              "readyNow": true
+            },
+            {
+              "symbol": "PG",
+              "name": "PG",
+              "close": 172.63,
+              "metricLabel": "RS60 +24.2% · RSI2 6.5",
               "trendOk": true,
               "readyNow": true
             },
             {
               "symbol": "MA",
               "name": "MA",
-              "close": 673.95,
-              "metricLabel": "RS60 +25.6% · RSI2 18.1",
+              "close": 663.6,
+              "metricLabel": "RS60 +24.4% · RSI2 7.8",
               "trendOk": true,
               "readyNow": true
             }
@@ -1136,15 +1136,15 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2026-12-31 22:31:17",
-        "calendarDaysElapsed": 15,
+        "lastCheckedAt": "2027-01-01 06:30:58",
+        "calendarDaysElapsed": 16,
         "latestRegime": {
           "asOfClosedBar": "2026-12-31",
-          "twiiClose": 38835.27,
-          "twiiZ3": 0.582,
+          "twiiClose": 39075.91,
+          "twiiZ3": 0.621,
           "soxClose": 9491.35,
           "soxZ3": -0.397,
-          "zSpread": -0.979,
+          "zSpread": -1.019,
           "twBull50Gt200": false,
           "soxBullGt200": false,
           "regimeActiveForEntries": false,
@@ -1152,11 +1152,11 @@
           "distanceToTrigger": [
             {
               "label": "台股大盤多頭 (TWII>200MA & 50>200)",
-              "current": "38,835",
-              "target": "> 42,348",
+              "current": "39,076",
+              "target": "> 42,324",
               "met": false,
-              "gapText": "距年線 -8.3%",
-              "progressPct": 35
+              "gapText": "距年線 -7.7%",
+              "progressPct": 37
             },
             {
               "label": "美費半多頭 (SOX > 200MA)",
@@ -1168,19 +1168,19 @@
             },
             {
               "label": "TWII 3日急跌 (z3 ≤ -0.8σ)",
-              "current": "+0.58σ",
+              "current": "+0.62σ",
               "target": "≤ -0.8σ",
               "met": false,
-              "gapText": "尚須回落 1.38σ",
-              "progressPct": 40
+              "gapText": "尚須回落 1.42σ",
+              "progressPct": 38
             },
             {
               "label": "費半背離抗跌 (SOX-TWII ≥ +1.0σ)",
-              "current": "-0.98σ",
+              "current": "-1.02σ",
               "target": "≥ +1.0σ",
               "met": false,
-              "gapText": "尚差 1.98σ",
-              "progressPct": 1
+              "gapText": "尚差 2.02σ",
+              "progressPct": 0
             }
           ],
           "topCandidates": [
@@ -1417,9 +1417,9 @@
           }
         ],
         "graduationProgress": {
-          "daysElapsed": 15,
+          "daysElapsed": 16,
           "minDays": 30,
-          "daysPct": 50,
+          "daysPct": 53,
           "closedTrades": 0,
           "minTrades": 20,
           "tradesPct": 0,
@@ -1759,7 +1759,7 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2027-01-01 04:05:24",
+        "lastCheckedAt": "2027-01-01 06:31:18",
         "calendarDaysElapsed": 15,
         "latestRegime": {
           "asOfClosedBar": "2027-01-01 00:00",
@@ -3656,8 +3656,8 @@
   ],
   "discordState": {
     "lastDailyDigestDate": {
-      "stock": "2026-12-31",
-      "crypto": "2026-12-31"
+      "stock": "2027-01-01",
+      "crypto": "2027-01-01"
     },
     "lastWeeklyDigestWeek": {
       "stock": "2026-W52",
