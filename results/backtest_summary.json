@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31 14:30:14",
+  "generatedAt": "2026-12-31 22:30:15",
   "timezone": "Asia/Taipei",
   "engineVersion": "v3.3",
   "division": "第四事業部：跨市場量化策略研究院（Quant Strategy Lab）",
@@ -20,7 +20,7 @@
       "CRYPTO_50_4H": []
     },
     "quotaGuard": {
-      "checkedAt": "2026-12-31 14:30:14",
+      "checkedAt": "2026-12-31 22:30:15",
       "source": "github_raw_rpg_state",
       "reserve5hPct": 5.0,
       "reserveWeeklyPct": 10.0,
