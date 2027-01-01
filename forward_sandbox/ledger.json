@@ -93,8 +93,8 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2027-01-01 08:05:31",
-        "calendarDaysElapsed": 16,
+        "lastCheckedAt": "2027-01-01 12:01:52",
+        "calendarDaysElapsed": 17,
         "latestRegime": {
           "asOfClosedBar": "2026-12-31",
           "btcClose": 49382.95,
@@ -374,9 +374,9 @@
           }
         ],
         "graduationProgress": {
-          "daysElapsed": 16,
+          "daysElapsed": 17,
           "minDays": 30,
-          "daysPct": 53,
+          "daysPct": 57,
           "closedTrades": 0,
           "minTrades": 15,
           "tradesPct": 0,
@@ -634,7 +634,7 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2027-01-01 06:30:50",
+        "lastCheckedAt": "2027-01-01 12:02:03",
         "calendarDaysElapsed": 16,
         "latestRegime": {
           "asOfClosedBar": "2026-12-31",
@@ -1153,15 +1153,15 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2027-01-01 06:30:58",
+        "lastCheckedAt": "2027-01-01 12:02:12",
         "calendarDaysElapsed": 16,
         "latestRegime": {
           "asOfClosedBar": "2026-12-31",
-          "twiiClose": 39075.91,
-          "twiiZ3": 0.621,
+          "twiiClose": 38835.27,
+          "twiiZ3": 0.582,
           "soxClose": 9491.35,
           "soxZ3": -0.397,
-          "zSpread": -1.019,
+          "zSpread": -0.979,
           "twBull50Gt200": false,
           "soxBullGt200": false,
           "regimeActiveForEntries": false,
@@ -1169,11 +1169,11 @@
           "distanceToTrigger": [
             {
               "label": "台股大盤多頭 (TWII>200MA & 50>200)",
-              "current": "39,076",
-              "target": "> 42,324",
+              "current": "38,835",
+              "target": "> 42,348",
               "met": false,
-              "gapText": "距年線 -7.7%",
-              "progressPct": 37
+              "gapText": "距年線 -8.3%",
+              "progressPct": 35
             },
             {
               "label": "美費半多頭 (SOX > 200MA)",
@@ -1185,19 +1185,19 @@
             },
             {
               "label": "TWII 3日急跌 (z3 ≤ -0.8σ)",
-              "current": "+0.62σ",
+              "current": "+0.58σ",
               "target": "≤ -0.8σ",
               "met": false,
-              "gapText": "尚須回落 1.42σ",
-              "progressPct": 38
+              "gapText": "尚須回落 1.38σ",
+              "progressPct": 40
             },
             {
               "label": "費半背離抗跌 (SOX-TWII ≥ +1.0σ)",
-              "current": "-1.02σ",
+              "current": "-0.98σ",
               "target": "≥ +1.0σ",
               "met": false,
-              "gapText": "尚差 2.02σ",
-              "progressPct": 0
+              "gapText": "尚差 1.98σ",
+              "progressPct": 1
             }
           ],
           "topCandidates": [
@@ -1776,14 +1776,14 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2027-01-01 08:05:44",
-        "calendarDaysElapsed": 15,
+        "lastCheckedAt": "2027-01-01 12:02:29",
+        "calendarDaysElapsed": 16,
         "latestRegime": {
-          "asOfClosedBar": "2027-01-01 04:00",
-          "btcClose": 49382.95,
-          "btcSma1200": 68105.16,
-          "btcSma300": 53774.22,
-          "btcZ6": -0.386,
+          "asOfClosedBar": "2027-01-01 08:00",
+          "btcClose": 49224.57,
+          "btcSma1200": 68091.24,
+          "btcSma300": 53692.28,
+          "btcZ6": -1.166,
           "breadth50Pct": 8.2,
           "btcBull": false,
           "regimeActiveForEntries": false,
@@ -1791,15 +1791,15 @@
           "distanceToTrigger": [
             {
               "label": "BTC 4H 站穩 50/200日均線",
-              "current": "$49,383",
-              "target": "> $68,105",
+              "current": "$49,225",
+              "target": "> $68,091",
               "met": false,
-              "gapText": "距200日線 -27.5%",
+              "gapText": "距200日線 -27.7%",
               "progressPct": 45
             },
             {
               "label": "BTC 24h 穩盤防崩 (z6 ≥ -1.2σ)",
-              "current": "-0.39σ",
+              "current": "-1.17σ",
               "target": "≥ -1.2σ",
               "met": true,
               "gapText": "短線穩盤",
@@ -1818,8 +1818,16 @@
             {
               "symbol": "RUNEUSDT",
               "name": "RUNE",
-              "close": 0.467,
-              "metricLabel": "24h急跌 +1.06ATR · RS60 -3.2% · dATR 6.0%",
+              "close": 0.465,
+              "metricLabel": "24h急跌 +1.49ATR · RS60 -2.4% · dATR 5.9%",
+              "trendOk": false,
+              "readyNow": false
+            },
+            {
+              "symbol": "HBARUSDT",
+              "name": "HBAR",
+              "close": 0.0429,
+              "metricLabel": "24h急跌 +1.41ATR · RS60 -12.2% · dATR 5.7%",
               "trendOk": false,
               "readyNow": false
             },
@@ -1827,31 +1835,23 @@
               "symbol": "OPUSDT",
               "name": "OP",
               "close": 0.0621,
-              "metricLabel": "24h急跌 +1.07ATR · RS60 -3.5% · dATR 6.6%",
-              "trendOk": false,
-              "readyNow": false
-            },
-            {
-              "symbol": "SANDUSDT",
-              "name": "SAND",
-              "close": 0.0276,
-              "metricLabel": "24h急跌 +1.09ATR · RS60 -10.1% · dATR 6.0%",
-              "trendOk": false,
-              "readyNow": false
-            },
-            {
-              "symbol": "THETAUSDT",
-              "name": "THETA",
-              "close": 0.0954,
-              "metricLabel": "24h急跌 +1.16ATR · RS60 -22.3% · dATR 6.5%",
+              "metricLabel": "24h急跌 +1.20ATR · RS60 -1.9% · dATR 6.7%",
               "trendOk": false,
               "readyNow": false
             },
             {
               "symbol": "CRVUSDT",
               "name": "CRV",
-              "close": 0.126,
-              "metricLabel": "24h急跌 +0.92ATR · RS60 -12.0% · dATR 6.7%",
+              "close": 0.1265,
+              "metricLabel": "24h急跌 +1.17ATR · RS60 -10.3% · dATR 6.7%",
+              "trendOk": false,
+              "readyNow": false
+            },
+            {
+              "symbol": "LINKUSDT",
+              "name": "LINK",
+              "close": 7.388,
+              "metricLabel": "24h急跌 +1.14ATR · RS60 -11.8% · dATR 5.4%",
               "trendOk": false,
               "readyNow": false
             }
@@ -2945,12 +2945,23 @@
             "newOrdersCount": 0,
             "openPositionsCount": 0,
             "closedCount": 0
+          },
+          {
+            "barDate": "2027-01-01 08:00",
+            "checkedAt": "2027-01-01 12:02:29",
+            "btcClose": 49224.57,
+            "btcZ6": -1.166,
+            "breadth50Pct": 8.2,
+            "regimeActive": false,
+            "newOrdersCount": 0,
+            "openPositionsCount": 0,
+            "closedCount": 0
           }
         ],
         "graduationProgress": {
-          "daysElapsed": 15,
+          "daysElapsed": 16,
           "minDays": 60,
-          "daysPct": 25,
+          "daysPct": 27,
           "closedTrades": 0,
           "minTrades": 20,
           "tradesPct": 0,
@@ -3625,6 +3636,13 @@
           },
           {
             "barDate": "2027-01-01 04:00",
+            "equity": 15000.0,
+            "cash": 15000.0,
+            "marketValue": 0.0,
+            "returnPct": 0.0
+          },
+          {
+            "barDate": "2027-01-01 08:00",
             "equity": 15000.0,
             "cash": 15000.0,
             "marketValue": 0.0,
