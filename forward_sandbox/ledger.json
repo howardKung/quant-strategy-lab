@@ -93,7 +93,7 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2027-01-01 22:30:40",
+        "lastCheckedAt": "2027-01-02 06:30:38",
         "calendarDaysElapsed": 17,
         "latestRegime": {
           "asOfClosedBar": "2026-12-31",
@@ -634,7 +634,7 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2027-01-01 22:30:55",
+        "lastCheckedAt": "2027-01-02 06:30:55",
         "calendarDaysElapsed": 17,
         "latestRegime": {
           "asOfClosedBar": "2026-12-31",
@@ -1153,8 +1153,8 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2027-01-01 22:31:08",
-        "calendarDaysElapsed": 16,
+        "lastCheckedAt": "2027-01-02 06:31:08",
+        "calendarDaysElapsed": 17,
         "latestRegime": {
           "asOfClosedBar": "2026-12-31",
           "twiiClose": 38835.27,
@@ -1434,9 +1434,9 @@
           }
         ],
         "graduationProgress": {
-          "daysElapsed": 16,
+          "daysElapsed": 17,
           "minDays": 30,
-          "daysPct": 53,
+          "daysPct": 57,
           "closedTrades": 0,
           "minTrades": 20,
           "tradesPct": 0,
@@ -1776,7 +1776,7 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2027-01-02 04:05:26",
+        "lastCheckedAt": "2027-01-02 06:31:27",
         "calendarDaysElapsed": 16,
         "latestRegime": {
           "asOfClosedBar": "2027-01-02 00:00",
@@ -3781,8 +3781,8 @@
   ],
   "discordState": {
     "lastDailyDigestDate": {
-      "stock": "2027-01-01",
-      "crypto": "2027-01-01"
+      "stock": "2027-01-02",
+      "crypto": "2027-01-02"
     },
     "lastWeeklyDigestWeek": {
       "stock": "2026-W52",
