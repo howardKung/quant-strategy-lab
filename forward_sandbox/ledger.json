@@ -93,8 +93,8 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2027-01-02 08:05:31",
-        "calendarDaysElapsed": 17,
+        "lastCheckedAt": "2027-01-02 11:42:13",
+        "calendarDaysElapsed": 18,
         "latestRegime": {
           "asOfClosedBar": "2027-01-01",
           "btcClose": 47381.01,
@@ -384,9 +384,9 @@
           }
         ],
         "graduationProgress": {
-          "daysElapsed": 17,
+          "daysElapsed": 18,
           "minDays": 30,
-          "daysPct": 57,
+          "daysPct": 60,
           "closedTrades": 0,
           "minTrades": 15,
           "tradesPct": 0,
@@ -651,7 +651,7 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2027-01-02 06:30:55",
+        "lastCheckedAt": "2027-01-02 11:42:32",
         "calendarDaysElapsed": 17,
         "latestRegime": {
           "asOfClosedBar": "2026-12-31",
@@ -1170,7 +1170,7 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2027-01-02 06:31:08",
+        "lastCheckedAt": "2027-01-02 11:42:47",
         "calendarDaysElapsed": 17,
         "latestRegime": {
           "asOfClosedBar": "2026-12-31",
@@ -1793,7 +1793,7 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2027-01-02 08:05:44",
+        "lastCheckedAt": "2027-01-02 11:43:01",
         "calendarDaysElapsed": 16,
         "latestRegime": {
           "asOfClosedBar": "2027-01-02 04:00",
