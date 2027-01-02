@@ -93,81 +93,81 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2027-01-02 06:30:38",
+        "lastCheckedAt": "2027-01-02 08:05:31",
         "calendarDaysElapsed": 17,
         "latestRegime": {
-          "asOfClosedBar": "2026-12-31",
-          "btcClose": 49382.95,
-          "btcSma200": 68075.11,
-          "btcSma50": 53580.36,
-          "breadth50Pct": 10.2,
+          "asOfClosedBar": "2027-01-01",
+          "btcClose": 47381.01,
+          "btcSma200": 67980.38,
+          "btcSma50": 53098.78,
+          "breadth50Pct": 8.2,
           "btcStrongBull": false,
           "regimeActiveForEntries": false,
           "regimeNote": "🛡️ 體制保護空手待命（BTC未站穩強多或50幣廣度<50%，0 曝險）",
           "distanceToTrigger": [
             {
               "label": "BTC 站穩年線 (200MA)",
-              "current": "$49,383",
-              "target": "> $68,075",
+              "current": "$47,381",
+              "target": "> $67,980",
               "met": false,
-              "gapText": "尚差 27.5%",
-              "progressPct": 45
+              "gapText": "尚差 30.3%",
+              "progressPct": 39
             },
             {
               "label": "BTC 強多趨勢 (>0.985×50MA)",
-              "current": "$49,383",
-              "target": "> $52,777",
+              "current": "$47,381",
+              "target": "> $52,302",
               "met": false,
-              "gapText": "尚差 6.4%",
-              "progressPct": 81
+              "gapText": "尚差 9.4%",
+              "progressPct": 72
             },
             {
               "label": "50幣多頭廣度 (≥50%)",
-              "current": "10.2%",
+              "current": "8.2%",
               "target": "≥ 50%",
               "met": false,
-              "gapText": "尚差 39.8%",
-              "progressPct": 20
+              "gapText": "尚差 41.8%",
+              "progressPct": 16
             }
           ],
           "topCandidates": [
             {
               "symbol": "ALGOUSDT",
               "name": "ALGO",
-              "close": 0.1122,
-              "metricLabel": "RSI2 42.5 · RS60 +56.2% · ATR 9.0%",
+              "close": 0.1067,
+              "metricLabel": "RSI2 20.3 · RS60 +54.8% · ATR 9.3%",
               "trendOk": true,
-              "readyNow": false
+              "readyNow": true
             },
             {
               "symbol": "ZECUSDT",
               "name": "ZEC",
-              "close": 1012.0,
-              "metricLabel": "RSI2 99.0 · RS60 +18.9% · ATR 8.6%",
+              "close": 994.8,
+              "metricLabel": "RSI2 75.2 · RS60 +26.0% · ATR 8.7%",
               "trendOk": true,
-              "readyNow": false
-            },
-            {
-              "symbol": "XLMUSDT",
-              "name": "XLM",
-              "close": 0.1063,
-              "metricLabel": "RSI2 1.1 · RS60 +0.1% · ATR 5.9%",
-              "trendOk": false,
-              "readyNow": false
-            },
-            {
-              "symbol": "FETUSDT",
-              "name": "FET",
-              "close": 0.0708,
-              "metricLabel": "RSI2 2.4 · RS60 -19.3% · ATR 9.4%",
-              "trendOk": false,
               "readyNow": false
             },
             {
               "symbol": "HBARUSDT",
               "name": "HBAR",
-              "close": 0.0431,
-              "metricLabel": "RSI2 3.9 · RS60 -2.9% · ATR 6.6%",
+              "close": 0.0421,
+              "metricLabel": "RSI2 2.2 · RS60 -1.2% · ATR 6.7%",
+              "trendOk": false,
+              "readyNow": false
+            },
+            {
+              "symbol": "XLMUSDT",
+              "name": "XLM",
+              "close": 0.1046,
+              "metricLabel": "RSI2 0.6 · RS60 +2.5% · ATR 5.9%",
+              "trendOk": false,
+              "readyNow": false
+            },
+            {
+              "symbol": "THETAUSDT",
+              "name": "THETA",
+              "close": 0.0908,
+              "metricLabel": "RSI2 2.6 · RS60 -0.8% · ATR 7.8%",
               "trendOk": false,
               "readyNow": false
             }
@@ -371,6 +371,16 @@
             "newOrdersCount": 0,
             "openPositionsCount": 0,
             "closedCount": 0
+          },
+          {
+            "barDate": "2027-01-01",
+            "checkedAt": "2027-01-02 08:05:31",
+            "btcClose": 47381.01,
+            "breadth50Pct": 8.2,
+            "regimeActive": false,
+            "newOrdersCount": 0,
+            "openPositionsCount": 0,
+            "closedCount": 0
           }
         ],
         "graduationProgress": {
@@ -519,6 +529,13 @@
           },
           {
             "barDate": "2026-12-31",
+            "equity": 15000.0,
+            "cash": 15000.0,
+            "marketValue": 0.0,
+            "returnPct": 0.0
+          },
+          {
+            "barDate": "2027-01-01",
             "equity": 15000.0,
             "cash": 15000.0,
             "marketValue": 0.0,
@@ -1776,82 +1793,82 @@
         }
       },
       "liveProgress": {
-        "lastCheckedAt": "2027-01-02 06:31:27",
+        "lastCheckedAt": "2027-01-02 08:05:44",
         "calendarDaysElapsed": 16,
         "latestRegime": {
-          "asOfClosedBar": "2027-01-02 00:00",
-          "btcClose": 49089.83,
-          "btcSma1200": 68033.96,
-          "btcSma300": 53382.51,
-          "btcZ6": -0.161,
-          "breadth50Pct": 16.3,
+          "asOfClosedBar": "2027-01-02 04:00",
+          "btcClose": 47381.01,
+          "btcSma1200": 68018.17,
+          "btcSma300": 53302.24,
+          "btcZ6": -1.236,
+          "breadth50Pct": 8.2,
           "btcBull": false,
           "regimeActiveForEntries": false,
           "regimeNote": "🛡️ 體制保護空手待命（BTC 4H未站穩50/200日線、z6<-1.2σ或廣度<40%，0 曝險）",
           "distanceToTrigger": [
             {
               "label": "BTC 4H 站穩 50/200日均線",
-              "current": "$49,090",
-              "target": "> $68,034",
+              "current": "$47,381",
+              "target": "> $68,018",
               "met": false,
-              "gapText": "距200日線 -27.8%",
-              "progressPct": 44
+              "gapText": "距200日線 -30.3%",
+              "progressPct": 39
             },
             {
               "label": "BTC 24h 穩盤防崩 (z6 ≥ -1.2σ)",
-              "current": "-0.16σ",
+              "current": "-1.24σ",
               "target": "≥ -1.2σ",
-              "met": true,
-              "gapText": "短線穩盤",
-              "progressPct": 100
+              "met": false,
+              "gapText": "BTC 24h 急殺保護中",
+              "progressPct": 99
             },
             {
               "label": "50幣 4H 廣度 (≥40%)",
-              "current": "16.3%",
+              "current": "8.2%",
               "target": "≥ 40%",
               "met": false,
-              "gapText": "尚差 23.7%",
-              "progressPct": 41
+              "gapText": "尚差 31.8%",
+              "progressPct": 20
             }
           ],
           "topCandidates": [
             {
               "symbol": "QNTUSDT",
               "name": "QNT",
-              "close": 130.39,
-              "metricLabel": "24h急跌 -2.31ATR · RS60 +3.8% · dATR 5.6%",
+              "close": 119.63,
+              "metricLabel": "24h急跌 -0.68ATR · RS60 -2.3% · dATR 6.4%",
               "trendOk": true,
               "readyNow": false
             },
             {
-              "symbol": "ZECUSDT",
-              "name": "ZEC",
-              "close": 1030.1,
-              "metricLabel": "24h急跌 -0.00ATR · RS60 +48.5% · dATR 8.3%",
-              "trendOk": false,
-              "readyNow": false
-            },
-            {
-              "symbol": "IMXUSDT",
-              "name": "IMX",
-              "close": 0.0694,
-              "metricLabel": "24h急跌 +0.13ATR · RS60 +2.1% · dATR 6.7%",
+              "symbol": "ATOMUSDT",
+              "name": "ATOM",
+              "close": 0.901,
+              "metricLabel": "24h急跌 +1.05ATR · RS60 -5.3% · dATR 5.5%",
               "trendOk": false,
               "readyNow": false
             },
             {
               "symbol": "BTCUSDT",
               "name": "BTC",
-              "close": 49089.83,
-              "metricLabel": "24h急跌 +0.12ATR · RS60 +0.0% · dATR 4.4%",
+              "close": 47381.01,
+              "metricLabel": "24h急跌 +0.90ATR · RS60 +0.0% · dATR 4.7%",
               "trendOk": false,
               "readyNow": false
             },
             {
-              "symbol": "FILUSDT",
-              "name": "FIL",
-              "close": 0.4488,
-              "metricLabel": "24h急跌 +0.15ATR · RS60 -7.3% · dATR 6.2%",
+              "symbol": "AXSUSDT",
+              "name": "AXS",
+              "close": 0.518,
+              "metricLabel": "24h急跌 +0.89ATR · RS60 -0.2% · dATR 5.0%",
+              "trendOk": false,
+              "readyNow": false
+            },
+            {
+              "symbol": "BNBUSDT",
+              "name": "BNB",
+              "close": 449.7,
+              "metricLabel": "24h急跌 +0.85ATR · RS60 -1.1% · dATR 3.6%",
               "trendOk": false,
               "readyNow": false
             }
@@ -3000,6 +3017,17 @@
             "newOrdersCount": 0,
             "openPositionsCount": 0,
             "closedCount": 0
+          },
+          {
+            "barDate": "2027-01-02 04:00",
+            "checkedAt": "2027-01-02 08:05:44",
+            "btcClose": 47381.01,
+            "btcZ6": -1.236,
+            "breadth50Pct": 8.2,
+            "regimeActive": false,
+            "newOrdersCount": 0,
+            "openPositionsCount": 0,
+            "closedCount": 0
           }
         ],
         "graduationProgress": {
@@ -3715,6 +3743,13 @@
           },
           {
             "barDate": "2027-01-02 00:00",
+            "equity": 15000.0,
+            "cash": 15000.0,
+            "marketValue": 0.0,
+            "returnPct": 0.0
+          },
+          {
+            "barDate": "2027-01-02 04:00",
             "equity": 15000.0,
             "cash": 15000.0,
             "marketValue": 0.0,
